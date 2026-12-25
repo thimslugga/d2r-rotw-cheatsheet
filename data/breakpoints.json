@@ -1,0 +1,36 @@
+{
+  "_comment": "Animation length and speed per class. build.py turns them into tables with: frames = ceil(256 * length / floor(speed * (base + E) / 100)) - loop, E = floor(120 * stat / (120 + stat)).",
+  "fcr": {
+    "title": "Faster Cast Rate", "base": 100, "cap": 75, "max": 250,
+    "rows": [
+      ["ama", "Amazon", 20, 256, 1], ["ass", "Assassin", 17, 256, 1], ["bar", "Barbarian", 14, 256, 1],
+      ["dru", "Druid", 15, 208, 1], ["dru", "Druid, werebear", 10, 152, 1], ["dru", "Druid, werewolf", 11, 168, 1],
+      ["nec", "Necromancer", 16, 256, 1], ["nec", "Necromancer, vampire form", 15, 160, 1],
+      ["pal", "Paladin", 16, 256, 1], ["sor", "Sorceress", 14, 256, 1], ["sor", "Sorceress, Lightning and Chain Lightning", 19, 256, 0],
+      ["war", "Warlock", 16, 256, 1], ["merc", "Act 3 mercenary", 18, 256, 1]
+    ]
+  },
+  "fhr": {
+    "title": "Faster Hit Recovery", "base": 50, "cap": null, "max": 1000,
+    "rows": [
+      ["ama", "Amazon", 6, 256, 1], ["ass", "Assassin", 5, 256, 1], ["bar", "Barbarian", 5, 256, 1],
+      ["dru", "Druid, one-handed swing weapon", 14, 496, 1], ["dru", "Druid, other", 7, 256, 1], ["dru", "Druid, werebear", 5, 184, 1], ["dru", "Druid, werewolf", 4, 256, 1],
+      ["nec", "Necromancer", 7, 256, 1], ["nec", "Necromancer, vampire form", 4, 136, 1],
+      ["pal", "Paladin, spear or staff", 5, 192, 1], ["pal", "Paladin, other", 5, 256, 1],
+      ["sor", "Sorceress", 8, 256, 1], ["war", "Warlock", 7, 256, 1],
+      ["merc", "Act 1 mercenary", 6, 256, 1], ["merc", "Act 2 mercenary", 8, 256, 1], ["merc", "Act 3 mercenary", 9, 256, 1]
+    ],
+    "note": "Act 5 mercenaries have no hit recovery animation."
+  },
+  "fbr": {
+    "title": "Faster Block Rate", "base": 50, "cap": null, "max": 1000,
+    "rows": [
+      ["ama", "Amazon, one-handed swing weapon", [[0, 17], [4, 16], [6, 15], [11, 14], [15, 13], [23, 12], [29, 11], [40, 10], [56, 9], [80, 8], [120, 7], [200, 6], [480, 5]]],
+      ["ama", "Amazon, other", 3, 256, 1], ["ass", "Assassin", 3, 256, 1], ["bar", "Barbarian", 4, 256, 1],
+      ["dru", "Druid", 6, 256, 1], ["dru", "Druid, werebear", 5, 256, 1], ["dru", "Druid, werewolf", 5, 200, 1],
+      ["nec", "Necromancer", 6, 256, 1], ["nec", "Necromancer, vampire form", 4, 136, 1],
+      ["pal", "Paladin", 3, 256, 1], ["pal", "Paladin, Holy Shield", 2, 512, 0],
+      ["sor", "Sorceress", 5, 256, 1], ["war", "Warlock", 6, 256, 1]
+    ]
+  }
+}

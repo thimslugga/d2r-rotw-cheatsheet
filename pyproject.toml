@@ -1,0 +1,23 @@
+[project]
+name = "d2r-rotw-cheatsheet"
+version = "1.0.0"
+description = "Offline Diablo II: Resurrected cheat sheet built from the game data"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "ruff", "ty"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 180
+src = ["tools", "tests"]
+extend-exclude = ["sources"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ty.environment]
+extra-paths = ["tools"]

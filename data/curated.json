@@ -1,0 +1,273 @@
+{
+  "season": {
+    "patch": "3.4",
+    "ladder": 16,
+    "started": "2026-11-13",
+    "dataCommit": "51e7826e67515f4a84583ebaa882339aeeb99758",
+    "dataDate": "2026-11-24"
+  },
+  "notes": {
+    "statues": "Each act boss drops its own statue 90% of the time a statue drops, otherwise one of two others. Terrorized bosses drop them more often.",
+    "shards": "Right-click a shard to terrorize its act. Shards drop in Hell; the shard of the act you are in is the most likely. One is also an ingredient for Renewed Sunder Charms."
+  },
+  "whatsNew": [
+    {
+      "title": "Patch 3.4, Ladder Season 16 (November 13, 2026)",
+      "url": "https://news.blizzard.com/en-us/article/24316567/diablo-ii-resurrected-ladder-season-16",
+      "points": [
+        "Reworked items marked S16 have their new stats on the RotW ladder and offline only. Online non-ladder and LoD keep the old version.",
+        "Eternity now also fits 5-socket missile weapons, gains 30% IAS and level-based maximum damage, and gives +5 to Revive as a skill instead of charges.",
+        "Veil of Steel gains +2 to All Skills, 15-25% physical damage reduction and 20-40% Magic Resist.",
+        "Also buffed: Dimoak's Hew, Serpent Lord, Griswold's Edge, The Salamander, The Tannr Gorerod, The Grim Reaper, Silks of the Victor, The Impaler, Coldkill, The Atlantean, Lava Gout, Earthshaker, Grim's Burning Dead, Swordguard, Demonhorn's Edge, Ethereal Edge, Executioner's Justice and Isenhart's Armory.",
+        "The ten Season 15 reworks are now in RotW non-ladder too.",
+        "Since November 16, 2026 online LoD characters cannot be converted to RotW. Offline conversion still works."
+      ]
+    },
+    {
+      "title": "Patch 3.3, Ladder Season 15 (August 21, 2026)",
+      "url": "https://news.blizzard.com/en-us/article/24296140/diablo-ii-resurrected-ladder-season-15-has-concluded",
+      "points": [
+        "Reworked: Bloodletter, The Battlebranch, Rogue's Bow, Pluckeye, Bane Ash, Gravenspine, Blinkbat's Form, The Ward, Manald Heal and Angelic Raiment.",
+        "Mania, Hysteria, Metamorphosis, Ground, Temper, Hearth, Cure and Bulwark became available in RotW non-ladder.",
+        "Latent Sunder Charms need item level 75 or higher. With Magic Find they drop in Hell only, and less often.",
+        "Heralds of tier 3 and above drop rare or better items more often. Worldstone Shards and Ancient Statues drop less often."
+      ]
+    },
+    {
+      "title": "Patch 3.2, Ladder Season 14 (May 22, 2026)",
+      "url": "https://news.blizzard.com/en-us/article/24261478/diablo-ii-resurrected-ladder-season-14-has-concluded",
+      "points": [
+        "Warlocks can hold a two-handed weapon in one hand only with a grimoire in the other.",
+        "Bind Demon needs a base level of 10 for Champions, 15 for Uniques and 20 for Super Uniques.",
+        "Heralds can hunt you after any kill in a terror zone, and their tier rises when one spawns, not when one dies.",
+        "Colossal Ancient statues also drop from act bosses that are not terrorized, at a lower rate.",
+        "Colossal Ancients: Magic Resistance raised from 50% to 75%, and barbarian summons spawn continuously, up to 5.",
+        "Keyboard movement (WASD) can be bound."
+      ]
+    },
+    {
+      "title": "Reign of the Warlock (February 2026)",
+      "url": "https://news.blizzard.com/en-us/article/24243863/rain-annihilation-in-reign-of-the-warlock",
+      "points": [
+        "New class: Warlock, with grimoires and Warlock staff mods on daggers. Daggers moved to Akara, Drognan, Ormus, Jamella and Malah, and can no longer be gambled.",
+        "Terror zones change every 30 minutes in fixed groups. Consumable shards terrorize a whole act.",
+        "New runewords: Authority, Coven, Ritual, Vigilance and Void.",
+        "In-game Chronicle (item collection log), loot filter and stacking stash tabs."
+      ]
+    }
+  ],
+  "directions": {
+    "2": "Follow the path",
+    "8": "Off a fork in the Blood Moor path",
+    "3": "Follow the path. Waypoint often has a shrine nearby",
+    "4": "Follow the path. Cairn Stones are always near it",
+    "10": "Right",
+    "5": "Exit at the map edge. Follow the path",
+    "6": "Exit on the same side as in Cold Plains, unless that is the southwest edge",
+    "21": "Left",
+    "22": "Left",
+    "23": "Left",
+    "24": "Left",
+    "25": "Fixed layout",
+    "7": "Exit at the top right edge",
+    "27": "Waypoint southeast of the fountain: exit northwest. Waypoint northwest of it: exit southeast",
+    "28": "Left or Straight. Horadric Malus: left, then straight",
+    "29": "Straight. From the waypoint: Left or Straight",
+    "30": "Straight",
+    "31": "Left",
+    "32": "Fixed layout, exit northeast",
+    "33": "Right",
+    "35": "From the waypoint: Right",
+    "37": "Fixed layout",
+    "47": "From the sparkling chest: Right",
+    "48": "Straight. From the waypoint: Left",
+    "49": "Radament: Left",
+    "41": "Dry Hills is at another corner",
+    "42": "Far Oasis is at another corner; Halls of the Dead is inside",
+    "56": "Left",
+    "57": "Left",
+    "60": "Horadric Cube: Left",
+    "43": "Lost City is at another corner; Maggot Lair is inside",
+    "62": "Right",
+    "63": "Right",
+    "64": "Staff of Kings: Straight",
+    "44": "Valley of Snakes is at a corner, never the south one",
+    "45": "Fixed layout, temple in the center",
+    "55": "Left",
+    "58": "Left",
+    "61": "Fixed layout",
+    "50": "Fixed layout, exit left of the entrance",
+    "51": "Fixed layout, exit straight ahead",
+    "52": "Fixed layout, exit straight ahead",
+    "53": "Fixed layout, exit straight ahead",
+    "54": "Fixed layout, portal in the center",
+    "74": "Four arms, Summoner at a random one. Waypoint in the center",
+    "46": "Tombs from left to right: circle, crescent, square, star, chevrons, triangle, two circles",
+    "66": "Orifice: Left",
+    "76": "Entrance always at the bottom. Great Marsh exit is on row 3, 5 or 6",
+    "77": "Entrance always at the bottom. A Flayer Jungle exit can be on row 3, 5 or 6",
+    "78": "Lower Kurast exit is on row 6. The dungeon shares a tile with the Gidbinn",
+    "86": "Left",
+    "87": "Left",
+    "88": "Left",
+    "89": "Left",
+    "91": "One of several fixed layouts",
+    "79": "Exit at the north or east corner: north if Cold Plains led out northwest or southeast, otherwise east",
+    "80": "Upper Kurast is at the opposite corner",
+    "92": "From the sparkling chest: Right",
+    "93": "Fixed layout",
+    "81": "Exit at the northeast edge",
+    "83": "Fixed layout, exit straight ahead",
+    "100": "Left",
+    "101": "Straight. From the waypoint: Left",
+    "102": "Fixed layout, Mephisto is northwest",
+    "104": "Any edge except the northwest one",
+    "105": "Any edge except the one you came from",
+    "106": "Random; the waypoint is near the exit",
+    "107": "Straight. Hephasto is off to the side",
+    "108": "Fixed layout",
+    "110": "Forward",
+    "111": "Long rectangle, exit at the far short end: northwest if Cold Plains led out northwest or southeast, otherwise northeast. Barbarian cages are along the walls",
+    "112": "Exit in the middle of the farther short edge",
+    "113": "Glacial Trail: Left. Frozen River: Straight. Waypoint: Right",
+    "115": "Left",
+    "117": "Exit at the opposite edge",
+    "118": "Left. Waypoint: Right",
+    "128": "Random",
+    "129": "From the waypoint: Right",
+    "130": "Random",
+    "131": "Fixed layout"
+  },
+  "directionLegend": [
+    ["Left", "Take the next turn clockwise from where you entered."],
+    ["Straight", "Keep going away from the entrance."],
+    ["Right", "Take the next turn counter-clockwise from where you entered."],
+    ["From the waypoint", "Use the direction as you leave the waypoint tile."]
+  ],
+  "runeChestAct": ["A2", "A2", "A2", "A2", "A3", "A3", "A3", "A3", "A4", "A4", "A4", "A4", "A5", "A5", "A1 NM", "A1 NM", "A2 NM", "A2 NM", "A3 NM", "A3 NM", "A4 NM", "A4 NM", "A5 NM", "A5 NM", "A1 Hell", "A1 Hell", "A2 Hell", "A2 Hell", "A3 Hell", "A3 Hell", "A4 Hell", "A4 Hell", null],
+  "topRunewords": ["Black", "Leaf", "Rhyme", "Stealth", "Wealth", "White", "Breath of the Dying", "Call to Arms", "Chains of Honor", "Enigma", "Exile", "Heart of the Oak", "Fortitude", "Grief", "Infinity", "Insight", "Last Wish", "Obedience", "Spirit", "Treachery", "Mosaic", "Authority", "Void"],
+  "skillerTiers": {
+    "Combat Skills|pal": "S", "Fire Skills|sor": "S", "Cold Skills|sor": "S", "Lightning Skills|sor": "S",
+    "Javelin and Spear Skills|ama": "A", "Traps|ass": "A", "Elemental Skills|dru": "A", "Poison and Bone Skills|nec": "A",
+    "Passive and Magic Skills|ama": "B", "Shadow Disciplines|ass": "B", "Martial Arts|ass": "B", "Masteries|bar": "B", "Warcries|bar": "B", "Shape Shifting Skills|dru": "B", "Summoning Skills|dru": "B", "Summoning Skills|nec": "B", "Offensive Auras|pal": "B",
+    "Bow and Crossbow Skills|ama": "C", "Combat Skills|bar": "C", "Defensive Auras|pal": "C",
+    "Curses|nec": "D"
+  },
+  "farming": {
+    "pandemonium": {
+      "keys": [["The Countess", "Act 1", "Key of Terror"], ["The Summoner", "Act 2", "Key of Hate"], ["Nihlathak", "Act 5", "Key of Destruction"]],
+      "organs": [["Matron's Den", "Lilith", "Diablo's Horn"], ["Forgotten Sands", "Duriel", "Baal's Eye"], ["Furnace of Pain", "Izual", "Mephisto's Brain"]]
+    },
+    "essences": [["Andariel or Duriel", "Twisted Essence of Suffering"], ["Mephisto", "Charged Essence of Hatred"], ["Diablo", "Burning Essence of Terror"], ["Baal", "Festering Essence of Destruction"]],
+    "statues": [["Andariel", "Talic's Anguish"], ["Duriel", "Korlic's Pain"], ["Mephisto", "Madawc's Ire"], ["Diablo", "Bul-Kathos' Nightmare"], ["Baal", "Worusk's End"]],
+    "colossalJewels": [["Talic", "Defender's Fire, Defender's Bile"], ["Korlic", "Protector's Frost, Protector's Stone"], ["Madawc", "Guardian's Thunder, Guardian's Light"]],
+    "shards": [["Western Worldstone Shard", "Act 1"], ["Eastern Worldstone Shard", "Act 2"], ["Southern Worldstone Shard", "Act 3"], ["Deep Worldstone Shard", "Act 4"], ["Northern Worldstone Shard", "Act 5"]],
+    "cloneMessages": ["Terror gazes upon Sanctuary", "Terror approaches Sanctuary", "Terror begins to form within Sanctuary", "Terror spreads across Sanctuary", "Terror is about to be unleashed upon Sanctuary", "Diablo has invaded Sanctuary"],
+    "hellforge": [["Normal", "El to Amn"], ["Nightmare", "Sol to Um"], ["Hell", "Hel to Gul"]]
+  },
+  "leveling": {
+    "power": [["1-15", "Tristram runs"], ["15-24", "Tombs (Cows from 21)"], ["24", "Ancients, Normal"], ["25-40", "Chaos Sanctuary and Baal, Normal"], ["40", "Ancients, Nightmare"], ["41-60", "Chaos Sanctuary and Baal, Nightmare"], ["60", "Ancients, Hell"], ["61-99", "Baal, Hell"]],
+    "bestAct": [["Normal", "1-11", "12-18", "19-23", "24-31", "32-36"], ["Nightmare", "37-43", "44-48", "49-52", "53-62", "skip"], ["Hell", "63-73", "74-80", "81-83", "83-94", "95-99"]],
+    "swordBases": "4-socket Crystal, Broad or Long Sword for Spirit: use Larzuk or the cube on item level 26-40. They drop in Normal Act 5, Normal Cows and Nightmare Act 1."
+  },
+  "shopping": [
+    ["+3 Warcries weapon", "55+", "", "Nightmare and Hell"],
+    ["+3 Javelin, 20 IAS gloves", "55+", "", "Nightmare and Hell"],
+    ["+6 Trap claws", "80", "75", "Nightmare and Hell. Upgrade tier needed for +1-3 staff mods; wait until level 85"],
+    ["2-socket staff (Leaf)", "1-13", "", "Act 1, Act 2"],
+    ["3-socket bow (Edge)", "1", "", "Act 1"],
+    ["3-socket flail or mace (Black, Steel)", "1", "", "Act 2, Fara"],
+    ["3-socket Mask", "42", "37", "Act 5 and later"],
+    ["3-socket Great Helm", "44", "39", "Act 5 and later"],
+    ["3-socket Crown", "47", "42", "Act 5 and later"],
+    ["3-socket Mask, top life", "77", "72", "Hell"],
+    ["3-socket Great Helm, top life", "79", "74", "Hell"],
+    ["3-socket Crown, top life", "82", "77", "Hell"],
+    ["4-socket Gothic Plate, 100 life", "71", "66", "Hell"],
+    ["4-socket Full Plate Mail, 100 life", "73", "68", "Nightmare and Hell"],
+    ["4-socket Ancient Armor, 100 life", "75", "70", "Hell"],
+    ["4-socket armor, 24 FHR", "50+", "", "Nightmare and Hell"],
+    ["Amulet, +2 class skills", "90", "93 (gamble)", "Gamble"],
+    ["Circlet, +2 class skills", "92", "", "Gamble"],
+    ["Coronet, +2 class skills", "87", "", "Gamble"],
+    ["20 FCR wand", "23+", "", "Act 3 and later"],
+    ["Leather Gloves, 25 MF", "17", "12", "Act 2"],
+    ["Life Tap wand", "18+", "13", "Act 3 and later"],
+    ["Lower Resist wand", "30+", "25", "Act 4 and later"],
+    ["Teleport staff", "18+", "13", "Act 3 and later"],
+    ["Plated Belt, 41-60 life", "43", "38", ""],
+    ["Plated Belt, 61-80 life", "53", "48", ""],
+    ["Plated Belt, 81-100 life", "63", "58", ""]
+  ],
+  "vendorLevels": [["Act 1, Normal", "12"], ["Act 2, Normal", "20"], ["Act 3, Normal", "28"], ["Act 4, Normal", "36"], ["Act 5, Normal", "45"], ["Nightmare and Hell", "character level + 5"]],
+  "speedrun": {
+    "acts": [
+      {
+        "name": "Act 1",
+        "route": ["Blood Moor: open a portal at the Den of Evil and come back later", "Cold Plains waypoint, then look for an XP shrine", "Stony Field, Underground Passage 1, Dark Wood, Black Marsh", "Optional: Forgotten Tower. Kill the Countess for Tal and Eth (Stealth)", "Tamoe Highland, Monastery Gate, Outer Cloister, Barracks", "Jail 1: champion Fallen next to the waypoint are the best early XP, to level 18", "Inner Cloister, Cathedral, Catacombs, Andariel"],
+        "tips": ["Buy stamina potions.", "Nova sorceress: skip the Tainted in the Catacombs, they have 70% Lightning Resist.", "The Den of Evil gives a skill point and a respec from Akara."]
+      },
+      {
+        "name": "Act 2",
+        "route": ["On arrival talk to Warriv and use the Act 1 waypoint; it is closer", "Rocky Waste, Dry Hills, Halls of the Dead 3 for the Horadric Cube", "Far Oasis, Maggot Lair 3 for the Staff of Kings", "Lost City, Valley of Snakes, Claw Viper Temple 2 for the amulet", "Talk to Drognan, then through the palace to the Arcane Sanctuary", "Canyon of the Magi: check the quest log for the tomb symbol", "Tal Rasha's Tomb, Duriel, then a portal from the top of the palace to reach Meshif"],
+        "tips": ["Wear Stealth from level 17.", "Drink 4-8 thawing potions before Duriel, and give some to the mercenary.", "Aim for 30-50 Lightning Resist. Ort in a helm or shield helps.", "Radament's skill point is worth it on a ladder start, not in a speedrun."]
+      },
+      {
+        "name": "Act 3",
+        "route": ["Spider Forest: check for a direct Flayer Jungle exit and skip the Great Marsh", "Spider Cavern for Khalim's Eye; the unique spider drops the Jade Figurine", "Flayer Dungeon 3 for Khalim's Brain", "Lower Kurast, Kurast Bazaar, Sewers 2 for Khalim's Heart", "Upper Kurast, Travincal: kill the council for the flail and break the orb", "Durance of Hate 1-3, Mephisto", "Hell run: take Mephisto's Soulstone"],
+        "tips": ["Jungle maps are 2 by 6 tiles. River tiles connect; alcoves hold the waypoint, the dungeon or nothing.", "If the waypoint comes before the Spider Cavern in Spider Forest, it also comes before the Flayer Dungeon in Flayer Jungle.", "Golden Bird: Jade Figurine to Meshif, then Alkor three times, for +20 life.", "Lam Esen's Tome in the Ruined Temple gives 5 stat points.", "Buy a Teleport staff from Ormus before level 24."]
+      },
+      {
+        "name": "Act 4",
+        "route": ["Outer Steppes, Plains of Despair (Izual gives 2 skill points)", "City of the Damned, River of Flame", "Hell run: Hephasto for the hammer, break Mephisto's Soulstone", "Chaos Sanctuary: open the seals, kill Diablo"],
+        "tips": ["Aim for 50 or more Fire Resist. Ral in a helm or shield helps."]
+      },
+      {
+        "name": "Act 5",
+        "route": ["Bloody Foothills: Shenk for the Larzuk socket", "Frigid Highlands: free the barbarians for Ral, Ort and Tal", "Arreat Plateau, Crystalline Passage", "Frozen River: rescue Anya for resistances and a class item", "Glacial Trail, Frozen Tundra, The Ancients' Way", "Arreat Summit: Ancients need level 20, 40 or 60", "Worldstone Keep, Throne of Destruction, Baal"],
+        "tips": ["Make Ancients' Pledge from the barbarian quest runes before the next difficulty.", "Lead all minions out of the throne room and return to trigger the next Baal wave.", "Open a portal before you enter Arreat Summit."]
+      }
+    ],
+    "shop": ["2-socket light armor (Stealth) and helms", "3-socket shield (Ancients' Pledge) and 4-socket sword (Spirit)", "Wands and jewelry with Faster Cast Rate; gamble rings at level 11-15", "Boots with Faster Run/Walk, gloves with Frost Nova or Half Freeze Duration", "Sell wands, scepters, staves and orbs for gold"],
+    "tips": ["Offline: /players 1 for the Countess and bosses, /players 8 for everything else.", "Gold in the stash is safe when you die.", "Shift + right-click buys a full belt or stack.", "Shift + a belt key gives the potion to the mercenary.", "Keep the inventory open to teleport left, or the character screen open to teleport right.", "Repair and recharge a Teleport staff with Ort and a chipped gem.", "Telekinesis works on waypoints, items and portals."],
+    "builds": [
+      ["Amazon, Normal", "Poison Javelin, then Plague Javelin. Respec into Charged Strike before Diablo.", "https://www.youtube.com/watch?v=aZ5aTA3uDgs"],
+      ["Amazon, to Hell", "Poison and Plague Javelin with Pierce. Respec into Lightning Fury near level 48.", "https://www.youtube.com/watch?v=d96Eb4YpZlQ&t=6011s"],
+      ["Sorceress, Normal", "Charged Bolt, Frost Nova, Teleport, one point in Fire Wall for Andariel. Respec into Static Field and Nova before Duriel.", "https://www.youtube.com/watch?v=M9uot8YFmZ8"]
+    ]
+  },
+  "glossary": [
+    ["alvl", "Area level. Sets the level of normal monsters in Nightmare and Hell."],
+    ["mlvl", "Monster level. Champions are area level + 2, Uniques + 3."],
+    ["ilvl", "Item level. Equals the level of the monster that dropped it. Limits affixes and sockets."],
+    ["qlvl", "Quality level. The lowest item level at which a base, set or unique item can appear."],
+    ["clvl", "Character level."],
+    ["TC", "Treasure class. The drop pool a base belongs to; TC 87 is the highest."],
+    ["os", "Open sockets, as in 4os."],
+    ["WSM", "Weapon speed modifier. Lower is faster."],
+    ["IAS / SIAS / EIAS", "Attack speed from items / from skills / after diminishing returns."],
+    ["FCR / FHR / FBR / FRW", "Faster Cast Rate / Hit Recovery / Block Rate / Run and Walk."],
+    ["MF", "Magic Find: better chance of getting magic items."],
+    ["LK", "Lower Kurast. Its super chests are a rune farming spot offline."],
+    ["TZ", "Terror zone."],
+    ["NM", "Nightmare difficulty."],
+    ["RotW / LoD", "Reign of the Warlock / Lord of Destruction."],
+    ["Skiller", "Grand Charm with +1 to a skill tree."],
+    ["SSF / HC", "Solo self-found / Hardcore."],
+    ["P1 to P8", "The /players setting offline."]
+  ],
+  "links": [
+    ["Calculators", [["Warren1001's IAS calculator", "https://warren1001.github.io/IAS_Calculator/"], ["d2.lc IAS calculator (pre-2.4 rules)", "https://d2.lc/IAS/"], ["Maxroll: how attack speed works", "https://maxroll.gg/d2/resources/attack-speed"], ["Maxroll D2Planner", "https://maxroll.gg/d2/d2planner"], ["Silospen drop calculator", "https://dropcalc.silospen.com/item.php"], ["Larzuk socket calculator", "https://diablo2.io/larzuksockets.php"]]],
+    ["Maps and speedruns", [["Maxroll map reading", "https://maxroll.gg/d2/resources/map-reading"], ["Act 3 jungle maps", "http://www.dos486.com/diablo/jungle/"], ["MrLlamaSC map reading guide", "https://www.youtube.com/watch?v=iaAmrldC3c4"], ["Beginner speedrunning guide", "https://www.youtube.com/watch?v=k4ThP-aRVNA&t=335s"], ["Baal wave skipping", "https://www.youtube.com/watch?v=KqHISxS_XkI"]]],
+    ["Builds and farming", [["Maxroll build guides", "https://maxroll.gg/d2/category/guides"], ["Maxroll terror zones", "https://maxroll.gg/d2/resources/terror-zones"], ["Maxroll Colossal Ancients", "https://maxroll.gg/d2/meta/colossal-ancients"], ["Worldstone Keep and Baal farming", "https://maxroll.gg/d2/meta/worldstone-keep-and-baal-farming-guide"]]],
+    ["Trading", [["diablo2.io trade", "https://diablo2.io/trade/"], ["diablo2.io price check", "https://diablo2.io/price-check"], ["Traderie", "https://traderie.com/diablo2resurrected"]]]
+  ],
+  "credits": [
+    ["Game tables", "blizzhackers/d2data (MIT)", "https://github.com/blizzhackers/d2data"],
+    ["Original cheat sheet: layout ideas, icons, map notes, shopping and leveling tables", "Michaelangel007/d2_cheat_sheet (Unlicense)", "https://github.com/Michaelangel007/d2_cheat_sheet"],
+    ["Speedrun routes and tips", "minimapletinytools/d2r-speedrun-cheatsheet (MIT)", "https://github.com/minimapletinytools/d2r-speedrun-cheatsheet"],
+    ["Attack speed reference values", "Warren1001/IAS_Calculator", "https://github.com/Warren1001/IAS_Calculator"],
+    ["Engine behavior", "ThePhrozenKeep/D2MOO (MIT)", "https://github.com/ThePhrozenKeep/D2MOO"],
+    ["Chinese translation of the original", "fcpowerup/d2r-cheat-sheet-zh", "https://github.com/fcpowerup/d2r-cheat-sheet-zh"]
+  ]
+}

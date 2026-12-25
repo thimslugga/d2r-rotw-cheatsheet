@@ -165,6 +165,27 @@
     "cloneMessages": ["Terror gazes upon Sanctuary", "Terror approaches Sanctuary", "Terror begins to form within Sanctuary", "Terror spreads across Sanctuary", "Terror is about to be unleashed upon Sanctuary", "Diablo has invaded Sanctuary"],
     "hellforge": [["Normal", "El to Amn"], ["Nightmare", "Sol to Um"], ["Hell", "Hel to Gul"]]
   },
+  "ring": {
+    "stats": [
+      {"key": "fcr", "label": "Faster Cast Rate %", "max": 10, "one": 10, "half": 10, "side": "suffix", "affix": "Faster Cast Rate$"},
+      {"key": "str", "label": "Strength", "max": 20, "one": 13, "half": 7, "side": "suffix", "affix": "to Strength$"},
+      {"key": "dex", "label": "Dexterity", "max": 15, "one": 11, "half": 6, "side": "suffix", "affix": "to Dexterity$"},
+      {"key": "life", "label": "Life", "max": 40, "one": 27, "half": 13, "side": "suffix", "affix": "to Life$"},
+      {"key": "rep", "label": "Replenish Life", "max": 9, "one": 7, "half": 4, "side": "suffix", "affix": "^Replenish Life"},
+      {"key": "min", "label": "Minimum Damage", "max": 9, "one": 7, "half": 4, "side": "suffix", "affix": "to Minimum Damage$"},
+      {"key": "ll", "label": "Life stolen per hit %", "max": 8, "side": "suffix", "affix": "Life stolen per hit$"},
+      {"key": "ml", "label": "Mana stolen per hit %", "max": 6, "side": "suffix", "affix": "Mana stolen per hit$"},
+      {"key": "mana", "label": "Mana", "max": 90, "one": 61, "half": 31, "side": "prefix", "affix": "to Mana$"},
+      {"key": "ar", "label": "Attack Rating", "max": 120, "one": 101, "half": 81, "side": "prefix", "affix": "to Attack Rating$"},
+      {"key": "all", "label": "All Resistances", "max": 11, "one": 8, "half": 4, "side": "prefix", "affix": "^All Resistances"},
+      {"key": "fire", "label": "Fire Resist %", "max": 30, "one": 21, "half": 11, "side": "prefix", "affix": "^Fire Resist", "single": true},
+      {"key": "cold", "label": "Cold Resist %", "max": 30, "one": 21, "half": 11, "side": "prefix", "affix": "^Cold Resist", "single": true},
+      {"key": "light", "label": "Lightning Resist %", "max": 30, "one": 21, "half": 11, "side": "prefix", "affix": "^Lightning Resist", "single": true},
+      {"key": "poison", "label": "Poison Resist %", "max": 30, "one": 21, "half": 11, "side": "prefix", "affix": "^Poison Resist", "single": true}
+    ],
+    "verdicts": [[6, "One of the top rings on the ladder"], [5.5, "Elite ring"], [5, "Great ring"], [4.5, "Good ring"], [4, "Usable, borderline sellable"], [0, "Usually not worth trading, except early in a ladder"]],
+    "prices": [["4", "10 Jah", "5 Jah", "3 Jah"], ["5", "100+ Jah", "40 Jah", "20 Jah"], ["6", "100+ Jah, seller's price", "40+ Jah", "40+ Jah"]]
+  },
   "leveling": {
     "power": [["1-15", "Tristram runs"], ["15-24", "Tombs (Cows from 21)"], ["24", "Ancients, Normal"], ["25-40", "Chaos Sanctuary and Baal, Normal"], ["40", "Ancients, Nightmare"], ["41-60", "Chaos Sanctuary and Baal, Nightmare"], ["60", "Ancients, Hell"], ["61-99", "Baal, Hell"]],
     "bestAct": [["Normal", "1-11", "12-18", "19-23", "24-31", "32-36"], ["Nightmare", "37-43", "44-48", "49-52", "53-62", "skip"], ["Hell", "63-73", "74-80", "81-83", "83-94", "95-99"]],
@@ -188,8 +209,8 @@
     ["4-socket Ancient Armor, 100 life", "75", "70", "Hell"],
     ["4-socket armor, 24 FHR", "50+", "", "Nightmare and Hell"],
     ["Amulet, +2 class skills", "90", "93 (gamble)", "Gamble"],
-    ["Circlet, +2 class skills", "92", "", "Gamble"],
-    ["Coronet, +2 class skills", "87", "", "Gamble"],
+    ["Circlet, +2 class skills", "87", "92 (gamble)", "Gamble"],
+    ["Coronet, +2 class skills", "82", "87 (gamble)", "Gamble"],
     ["20 FCR wand", "23+", "", "Act 3 and later"],
     ["Leather Gloves, 25 MF", "17", "12", "Act 2"],
     ["Life Tap wand", "18+", "13", "Act 3 and later"],
@@ -260,13 +281,16 @@
     ["Calculators", [["Warren1001's IAS calculator", "https://warren1001.github.io/IAS_Calculator/"], ["d2.lc IAS calculator (pre-2.4 rules)", "https://d2.lc/IAS/"], ["Maxroll: how attack speed works", "https://maxroll.gg/d2/resources/attack-speed"], ["Maxroll D2Planner", "https://maxroll.gg/d2/d2planner"], ["Silospen drop calculator", "https://dropcalc.silospen.com/item.php"], ["Larzuk socket calculator", "https://diablo2.io/larzuksockets.php"]]],
     ["Maps and speedruns", [["Maxroll map reading", "https://maxroll.gg/d2/resources/map-reading"], ["Act 3 jungle maps", "http://www.dos486.com/diablo/jungle/"], ["MrLlamaSC map reading guide", "https://www.youtube.com/watch?v=iaAmrldC3c4"], ["Beginner speedrunning guide", "https://www.youtube.com/watch?v=k4ThP-aRVNA&t=335s"], ["Baal wave skipping", "https://www.youtube.com/watch?v=KqHISxS_XkI"]]],
     ["Builds and farming", [["Maxroll build guides", "https://maxroll.gg/d2/category/guides"], ["Maxroll terror zones", "https://maxroll.gg/d2/resources/terror-zones"], ["Maxroll Colossal Ancients", "https://maxroll.gg/d2/meta/colossal-ancients"], ["Worldstone Keep and Baal farming", "https://maxroll.gg/d2/meta/worldstone-keep-and-baal-farming-guide"]]],
-    ["Trading", [["diablo2.io trade", "https://diablo2.io/trade/"], ["diablo2.io price check", "https://diablo2.io/price-check"], ["Traderie", "https://traderie.com/diablo2resurrected"]]]
+    ["Trading", [["Ring valuation guide (Blizzard forum)", "https://us.forums.blizzard.com/en/d2r/t/general-guide-to-ring-valuation/162050"], ["What is my ring worth? (Traderie)", "https://traderie.com/diablo2resurrected/guides/5-point-rings"], ["diablo2.io trade", "https://diablo2.io/trade/"], ["diablo2.io price check", "https://diablo2.io/price-check"], ["Traderie", "https://traderie.com/diablo2resurrected"]]]
   ],
   "credits": [
     ["Game tables", "blizzhackers/d2data (MIT)", "https://github.com/blizzhackers/d2data"],
     ["Original cheat sheet: layout ideas, icons, map notes, shopping and leveling tables", "Michaelangel007/d2_cheat_sheet (Unlicense)", "https://github.com/Michaelangel007/d2_cheat_sheet"],
     ["Speedrun routes and tips", "minimapletinytools/d2r-speedrun-cheatsheet (MIT)", "https://github.com/minimapletinytools/d2r-speedrun-cheatsheet"],
     ["Attack speed reference values", "Warren1001/IAS_Calculator", "https://github.com/Warren1001/IAS_Calculator"],
+    ["Affix and ethereal rules", "blizzhackers/d2data item-drop-spec.md (MIT)", "https://github.com/blizzhackers/d2data/blob/master/item-drop-spec.md"],
+    ["Ideas for the affix and defense calculators", "Harrogath tools by Laz", "https://tools.harrogath.com/"],
+    ["Typefaces", "Metamorphous by Sorkin Type and Alegreya Sans by Huerta Tipografica (SIL OFL 1.1)", "https://openfontlicense.org/"],
     ["Engine behavior", "ThePhrozenKeep/D2MOO (MIT)", "https://github.com/ThePhrozenKeep/D2MOO"],
     ["Chinese translation of the original", "fcpowerup/d2r-cheat-sheet-zh", "https://github.com/fcpowerup/d2r-cheat-sheet-zh"]
   ]

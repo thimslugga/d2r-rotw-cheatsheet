@@ -14,12 +14,12 @@ const shots = process.argv[3];
   const url = "file://" + path.resolve(__dirname, "../dist/index.html");
   await page.goto(url);
   const ids = await page.$$eval("#nav a", (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 22);
+  assert.equal(ids.length, 25);
   for (const [name, width] of [["wide", 1440], ["edge", 1281], ["tablet", 1000], ["phone", 390]]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const id of ids) {
       await page.goto(url + "#" + id);
-      const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: document.querySelector("main").innerText }));
+      const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: document.querySelector("main").textContent }));
       assert.ok(r.over <= 0, `${id} overflows by ${r.over}px at ${width}px`);
       assert.ok(r.text.length > 80, `${id} is empty`);
       assert.ok(!/undefined|NaN|\[object|null/.test(r.text), `${id} shows a raw value: ${r.text.match(/.{30}(undefined|NaN|\[object|null).{30}/s)?.[0]}`);
@@ -43,14 +43,33 @@ const shots = process.argv[3];
   await page.fill("#search", "veil of steel");
   await page.keyboard.press("Enter");
   await page.waitForSelector("h1:text('Unique items')");
-  assert.match(await page.innerText("#list"), /Physical Damage Received Reduced by \[15-25\]%/);
+  assert.match(await page.textContent("#list"), /Physical Damage Received Reduced by \[15-25\]%/);
   await page.check('[data-found="Veil of Steel"]');
   await page.goto(url + "#grail");
   assert.match(await page.innerText("#progress"), /Uniques\s+1 of/);
 
+  // Tooltips: hover on a name, and arrow keys in the search box.
+  await page.goto(url + "#identify");
+  await page.fill("[name=q]", "harlequin");
+  await page.hover('#list [data-tip="u:Harlequin Crest"]');
+  assert.match(await page.innerText("#tip"), /Shako[\s\S]*\+2 to All Skills/);
+  await page.fill("#search", "enigma");
+  await page.press("#search", "ArrowDown");
+  assert.match(await page.innerText("#tip"), /\+1 to Teleport/);
+  await page.press("#search", "Escape");
+  assert.equal(await page.isVisible("#tip"), false);
+
+  // The table view still works and is remembered.
+  await page.goto(url + "#uniques");
+  await page.click("[data-view=table]");
+  assert.ok(await page.$("#list table"));
+  await page.goto(url + "#runewords");
+  assert.ok(await page.$("#list table"));
+  await page.click("[data-view=cards]");
+
   // Runeword link opens matching bases.
   await page.goto(url + "#runewords/Spirit");
-  await page.click("#list td a");
+  await page.click("#list .bases a");
   await page.waitForSelector("h1:text('Base items')");
   assert.match(await page.innerText("#list"), /Monarch/);
   assert.doesNotMatch(await page.innerText("#list"), /Buckler/);
@@ -69,6 +88,39 @@ const shots = process.argv[3];
       await page.selectOption("[name=skill]", s);
       assert.doesNotMatch(await page.innerText("#list"), /undefined|NaN|Infinity/, `${c} ${s}`);
     }
+  }
+  await page.goto(url + "#affixes");
+  await page.fill(".bar [name=q]", "10% faster cast");
+  await page.check("#list [data-affix]");
+  assert.match(await page.innerText("#odds .answer"), /^1 in \d+ \(/);
+  for (const q of ["magic", "crafted"]) { await page.selectOption("[name=quality]", q); assert.match(await page.innerText("#odds .answer"), /^1 in \d/); }
+  await page.fill("[name=clvl]", "");
+  assert.doesNotMatch(await page.innerText("main"), /NaN|undefined|Infinity/);
+  for (const c of await page.$$eval("[name=code] option", (o) => o.map((x) => x.value).filter((_, i) => i % 7 === 0))) {
+    await page.selectOption("[name=code]", c);
+    assert.doesNotMatch(await page.innerText("main"), /NaN|undefined|Infinity/, c);
+  }
+  await page.goto(url + "#ring");
+  assert.match(await page.innerText("#list .answer"), /^5 points: Great ring/);
+  await page.fill("[name=life]", "38");
+  assert.match(await page.innerText("#list"), /5\.5 points: Elite[\s\S]*1 in [\d,]+ rare rings/);
+  await page.fill("[name=life]", "55");
+  assert.match(await page.innerText("#list"), /cannot roll 55 Life/);
+  await page.fill("[name=life]", "38");
+  await page.fill("[name=dex]", "15");
+  assert.match(await page.innerText("#list"), /at most three suffixes/);
+  await page.click("#clear");
+  await page.fill("[name=str]", "13");
+  assert.match(await page.innerText("#list .answer"), /^0\.5 points/);
+  await page.selectOption("[name=rule]", "traderie");
+  assert.match(await page.innerText("#list .answer"), /^1 point:/);
+  await page.click("#clear");
+  assert.match(await page.innerText("#list"), /Enter at least one stat/);
+  await page.goto(url + "#defense");
+  assert.match(await page.innerText("#list"), /Boneweave[\s\S]*1,117-1,616[\s\S]*2,422/);
+  for (const c of await page.$$eval("[name=item] option", (o) => o.map((x) => x.value))) {
+    await page.selectOption("[name=item]", c);
+    assert.doesNotMatch(await page.innerText("#list"), /NaN|undefined/, c);
   }
   await page.goto(url + "#block");
   await page.fill("[name=level]", "90");

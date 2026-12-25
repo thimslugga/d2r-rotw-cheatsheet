@@ -8,7 +8,9 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 
 - Runes, 99 runewords, uniques, sets, bases with sockets by item level, gems, and every enabled cube recipe
 - Rune counts, "can make" filter, starred runewords with a shopping list, and a Holy Grail tracker
-- FCR, FHR and FBR breakpoints, an attack speed calculator, and a block calculator
+- FCR, FHR and FBR breakpoints, and calculators for attack speed, block and defense
+- Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
+- Rare ring value by the community 6-point system
 - Area levels, map directions, Hell immunities, terror zone groups, Heralds, Colossal Ancients, ubers, and a speedrun route
 
 Your counts and ticks are stored in the browser. A copy of the file on another device starts empty.
@@ -39,4 +41,10 @@ Item, area and recipe data comes from the extracted game tables in [d2data](http
 - Attack speed for a Warlock holding a two-handed weapon in one hand uses the two-handed animation. No source gives a separate timing.
 - The Amazon one-handed block row is copied from the original sheet. It is the only breakpoint row that the engine formula did not reproduce.
 - Immunities come from each area's monster list. Bosses and random modifiers can add more.
+- Affix odds leave out one tiny engine quirk (one extra point of weight on the last eligible affix) and do not cover staff mods. The affix count of crafted items comes from community tables, not game data.
+- Ring points and prices are community opinion. Under the Traderie rule, the thresholds for Dexterity, Life, Replenish Life, Minimum Damage and All Resistances follow the guides' one-third rule, because the full table was not available.
 - Map directions, shopping levels and leveling advice are community knowledge from the original sheets, not game data.
+
+## Look
+
+The page borrows the game's own interface: item cards are drawn as in-game tooltips, with the game's quality colors. `web/assets/` holds the two typefaces (Metamorphous and Alegreya Sans, SIL OFL 1.1, cut down to ASCII) and the stone texture that `tools/make_stone.py` generates. `url(asset:name)` in `web/style.css` is replaced with the file at build time.

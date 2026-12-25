@@ -1,0 +1,146 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const ITEMS = require("../web/items.js");
+
+const page = fs.readFileSync(path.join(__dirname, "../dist/index.html"), "utf8");
+const D2 = JSON.parse(page.match(/const D2=(.*);<\/script>/)[1]);
+const base = (code) => { const b = [...D2.bases, ...D2.trinkets].find((x) => x.code === code); return { ...b, sockets: b.sockets[2] }; };
+const named = (list, name) => list.find((x) => x.name === name);
+const { prefixes, suffixes } = D2.affixes;
+
+// Best upgraded defense, normal and ethereal, as published in the original sheet's README.
+for (const [name, steps, best, ethereal] of [
+  ["Shaftstop", 1, 1616, 2422], ["Guardian Angel", 1, 1590, 2385], ["Skin of the Vipermagi", 1, 1034], ["Arreat's Face", 1, 504, 756],
+  ["Crown of Thieves", 1, 495, 741], ["Jalal's Mane", 1, 477], ["Kira's Guardian", 1, 180, 210], ["Vampire Gaze", 1, 314, 470],
+  ["Herald of Zakarum", 1, 579, 867], ["Homunculus", 1, 444], ["Gore Rider", 1, 213], ["Waterwalk", 1, 201],
+  ["Goldwrap", 1, 92], ["Goldwrap", 2, 130], ["Bloodfist", 1, 56], ["Bloodfist", 2, 88], ["Magefist", 1, 71], ["Magefist", 2, 98],
+  ["Chance Guards", 1, 72], ["Chance Guards", 2, 102], ["Frostburn", 1, 93], ["Frostburn", 2, 115],
+]) {
+  test(`${name} upgraded ${steps}x`, () => {
+    const item = named(D2.uniques, name);
+    const target = base(base(item.code).up[steps - 1]);
+    const top = (eth) => ITEMS.defense(target, item.def, { raised: false, ethereal: eth, clvl: 99 })[1];
+    assert.equal(top(false), best);
+    if (ethereal) assert.equal(top(true), ethereal);
+  });
+}
+
+test("Fortitude in an ethereal Archon Plate (original sheet: 1845 to 2358)", () => {
+  const armor = named(D2.runewords, "Fortitude").variants.find((v) => v.on === "Body armor");
+  const bare = { ...armor.def, flat: [0, 0] };
+  assert.deepEqual(ITEMS.defense(base("utp"), bare, { raised: false, ethereal: true, clvl: 1 }), [1845, 2358]);
+});
+
+test("a found unique with enhanced defense starts from maximum base + 1", () => {
+  const shaft = named(D2.uniques, "Shaftstop");
+  assert.deepEqual(ITEMS.defense(base(shaft.code), shaft.def, { raised: true, ethereal: false, clvl: 1 }), [599, 684]); // original sheet: 599-684
+});
+
+test("affix levels", () => {
+  assert.equal(ITEMS.affixLevel(base("amu"), 90), 90);
+  assert.equal(ITEMS.affixLevel(base("ci3"), 85), 99); // Diadem: magic level 18
+  assert.equal(ITEMS.affixLevel(base("cm3"), 50), 50);
+  assert.equal(ITEMS.affixLevel(base("uar"), 85), 71); // Sacred Armor: 2 x 85 - 99
+  assert.equal(ITEMS.craftedLevel(93, 80), 86);
+});
+
+test("grand charm skillers need item level 50", () => {
+  const skiller = prefixes.find((a) => a.name === "Harpoonist's" && a.on.includes("lcha"));
+  assert.equal(ITEMS.lowestItemLevel(skiller, base("cm3")), 50);
+});
+
+test("+2 class skills need affix level 90, which circlets reach early", () => {
+  const two = prefixes.filter((a) => /\+2 to \w+ Skill Levels/.test(a.text) && ITEMS.fits(a, base("ci1"), "rare"));
+  assert.equal(two.length, 8); // one per class, Warlock included
+  assert.ok(two.every((a) => ITEMS.lowestItemLevel(a, base("ci1")) === 82)); // original sheet: gamble at level 87, five above
+  assert.ok(two.every((a) => ITEMS.lowestItemLevel(a, base("amu")) === 90)); // original sheet: Amulets 90
+});
+
+// Worked examples from the ring guides on diablo2.io (same text on the Blizzard forum), europebattle.net and Traderie.
+for (const [label, rule, ring, points] of [
+  ["diablo2.io", "guide", { fcr: 10, ar: 120, str: 15, life: 20, cold: 18, light: 27 }, 5],
+  ["europebattle", "guide", { fcr: 10, ar: 115, str: 5, dex: 14, light: 16, fire: 12 }, 4],
+  ["Traderie cover", "traderie", { ar: 99, str: 5, life: 13, rep: 5, mana: 64, cold: 30 }, 3.5],
+  ["Traderie ring 1", "traderie", { mana: 3, ar: 101, fire: 27, str: 19, ll: 8, ml: 5 }, 3.5],
+  ["Traderie ring 1 without leech", "guide", { mana: 3, ar: 101, fire: 27, str: 19, ll: 8, ml: 5 }, 3],
+  ["Traderie ring 2", "traderie", { mana: 46, fire: 18, ml: 6, fcr: 10 }, 2],
+  ["Traderie ring 3", "traderie", { life: 38, ar: 117, fire: 36, str: 7, all: 8, fcr: 10 }, 5.5],
+  ["ring 3 as the game shows it", "guide", { life: 38, ar: 117, fire: 36, cold: 8, light: 8, poison: 8, str: 7, fcr: 10 }, 5.5],
+  ["perfect", "guide", { fcr: 10, str: 20, life: 40, mana: 90, all: 11, light: 30 }, 6],
+]) test(`ring points: ${label}`, () => assert.equal(ITEMS.ringScore(ring, D2.ring.stats, { rule }).total, points));
+
+test("7 to 13 Strength is half a point under the 66% rule (diablo2.io guide)", () => {
+  const points = (str) => ITEMS.ringScore({ str }, D2.ring.stats).total;
+  assert.deepEqual([6, 7, 13, 14].map(points), [0, 0.5, 0.5, 1]);
+});
+
+test("ring maximums and required levels match the affix data and real rings", () => {
+  const rin = base("rin");
+  const req = (ring) => Math.max(...ITEMS.ringAffixes(ITEMS.ringScore(ring, D2.ring.stats).lines, prefixes, suffixes, rin).map((t) => t.req));
+  // Required levels as shown on the three rings pictured in the Traderie guide.
+  assert.equal(req({ ar: 99, str: 5, life: 13, rep: 5, mana: 64, cold: 30 }), 29);
+  assert.equal(req({ mana: 3, ar: 101, fire: 27, str: 19, ll: 8, ml: 5 }), 66);
+  assert.equal(req({ life: 38, ar: 117, fire: 36, str: 7, all: 8, fcr: 10 }), 60);
+  for (const s of D2.ring.stats) {
+    const at = (value) => ITEMS.ringAffixes([{ ...s, value }], prefixes, suffixes, rin)[0];
+    assert.ok(at(s.max) && !at(s.max + 1), s.key);
+  }
+});
+
+test("splits add up to 1", () => {
+  for (const quality of ["magic", "rare", "crafted"]) for (const ilvl of [10, 40, 60, 80])
+    assert.ok(Math.abs(ITEMS.splits(quality, base("amu"), ilvl, 20, 20).reduce((n, s) => n + s[2], 0) - 1) < 1e-12);
+});
+
+// Follow item-drop-spec.md sections 11.5 to 11.7 literally and count.
+function simulate({ base: b, quality, ilvl, chosen }, rounds) {
+  let seed = 12345;
+  const rand = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const alvl = ITEMS.affixLevel(b, ilvl);
+  const open = [prefixes, suffixes].map((l) => l.filter((a) => ITEMS.fits(a, b, quality) && ITEMS.inRange(a, alvl)));
+  const pick = (side, item) => {
+    const rows = open[side].filter((a) => !item.some((x) => x.group === a.group));
+    if (!rows.length) return null;
+    let r = rand() * rows.reduce((n, a) => n + ITEMS.weight(a, b), 0);
+    return rows.find((a) => (r -= ITEMS.weight(a, b)) < 0) || rows.at(-1);
+  };
+  const groups = [...new Set([...prefixes, ...suffixes].filter((a) => chosen.has(a.id)).map((a) => a.group))];
+  let hits = 0;
+  for (let n = 0; n < rounds; n++) {
+    const item = [];
+    if (quality === "magic") {
+      if (rand() < 0.5) item.push(pick(0, item));
+      if (!item.length || rand() < 0.5) item.push(pick(1, item));
+    } else {
+      const counts = [0, 0];
+      const total = quality === "crafted" ? 4 : [3, 4, 4, 5, 5, 5, 6, 6][Math.floor(rand() * 8)];
+      for (let i = 0; i < total; i++) {
+        const side = counts[0] === 3 ? 1 : counts[1] === 3 ? 0 : rand() < 0.5 ? 1 : 0;
+        const a = pick(side, item);
+        if (a) { item.push(a); counts[side]++; }
+      }
+    }
+    if (groups.every((g) => item.some((a) => a.group === g && chosen.has(a.id)))) hits++;
+  }
+  return hits / rounds;
+}
+
+for (const [label, code, quality, ilvl, wanted] of [
+  ["magic amulet, 10 FCR", "amu", "magic", 90, [/^\+10% Faster Cast Rate$/]],
+  ["rare ring, FCR and life", "rin", "rare", 80, [/Faster Cast Rate/, /to Life$/]],
+  ["rare circlet (level-weighted), +2 class skills", "ci3", "rare", 90, [/\+2 to \w+ Skill Levels/]],
+  ["crafted amulet, class skills and strength", "amu", "crafted", 90, [/to \w+ Skill Levels/, /to Strength$/]],
+  ["magic grand charm, any skiller", "cm3", "magic", 60, [/\+1 to .* Skills/]],
+]) {
+  test(`exact odds match a simulation: ${label}`, () => {
+    const b = base(code), alvl = ITEMS.affixLevel(b, ilvl);
+    const chosen = new Set([...prefixes, ...suffixes].filter((a) => ITEMS.fits(a, b, quality) && ITEMS.inRange(a, alvl) && wanted.some((w) => w.test(a.text))).map((a) => a.id));
+    assert.ok(chosen.size);
+    const exact = ITEMS.chance({ base: b, quality, ilvl, prefixes, suffixes, chosen });
+    const rounds = 60000, seen = simulate({ base: b, quality, ilvl, chosen }, rounds);
+    const error = Math.sqrt((exact * (1 - exact)) / rounds);
+    assert.ok(exact > 0 && Math.abs(exact - seen) < 4 * error, `exact ${exact}, simulated ${seen}`);
+  });
+}

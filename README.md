@@ -2,7 +2,7 @@
 
 An offline cheat sheet for Diablo II: Resurrected, current for patch 3.4 (Reign of the Warlock, Ladder Season 16).
 
-Open `dist/index.html` in any browser. It is one file with no network access, so it can be copied to a phone or a Steam Deck.
+Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `dist/index.html` in any browser. It is one file with no network access, so it can be copied to a phone or a Steam Deck.
 
 ## Contents
 
@@ -20,6 +20,8 @@ just fetch   # download the pinned sources
 just build   # write dist/index.html
 just check   # lint and test
 ```
+
+The page is published from `dist/` when a push to `main` changes it. Run `just build` and commit `dist/index.html` with your change.
 
 ## How it is put together
 

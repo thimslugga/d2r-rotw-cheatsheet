@@ -1,0 +1,40 @@
+# D2R Cheat Sheet
+
+An offline cheat sheet for Diablo II: Resurrected, current for patch 3.4 (Reign of the Warlock, Ladder Season 16).
+
+Open `dist/index.html` in any browser. It is one file with no network access, so it can be copied to a phone or a Steam Deck.
+
+## Contents
+
+- Runes, 99 runewords, uniques, sets, bases with sockets by item level, gems, and every enabled cube recipe
+- Rune counts, "can make" filter, starred runewords with a shopping list, and a Holy Grail tracker
+- FCR, FHR and FBR breakpoints, an attack speed calculator, and a block calculator
+- Area levels, map directions, Hell immunities, terror zone groups, Heralds, Colossal Ancients, ubers, and a speedrun route
+
+Your counts and ticks are stored in the browser. A copy of the file on another device starts empty.
+
+## Build
+
+```bash
+just fetch   # download the pinned sources
+just build   # write dist/index.html
+just check   # lint and test
+```
+
+## How it is put together
+
+Item, area and recipe data comes from the extracted game tables in [d2data](https://github.com/blizzhackers/d2data), not from another cheat sheet. Text and picks that are not in the tables are in `data/curated.json`. The Credits section of the page lists every source.
+
+## Update for a new patch
+
+1. Put the new d2data commit in `scripts/fetch-sources.sh`, move the old `sources/d2data` away, and run `just fetch`.
+2. Update `season` and `whatsNew` in `data/curated.json` from Blizzard's patch notes.
+3. Run `just check`. A property the formatter does not know stops the build.
+4. If attack speed changed, update Warren's commit too and run `just oracle`.
+
+## Known limits
+
+- Attack speed for a Warlock holding a two-handed weapon in one hand uses the two-handed animation. No source gives a separate timing.
+- The Amazon one-handed block row is copied from the original sheet. It is the only breakpoint row that the engine formula did not reproduce.
+- Immunities come from each area's monster list. Bosses and random modifiers can add more.
+- Map directions, shopping levels and leveling advice are community knowledge from the original sheets, not game data.

@@ -15,7 +15,7 @@ check: build
     uv run -q ruff check .
     uv run -q ty check tools
     uv run -q pytest -q
-    node --test tests/ias.test.js
+    node --test tests/*.test.js
     shellcheck scripts/*.sh
 
 # Compare the attack speed engine with Warren's calculator. DEPS is a folder with node_modules/jsdom

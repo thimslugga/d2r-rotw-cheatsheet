@@ -1,0 +1,183 @@
+/*
+ * Affix and defense rules for generated items, from the item generation spec in blizzhackers/d2data (MIT):
+ * item-drop-spec.md sections 11.5 to 11.7 (affix choice) and 11.9, 12.1 (defense, ethereal).
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.ITEMS = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // ---- affixes ----------------------------------------------------------------
+
+  function affixLevel(base, ilvl) {
+    const i = Math.min(99, Math.max(ilvl, base.qlvl));
+    const half = Math.floor(base.qlvl / 2);
+    const level = base.magic ? i + base.magic : i < 99 - half ? i - half : 2 * i - 99;
+    return Math.min(99, Math.max(1, level));
+  }
+
+  /** Crafting averages your level and the ingredient's item level, each half rounded down. */
+  const craftedLevel = (clvl, ilvl) => Math.floor(clvl / 2) + Math.floor(ilvl / 2);
+
+  /** Can this affix ever appear on this base in this quality, at any item level? */
+  function fits(affix, base, quality) {
+    if (quality !== "magic" && !affix.rare) return false;
+    if (affix.not.some((t) => base.is.includes(t)) || !affix.on.some((t) => base.is.includes(t))) return false;
+    if (affix.cls && base.cls && affix.cls !== base.cls) return false;
+    return !(affix.sockets && !base.sockets);
+  }
+
+  const inRange = (affix, alvl) => affix.level <= alvl && (!affix.max || alvl <= affix.max);
+
+  /** Lowest item level that gives this affix on this base, or null when its level window can never be met. */
+  function lowestItemLevel(affix, base) {
+    for (let i = 1; i <= 99; i++) if (inRange(affix, affixLevel(base, i))) return i;
+    return null;
+  }
+
+  /** Bases with a magic level (circlets, wands, staves, orbs) favor high-level affixes. */
+  const weight = (affix, base) => affix.freq * (base.magic ? affix.level : 1);
+
+  // How many affixes an item gets, as [count, probability].
+  const RARE = [[3, 1 / 8], [4, 2 / 8], [5, 3 / 8], [6, 2 / 8]];
+  const JEWEL = [[3, 0.5], [4, 0.5]];
+  function craftedCounts(ilvl) {
+    if (ilvl >= 71) return [[4, 1]];
+    if (ilvl >= 51) return [[4, 0.2], [3, 0.8]];
+    if (ilvl >= 31) return [[4, 0.2], [3, 0.2], [2, 0.6]];
+    return [[4, 0.2], [3, 0.2], [2, 0.2], [1, 0.4]];
+  }
+
+  /** Probability of each [prefixes, suffixes] split. A coin picks the side of every slot until a side is full. */
+  function splits(quality, base, ilvl, prefixGroups, suffixGroups) {
+    if (quality === "magic") {
+      if (!prefixGroups || !suffixGroups) return [[prefixGroups ? 1 : 0, suffixGroups ? 1 : 0, 1]];
+      return [[1, 0, 1 / 4], [1, 1, 1 / 4], [0, 1, 1 / 2]];
+    }
+    const maxP = Math.min(3, prefixGroups), maxS = Math.min(3, suffixGroups);
+    const counts = quality === "crafted" ? craftedCounts(ilvl) : base.is.includes("jewl") ? JEWEL : RARE;
+    const out = new Map();
+    const walk = (left, p, s, chance) => {
+      if (!left || (p === maxP && s === maxS)) { const k = `${p},${s}`; out.set(k, (out.get(k) || 0) + chance); return; }
+      if (p === maxP) return walk(left - 1, p, s + 1, chance);
+      if (s === maxS) return walk(left - 1, p + 1, s, chance);
+      walk(left - 1, p + 1, s, chance / 2);
+      walk(left - 1, p, s + 1, chance / 2);
+    };
+    counts.forEach(([n, chance]) => walk(n, 0, 0, chance));
+    return [...out].map(([k, chance]) => [...k.split(",").map(Number), chance]);
+  }
+
+  /**
+   * Chance that `picks` draws without repeating a group hit every wanted group.
+   * groups: [total weight, wanted weight] per affix group. Wanted weight 0 means the group does not matter.
+   */
+  function hitAll(groups, picks) {
+    const used = new Array(groups.length).fill(false);
+    const walk = (left, wanted, total) => {
+      if (!left) return wanted ? 0 : 1;
+      if (wanted > left) return 0;
+      if (!wanted) return 1;
+      let sum = 0;
+      for (let i = 0; i < groups.length; i++) {
+        const [all, want] = groups[i];
+        if (used[i] || (!want && wanted === left)) continue;
+        used[i] = true;
+        sum += ((want || all) / total) * walk(left - 1, wanted - (want ? 1 : 0), total - all);
+        used[i] = false;
+      }
+      return sum;
+    };
+    return walk(picks, groups.filter((g) => g[1]).length, groups.reduce((n, g) => n + g[0], 0));
+  }
+
+  function grouped(pool, base, chosen) {
+    const groups = new Map();
+    for (const a of pool) {
+      const g = groups.get(a.group) || [0, 0];
+      g[0] += weight(a, base);
+      if (chosen.has(a.id)) g[1] += weight(a, base);
+      groups.set(a.group, g);
+    }
+    return [...groups.values()];
+  }
+
+  /**
+   * Chance that one item of this quality has every chosen affix. Several choices in one group count as "any of these".
+   * The game gives the last eligible row one extra point of weight; that is left out, and is far below 1%.
+   */
+  function chance({ base, quality, ilvl, prefixes, suffixes, chosen }) {
+    const alvl = affixLevel(base, ilvl);
+    const open = (list) => grouped(list.filter((a) => fits(a, base, quality) && inRange(a, alvl)), base, chosen);
+    const p = open(prefixes), s = open(suffixes);
+    const memo = { p: {}, s: {} };
+    const side = (key, groups, n) => (memo[key][n] ??= hitAll(groups, n));
+    return splits(quality, base, ilvl, p.length, s.length).reduce((sum, [np, ns, c]) => sum + c * side("p", p, np) * side("s", s, ns), 0);
+  }
+
+  function requiredLevel(base, quality, chosen) {
+    const level = Math.max(base.level || 0, ...chosen.map((a) => a.req));
+    return Math.min(98, quality === "crafted" ? level + 10 + 3 * chosen.length : level);
+  }
+
+  // ---- rare ring points ---------------------------------------------------------------
+
+  /**
+   * Community point score of a rare ring. values: { key: number } as the item shows them.
+   * The game adds All Resistances into each single resist, so split them again before scoring.
+   * rule "guide": 66% of the best roll is 1 point, 33% is half, leech does not count (diablo2.io guide).
+   * rule "traderie": the thresholds in the data, and life plus mana leech together count.
+   */
+  function ringThresholds(stat, rule) {
+    if (stat.one === undefined || rule === "traderie") return stat;
+    return { one: Math.ceil(0.66 * stat.max - 1e-9), half: Math.ceil(0.33 * stat.max - 1e-9) };
+  }
+
+  function ringScore(values, stats, { rule = "guide", skipPoison = false } = {}) {
+    const v = {};
+    for (const s of stats) v[s.key] = Math.max(0, Number(values[s.key]) || 0);
+    const singles = stats.filter((s) => s.single);
+    const shared = Math.min(...singles.map((s) => v[s.key]));
+    for (const s of singles) v[s.key] -= shared || (v[s.key] > s.max ? Math.min(v.all, v[s.key]) : 0);
+    v.all += shared;
+    const lines = [];
+    for (const s of stats) {
+      const value = v[s.key];
+      if (!value) continue;
+      const { one, half } = ringThresholds(s, rule);
+      const scored = one !== undefined && !(skipPoison && s.key === "poison");
+      lines.push({ ...s, value, points: !scored ? 0 : value >= one ? 1 : value >= half ? 0.5 : 0, over: value > s.max });
+    }
+    const leech = rule === "traderie" && v.ll && v.ml ? (v.ll >= 6 && v.ml >= 6 ? 1 : 0.5) : 0;
+    const count = (side) => lines.filter((l) => l.side === side).length;
+    return { lines, leech, total: lines.reduce((n, l) => n + l.points, leech), prefixes: count("prefix"), suffixes: count("suffix") };
+  }
+
+  /** The affix tier behind each scored line, and all tiers at least as good. */
+  function ringAffixes(lines, prefixes, suffixes, base) {
+    const range = (text) => { const m = text.match(/(\d+)(?:-(\d+)\])?/); return [Number(m[1]), Number(m[2] || m[1])]; };
+    return lines.map((l) => {
+      const tiers = (l.side === "prefix" ? prefixes : suffixes).filter((a) => fits(a, base, "rare") && new RegExp(l.affix).test(a.text) && !a.text.includes(",")).map((a) => ({ a, range: range(a.text) }));
+      const own = tiers.filter((t) => t.range[0] <= l.value && l.value <= t.range[1]).sort((x, y) => x.a.req - y.a.req)[0];
+      return own && { req: own.a.req, better: tiers.filter((t) => t.range[1] >= own.range[1]).map((t) => t.a.id) };
+    });
+  }
+
+  // ---- defense --------------------------------------------------------------------
+
+  /**
+   * Defense range of one armor base.
+   * item: { ed: [lo, hi], flat: [lo, hi], perLevel: [lo, hi] in eighths }. An enhanced defense roll on a unique, set,
+   * magic or rare item (raised) starts from maximum base defense + 1. A runeword or an upgraded item keeps a normal roll.
+   */
+  function defense(base, item, { raised, ethereal, clvl }) {
+    const start = raised ? [base.def[1] + 1, base.def[1] + 1] : base.def;
+    return [0, 1].map((i) => {
+      const body = ethereal ? Math.floor((start[i] * 3) / 2) : start[i];
+      return Math.floor((body * (100 + item.ed[i])) / 100) + item.flat[i] + Math.floor((item.perLevel[i] * clvl) / 8);
+    });
+  }
+
+  return { affixLevel, craftedLevel, fits, inRange, lowestItemLevel, weight, splits, hitAll, chance, requiredLevel, ringThresholds, ringScore, ringAffixes, defense };
+});

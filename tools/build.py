@@ -113,7 +113,8 @@ class Builder:
             for slot in dict.fromkeys(RUNEWORD_BASES[t][1] for t in types):
                 socketed = [s for code in runes for s in self.socket_stats(code, slot)]
                 labels = [RUNEWORD_BASES[t][0] for t in types if RUNEWORD_BASES[t][1] == slot]
-                variants.append({"on": ", ".join(labels), "stats": self.g.lines(own + socketed)})
+                variants.append({"on": ", ".join(labels), "stats": self.g.lines(own + socketed), "def": None if slot == "weapon" else defense_mods(own + socketed),
+                                 "types": [t for t in types if RUNEWORD_BASES[t][1] == slot]})
             out.append({
                 "name": name, "runes": [self.rune_name(c) for c in runes], "types": types,
                 "on": [RUNEWORD_BASES[t][0] for t in types],
@@ -164,7 +165,8 @@ class Builder:
                     "type": r["type"], "tier": self.tier(r), "family": r["normcode"], "qlvl": r["level"], "tc": self.treasure_class(r),
                     "level": r.get("levelreq") or 0, "str": r.get("reqstr") or 0, "dex": r.get("reqdex") or 0,
                     "sockets": self.sockets(r), "cls": self.type_class(r["type"]), "slot": table,
-                    "is": self.ancestors(r["type"]),
+                    "is": self.ancestors(r["type"]), "magic": r.get("magic lvl") or 0, "auto": r.get("auto prefix"),
+                    "up": [c for c in (r.get("ubercode"), r.get("ultracode"))[self.tier(r):] if c in self.g.items],
                 }
                 if table == "weapons":
                     item |= {
@@ -184,8 +186,12 @@ class Builder:
         return {
             "name": self.g.text(r["index"], r["index"]), "code": code, "base": self.g.item_name(code), "tier": self.tier(base),
             "qlvl": r.get("lvl") or 0, "level": r.get("lvl req") or 0, "tc": self.treasure_class(base) if base.get("normcode") else None,
-            "stats": self.g.lines(stats), "tag": season_tag(r), **extra,
+            "stats": self.g.lines(stats), "tag": season_tag(r), "def": self.defense_mods(code, stats), **extra,
         }
+
+    def defense_mods(self, code: str, stats: list[Stat]) -> dict | None:
+        """Numbers for the defense calculator; None for items without defense."""
+        return defense_mods(stats) if self.g.items[code].get("maxac") else None
 
     def uniques(self) -> list[dict]:
         out = []
@@ -245,6 +251,34 @@ class Builder:
                 "full": self.g.lines(full), "cls": r.get("UIClass"),
             })
         return sorted(out, key=lambda s: s["name"])
+
+    # -- affixes ---------------------------------------------------------------------
+
+    def affixes(self) -> dict:
+        out = {}
+        for key, table in (("prefixes", "magicprefix"), ("suffixes", "magicsuffix"), ("automatic", "automagic")):
+            out[key] = []
+            for i, r in enumerate(self.g.table(table)):
+                if r.get("spawnable") != 1 or not r.get("frequency"):
+                    continue
+                stats = self.stats(numbered(r, "mod{}code", "mod{}param", "mod{}min", "mod{}max", 3))
+                out[key].append({
+                    "id": f"{key[0]}{i}", "name": self.g.text(r["Name"], r["Name"]), "text": ", ".join(self.g.lines(stats)), "level": r["level"],
+                    "max": r.get("maxlevel") or 0, "req": r.get("levelreq") or 0, "freq": r["frequency"], "group": r["group"], "rare": bool(r.get("rare")),
+                    "cls": r.get("classspecific"), "sockets": r["mod1code"] == "sock",
+                    "on": [r[f"itype{n}"] for n in range(1, 8) if r.get(f"itype{n}")], "not": [r[f"etype{n}"] for n in range(1, 6) if r.get(f"etype{n}")],
+                })
+        return out
+
+    def trinkets(self) -> list[dict]:
+        """Rings, amulets, jewels and charms: affix bases that are neither weapon nor armor."""
+        out = []
+        for code in ("amu", "rin", "jew", "cm1", "cm2", "cm3"):
+            r = self.g.items[code]
+            kind = self.g.types[r["type"]]
+            out.append({"code": code, "name": r["name"], "kind": "Jewelry and charms", "is": self.ancestors(r["type"]), "qlvl": r["level"], "level": 0,
+                        "magic": 0, "auto": None, "cls": None, "sockets": [0, 0, 0], "rare": bool(kind.get("Rare")), "craft": code in ("amu", "rin")})
+        return out
 
     # -- cube ---------------------------------------------------------------------
 
@@ -382,7 +416,7 @@ class Builder:
         return {
             **keep, "classNames": CLASS_NAMES, "runes": self.runes(), "gems": self.gem_table(), "runewords": self.runewords(),
             "bases": self.bases(), "uniques": self.uniques(), "sets": self.sets(), "cube": self.cube(), "classes": self.classes(),
-            "xp": self.experience(), "mercs": self.mercenaries(), "skillers": self.skillers(), "areas": self.areas(),
+            "xp": self.experience(), "mercs": self.mercenaries(), "skillers": self.skillers(), "affixes": self.affixes(), "trinkets": self.trinkets(), "areas": self.areas(),
             "zones": self.zones(), "terror": self.heralds(), "breakpoints": breakpoints(),
             "gamble": {"rare": gamble["GambleRare"], "set": gamble["GambleSet"], "unique": gamble["GambleUnique"]},
             "belts": sorted({(self.g.item_name(r["code"]), self.belt_slots(r)) for r in self.g.table("armor") if r.get("type") == "belt" and r.get("spawnable")}, key=lambda b: (b[1], b[0])),
@@ -391,6 +425,15 @@ class Builder:
 
     def belt_slots(self, row: dict) -> int:
         return self.g.table("belts")[row["belt"]]["numboxes"]
+
+
+def defense_mods(stats: list[Stat]) -> dict:
+    def total(name: str) -> list[float]:
+        return [sum(s.lo for s in stats if s.name == name), sum(s.hi for s in stats if s.name == name)]
+
+    names = {s.name for s in stats}
+    ethereal = "always" if "#ethereal" in names else "never" if "#indestructible" in names else "can"
+    return {"ed": total("item_armor_percent"), "flat": total("armorclass"), "perLevel": total("item_armor_perlevel"), "eth": ethereal}
 
 
 def breakpoints() -> dict:
@@ -427,15 +470,27 @@ def icons() -> dict:
     return {k: uri(v) for k, v in sorted(names.items())}
 
 
+def inline_assets(css: str) -> str:
+    """Replace url(asset:name) with the file from web/assets, so the page stays one file."""
+    kinds = {".woff2": "font/woff2", ".png": "image/png"}
+
+    def one(match: re.Match) -> str:
+        path = ROOT / "web" / "assets" / match[1]
+        return f"url(data:{kinds[path.suffix]};base64,{base64.b64encode(path.read_bytes()).decode()})"
+
+    return re.sub(r"url\(asset:([\w.-]+)\)", one, css)
+
+
 def page(data: dict) -> str:
     web = ROOT / "web"
     # "</" must not appear inside an inline script.
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/")
     html = (web / "index.html").read_text(encoding="utf-8")
     parts = {
-        "/*STYLE*/": (web / "style.css").read_text(encoding="utf-8"),
+        "/*STYLE*/": inline_assets((web / "style.css").read_text(encoding="utf-8")),
         "/*DATA*/": f"const D2={payload};",
         "/*IAS*/": (web / "ias.js").read_text(encoding="utf-8"),
+        "/*ITEMS*/": (web / "items.js").read_text(encoding="utf-8"),
         "/*APP*/": (web / "app.js").read_text(encoding="utf-8"),
     }
     for marker, content in parts.items():

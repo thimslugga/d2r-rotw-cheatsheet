@@ -126,5 +126,5 @@ def test_ranges():
 def test_page_is_self_contained(data):
     text = page(data)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=[\"']https?:", text)
-    assert text.count("</script>") == 3
+    assert text.count("</script>") == 4
     assert text.isascii()

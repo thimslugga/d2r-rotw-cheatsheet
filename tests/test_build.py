@@ -136,6 +136,20 @@ def test_every_area_and_zone_is_named(data: Row) -> None:
     assert named(data["areas"], "Pit Level 1")["levels"] == [7, 39, 85]
 
 
+def test_quests_match_the_game_and_link_to_real_areas(data: Row) -> None:
+    strings = json.loads(
+        (ROOT / "sources/d2data/json/allstrings-eng.json").read_text(encoding="utf-8")
+    )
+    official = {
+        (int(key[5]), text)
+        for key, text in strings.items()
+        if re.fullmatch(r"qstsa[1-5]q[1-6]", key)
+    }
+    assert {(q["act"], q["name"]) for q in data["quests"]} == official
+    areas = {(a["act"], a["name"]) for a in data["areas"]}
+    assert all((q["act"], q["area"]) in areas for q in data["quests"])
+
+
 def test_unknown_property_is_an_error(text: StatText) -> None:
     with pytest.raises(KeyError):
         text.expand(("not-a-property", None, 1, 1))

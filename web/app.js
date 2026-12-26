@@ -554,7 +554,7 @@
 
   pages.items = (query) => {
     shell(
-      'Items',
+      'Base items',
       '<p>Every weapon and armor base: its sockets, and the set and unique items it can become. An unidentified gold Shako can only be Harlequin Crest, so check here before you trade for an unidentified item.</p><p class="dim">Larzuk gives a white base its maximum sockets for its item level; the cube rolls 1 to 6, capped at that maximum. Speed is WSM, where lower is faster. Armor weight slows running and stamina.</p>',
     );
     const [wanted, sockets] = (query || '').includes(':') ? query.split(':') : ['', ''];
@@ -1621,6 +1621,63 @@
     );
   };
 
+  pages.quests = (query) => {
+    shell(
+      'Quests and rewards',
+      '<p>You get each reward once per difficulty. Required quests open the way to the next act or difficulty.</p>',
+    );
+    const permanent = [
+      ['Skill points', 'Den of Evil 1, Radament 1, Izual 2', 4],
+      ['Stat points', "Lam Esen's Tome", 5],
+      ['Life', 'The Golden Bird', 20],
+      ['All resistances', 'Prison of Ice', 10],
+      ['Respecs', 'Den of Evil', 1],
+    ];
+    filtered(
+      `${Q}<label>Act <select name="act"><option value="">All</option>${options([1, 2, 3, 4, 5].map((n) => [n, n]))}</select></label><label><input name="required" type="checkbox"> Required</label>`,
+      (f) => {
+        const rows = nameFirst(
+          D2.quests.filter(
+            (q) =>
+              has(f.q, q.name, q.area, q.task, q.reward) &&
+              (!f.act || q.act === Number(f.act)) &&
+              (!f.required || q.required),
+          ),
+          f.q,
+        );
+        const summary = `<h2>Permanent rewards</h2>${table(
+          ['Reward', 'From', 'Per difficulty', 'All three'],
+          permanent.map(([what, from, n]) => row([what, from, N(n), N(3 * n)])),
+        )}`;
+        const acts = [1, 2, 3, 4, 5].filter((n) => rows.some((q) => q.act === n));
+        return [
+          (f.q || f.act || f.required ? '' : summary) +
+            acts
+              .map(
+                (act) =>
+                  `<h2>Act ${act}</h2>${table(
+                    ['Quest', 'Where', 'What to do', 'Reward'],
+                    rows
+                      .filter((q) => q.act === act)
+                      .map((q) =>
+                        row([
+                          `<b>${esc(q.name)}</b>${q.required ? ' <span class="tag">Required</span>' : ''}`,
+                          `<a href="#acts/${encodeURIComponent(q.area)}">${esc(q.area)}</a>`,
+                          esc(q.task),
+                          esc(q.reward),
+                        ]),
+                      ),
+                    true,
+                  )}`,
+              )
+              .join(''),
+          rows.length,
+        ];
+      },
+      query,
+    );
+  };
+
   pages.terror = () => {
     const t = D2.terror,
       cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -1722,8 +1779,6 @@
         ['classes', 'Classes'],
         ['leveling', 'Leveling', 'XP'],
         ['breakpoints', 'Breakpoints', 'FCR, FHR, FBR'],
-        ['ias', 'Attack speed calculator', 'IAS, EIAS'],
-        ['block', 'Chance to block calculator'],
         ['mercs', 'Mercenaries'],
       ],
     ],
@@ -1731,6 +1786,7 @@
       'Acts and Quests',
       [
         ['acts', 'Acts, maps and waypoints'],
+        ['quests', 'Quests and rewards'],
         ['terror', 'Terror zones', 'TZs'],
         ['clone', 'Diablo Clone'],
         ['pandemonium', 'Pandemonium event'],
@@ -1740,7 +1796,7 @@
     [
       'Items',
       [
-        ['items', 'Items'],
+        ['items', 'Base items'],
         ['uniques', 'Unique items'],
         ['sets', 'Set items'],
         ['charms', 'Charms'],
@@ -1749,13 +1805,20 @@
         ['tokens', 'Tokens, keys and shards'],
         ['runewords', 'Runewords'],
         ['cube', 'Cube recipes and crafting'],
-        ['affixes', 'Affix calculator', 'magic, rare, crafted'],
-        ['ring', 'Rare ring calculator'],
-        ['defense', 'Item defense calculator'],
         ['belts', 'Belts and potion slots'],
         ['farming', 'Item farming'],
         ['vendors', 'Vendor shopping'],
         ['gambling', 'Gambling'],
+      ],
+    ],
+    [
+      'Calculators',
+      [
+        ['ias', 'Attack speed calculator', 'IAS, EIAS'],
+        ['block', 'Chance to block calculator'],
+        ['affixes', 'Affix calculator', 'magic, rare, crafted'],
+        ['ring', 'Rare ring calculator'],
+        ['defense', 'Item defense calculator'],
       ],
     ],
     [
@@ -1853,6 +1916,11 @@
     ]),
     ...D2.bases.map((b) => [b.name, 'Item, ' + b.kind, 'items/' + encodeURIComponent(b.name)]),
     ...D2.areas.map((a) => [a.name, 'Area, act ' + a.act, 'acts/' + encodeURIComponent(a.name)]),
+    ...D2.quests.map((q) => [
+      q.name,
+      'Quest, act ' + q.act,
+      'quests/' + encodeURIComponent(q.name),
+    ]),
     ...D2.runes.map((r) => [r.name + ' rune', 'Rune', 'runes', 'r:' + r.name, 'rune']),
     ...D2.cube.map((c) => [c.out, 'Cube: ' + c.in, 'cube/' + encodeURIComponent(c.out)]),
     ...D2.glossary.map((g) => [g[0], g[1], 'glossary']),

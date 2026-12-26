@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 31);
+  assert.equal(ids.length, 32);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -66,7 +66,7 @@ const shots = process.argv[3];
   // Pages that were renamed or merged forward to the new ones, with their filter.
   for (const [old, now, title] of [
     ['areas', 'acts', 'Acts, maps and waypoints'],
-    ['bases/Monarch', 'items/Monarch', 'Items'],
+    ['bases/Monarch', 'items/Monarch', 'Base items'],
     ['speedrun', 'leveling', 'Leveling'],
     ['news', 'changelog', 'Changelog'],
   ]) {
@@ -88,6 +88,15 @@ const shots = process.argv[3];
   // The items page shows what a base can become.
   await page.goto(`${url}#items/Harlequin Crest`);
   assert.match(await page.innerText('#list'), /Shako\s+Elite[\s\S]*Harlequin Crest/);
+
+  // Quests: totals first, then a filter that search can open.
+  await page.goto(url + '#quests');
+  assert.match(await page.innerText('#list'), /Skill points\s+Den of Evil[^\n]*\s4\s+12/);
+  await page.fill('#search', 'fallen angel');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.hash === '#quests/The%20Fallen%20Angel');
+  assert.match(await page.innerText('#list'), /Izual[\s\S]*2 skill points/);
+  assert.doesNotMatch(await page.innerText('#list'), /Permanent rewards/);
 
   // Tooltips: hover on a name, and arrow keys in the search box.
   await page.goto(url + '#items');
@@ -111,7 +120,7 @@ const shots = process.argv[3];
   // Runeword link opens matching bases.
   await page.goto(url + '#runewords/Spirit');
   await page.click('#list .bases a');
-  await page.waitForSelector("h1:text('Items')");
+  await page.waitForSelector("h1:text('Base items')");
   assert.match(await page.innerText('#list'), /Monarch/);
   assert.doesNotMatch(await page.innerText('#list'), /Buckler/);
 

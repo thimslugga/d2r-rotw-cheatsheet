@@ -8,6 +8,7 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 
 - Runes, 99 runewords, uniques, sets, bases with sockets by item level, gems, and every enabled cube recipe
 - Rune counts, "can make" filter, and starred runewords with a shopping list
+- Every quest with its reward, and the permanent rewards added up
 - FCR, FHR and FBR breakpoints, and calculators for attack speed, block and defense
 - Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
 - Rare ring value by the community 6-point system

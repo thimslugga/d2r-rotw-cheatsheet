@@ -715,6 +715,226 @@
       "Chinese translation of the original",
       "fcpowerup/d2r-cheat-sheet-zh",
       "https://github.com/fcpowerup/d2r-cheat-sheet-zh"
-    ]
+    ],
+    ["Quest rewards", "Maxroll", "https://maxroll.gg/d2/resources/important-quests"],
+    ["Quest list", "diablo2.io", "https://diablo2.io/quests/"]
+  ],
+  "quests": [
+    {
+      "act": 1,
+      "name": "Den of Evil",
+      "area": "Den of Evil",
+      "required": false,
+      "task": "Kill every monster in the Den, then talk to Akara.",
+      "reward": "1 skill point and 1 respec"
+    },
+    {
+      "act": 1,
+      "name": "Sisters' Burial Grounds",
+      "area": "Burial Grounds",
+      "required": false,
+      "task": "Kill Blood Raven, then talk to Kashya.",
+      "reward": "A free Rogue mercenary, and more for hire"
+    },
+    {
+      "act": 1,
+      "name": "The Search for Cain",
+      "area": "Tristram",
+      "required": false,
+      "task": "Take the scroll from the Tree of Inifuss in the Dark Wood to Akara. Touch the Cairn Stones in the Stony Field in the scroll's order, then free Cain in Tristram.",
+      "reward": "Cain identifies items for free. Akara gives a ring: magic in Normal, rare in Nightmare and Hell"
+    },
+    {
+      "act": 1,
+      "name": "The Forgotten Tower",
+      "area": "Tower Cellar Level 5",
+      "required": false,
+      "task": "Kill the Countess at the bottom of the tower in the Black Marsh.",
+      "reward": "The Countess's chest, once per difficulty"
+    },
+    {
+      "act": 1,
+      "name": "Tools of the Trade",
+      "area": "Barracks",
+      "required": false,
+      "task": "Bring the Horadric Malus from the Barracks to Charsi. Needs level 8.",
+      "reward": "Charsi turns one normal item without sockets into a rare one. Its item level is your level + 4"
+    },
+    {
+      "act": 1,
+      "name": "Sisters to the Slaughter",
+      "area": "Catacombs Level 4",
+      "required": true,
+      "task": "Kill Andariel, then talk to Warriv.",
+      "reward": "Way to Act 2"
+    },
+    {
+      "act": 2,
+      "name": "Radament's Lair",
+      "area": "Sewers Level 3",
+      "required": false,
+      "task": "Kill Radament and use the Book of Skill he drops. Talk to Atma.",
+      "reward": "1 skill point, and lower prices in Act 2"
+    },
+    {
+      "act": 2,
+      "name": "The Horadric Staff",
+      "area": "Maggot Lair Level 3",
+      "required": true,
+      "task": "Get the Cube (Halls of the Dead), the shaft (Maggot Lair) and the headpiece (Claw Viper Temple). Cube the shaft and headpiece.",
+      "reward": "The staff that opens Tal Rasha's Chamber"
+    },
+    {
+      "act": 2,
+      "name": "Tainted Sun",
+      "area": "Claw Viper Temple Level 2",
+      "required": true,
+      "task": "Destroy the altar in the Claw Viper Temple.",
+      "reward": "The staff's headpiece"
+    },
+    {
+      "act": 2,
+      "name": "Arcane Sanctuary",
+      "area": "Arcane Sanctuary",
+      "required": true,
+      "task": "Go through the Palace to the Arcane Sanctuary and find Horazon's Journal.",
+      "reward": "Way to the Canyon of the Magi"
+    },
+    {
+      "act": 2,
+      "name": "The Summoner",
+      "area": "Arcane Sanctuary",
+      "required": true,
+      "task": "Kill the Summoner, who stands by the journal.",
+      "reward": "None"
+    },
+    {
+      "act": 2,
+      "name": "The Seven Tombs",
+      "area": "Tal Rasha's Tomb",
+      "required": true,
+      "task": "Put the staff in the true tomb and kill Duriel. Talk to Jerhyn, then Meshif.",
+      "reward": "Way to Act 3"
+    },
+    {
+      "act": 3,
+      "name": "The Golden Bird",
+      "area": "Kurast Docks",
+      "required": false,
+      "task": "When a Jade Figurine drops, show it to Meshif. Take the Golden Bird he gives you to Alkor, then talk to Alkor again.",
+      "reward": "Potion of Life: 20 life"
+    },
+    {
+      "act": 3,
+      "name": "Blade of the Old Religion",
+      "area": "Flayer Jungle",
+      "required": false,
+      "task": "Bring the Gidbinn to Ormus. Talk to Asheara, then to Ormus again.",
+      "reward": "A rare ring. A free Iron Wolf if you have no mercenary, and more for hire"
+    },
+    {
+      "act": 3,
+      "name": "Khalim's Will",
+      "area": "Travincal",
+      "required": true,
+      "task": "Get the eye (Spider Cavern), brain (Flayer Dungeon), heart (Kurast Sewers) and flail (Travincal). Cube them, then smash the Compelling Orb.",
+      "reward": "Way to the Durance of Hate"
+    },
+    {
+      "act": 3,
+      "name": "Lam Esen's Tome",
+      "area": "Ruined Temple",
+      "required": false,
+      "task": "Bring the tome from the Ruined Temple in the Kurast Bazaar to Alkor.",
+      "reward": "5 stat points"
+    },
+    {
+      "act": 3,
+      "name": "The Blackened Temple",
+      "area": "Travincal",
+      "required": true,
+      "task": "Kill the High Council.",
+      "reward": "Khalim's Flail"
+    },
+    {
+      "act": 3,
+      "name": "The Guardian",
+      "area": "Durance of Hate Level 3",
+      "required": true,
+      "task": "Kill Mephisto.",
+      "reward": "Way to Act 4"
+    },
+    {
+      "act": 4,
+      "name": "The Fallen Angel",
+      "area": "Plains of Despair",
+      "required": false,
+      "task": "Kill Izual, then talk to Tyrael.",
+      "reward": "2 skill points"
+    },
+    {
+      "act": 4,
+      "name": "Hell's Forge",
+      "area": "River of Flame",
+      "required": false,
+      "task": "Take Mephisto's Soulstone to the Hellforge and smash it with the Hellforge Hammer.",
+      "reward": "4 gems (1 normal, 2 flawless, 1 perfect) and 1 rune: El-Amn in Normal, Sol-Um in Nightmare, Hel-Gul in Hell"
+    },
+    {
+      "act": 4,
+      "name": "Terror's End",
+      "area": "The Chaos Sanctuary",
+      "required": true,
+      "task": "Break the seals and kill Diablo.",
+      "reward": "Way to Act 5"
+    },
+    {
+      "act": 5,
+      "name": "Siege on Harrogath",
+      "area": "Bloody Foothills",
+      "required": false,
+      "task": "Kill Shenk, then talk to Larzuk.",
+      "reward": "Larzuk adds sockets to one item: the maximum for a normal item, 1 or 2 for magic, 1 for rare, crafted, set and unique. Lower prices in Act 5"
+    },
+    {
+      "act": 5,
+      "name": "Rescue on Mount Arreat",
+      "area": "Frigid Highlands",
+      "required": false,
+      "task": "Free 15 soldiers, then talk to Qual-Kehk.",
+      "reward": "Tal, Ral and Ort runes, and Barbarian mercenaries for hire"
+    },
+    {
+      "act": 5,
+      "name": "Prison of Ice",
+      "area": "Frozen River",
+      "required": false,
+      "task": "Find Anya, get the potion from Malah, and free Anya with it. Talk to Malah, then to Anya.",
+      "reward": "Scroll of Resistance: +10 to all resistances. A rare item for your class, with your level as its item level"
+    },
+    {
+      "act": 5,
+      "name": "Betrayal of Harrogath",
+      "area": "Halls of Vaught",
+      "required": false,
+      "task": "Take Anya's portal and kill Nihlathak, then talk to Anya.",
+      "reward": "Anya puts your name on one item"
+    },
+    {
+      "act": 5,
+      "name": "Rite of Passage",
+      "area": "Arreat Summit",
+      "required": true,
+      "task": "Defeat the three Ancients without leaving. Needs level 20 in Normal, 40 in Nightmare and 60 in Hell.",
+      "reward": "A large experience bonus, and the way to the Worldstone Keep"
+    },
+    {
+      "act": 5,
+      "name": "Eve of Destruction",
+      "area": "The Worldstone Chamber",
+      "required": true,
+      "task": "Kill Baal.",
+      "reward": "Next difficulty and a new title"
+    }
   ]
 }

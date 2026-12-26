@@ -7,7 +7,7 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 ## Contents
 
 - Runes, 99 runewords, uniques, sets, bases with sockets by item level, gems, and every enabled cube recipe
-- Rune counts, "can make" filter, starred runewords with a shopping list, and a Holy Grail tracker
+- Rune counts, "can make" filter, and starred runewords with a shopping list
 - FCR, FHR and FBR breakpoints, and calculators for attack speed, block and defense
 - Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
 - Rare ring value by the community 6-point system
@@ -17,11 +17,17 @@ Your counts and ticks are stored in the browser. A copy of the file on another d
 
 ## Build
 
+The tools and their versions are in `mise.toml`.
+
 ```bash
+mise install # just, uv, node and the linters
+just setup   # Python environment
 just fetch   # download the pinned sources
 just build   # write dist/index.html
-just check   # lint and test
+just check   # formatting, lints, build and tests
 ```
+
+Run `just` for the other recipes, such as `fmt`, `cov`, `oracle` and `browser`.
 
 The page is published from `dist/` when a push to `main` changes it. Run `just build` and commit `dist/index.html` with your change.
 
@@ -42,7 +48,7 @@ Item, area and recipe data comes from the extracted game tables in [d2data](http
 - The Amazon one-handed block row is copied from the original sheet. It is the only breakpoint row that the engine formula did not reproduce.
 - Immunities come from each area's monster list. Bosses and random modifiers can add more.
 - Affix odds leave out one tiny engine quirk (one extra point of weight on the last eligible affix) and do not cover staff mods. The affix count of crafted items comes from community tables, not game data.
-- Ring points and prices are community opinion. Under the Traderie rule, the thresholds for Dexterity, Life, Replenish Life, Minimum Damage and All Resistances follow the guides' one-third rule, because the full table was not available.
+- Ring points are community opinion. Under the Traderie rule, the thresholds for Dexterity, Life, Replenish Life, Minimum Damage and All Resistances follow the guides' one-third rule, because the full table was not available.
 - Map directions, shopping levels and leveling advice are community knowledge from the original sheets, not game data.
 
 ## Look

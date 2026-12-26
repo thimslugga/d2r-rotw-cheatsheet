@@ -1,0 +1,16 @@
+# mise: tool versions for the checks in justfile. https://mise.jdx.dev
+# Run `mise install` once.
+min_version = "2026.2.4"
+
+[tools]
+just = "latest"
+node = "24"
+oxfmt = "latest"
+oxlint = "latest"
+python = "3.12"
+rumdl = "latest"
+"pipx:ryl" = "latest"
+shellcheck = "latest"
+shfmt = "latest"
+tombi = "latest"
+uv = "latest"

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "plugins": ["oxc", "unicorn", "eslint"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "eqeqeq": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "oxc/no-map-spread": "off",
+    "unicorn/consistent-function-scoping": "off"
+  },
+  "env": {
+    "builtin": true
+  },
+  "overrides": [
+    {
+      "files": ["web/**"],
+      "env": { "browser": true },
+      "globals": { "D2": "readonly", "IAS": "readonly", "ITEMS": "readonly", "module": "writable" }
+    },
+    {
+      "files": ["tests/**"],
+      "env": { "node": true },
+      "rules": { "no-await-in-loop": "off" }
+    }
+  ],
+  "ignorePatterns": ["node_modules/**", "dist/**", "sources/**"]
+}

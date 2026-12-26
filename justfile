@@ -1,27 +1,116 @@
-# List the recipes
-default:
-    @just --list
+# Project tasks. Run `just` to list them.
+# Needs the tools in mise.toml (`mise install`), plus git and curl.
 
-# Download the pinned sources
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set positional-arguments
+set dotenv-load := false
+
+# List the recipes.
+[private]
+default:
+    @just --list --unsorted
+
+# Create the virtual environment and install the locked dependencies.
+[group('build')]
+setup:
+    uv sync --locked
+
+# Download the pinned sources.
+[group('build')]
 fetch:
     scripts/fetch-sources.sh
 
-# Build dist/index.html
+# Build dist/index.html.
+[group('build')]
 build:
-    python3 tools/build.py
+    uv run tools/build.py
 
-# Lint, type check, test and build
-check: build
-    uv run -q ruff check .
-    uv run -q ty check tools
-    uv run -q pytest -q
+# Run the Python and JavaScript tests against a fresh build.
+[group('test')]
+test: build
+    uv run pytest
     node --test tests/*.test.js
+
+# Run the Python tests with a coverage report.
+[group('test')]
+cov:
+    uv run pytest --cov --cov-report=term-missing
+
+# Compare the attack speed engine with Warren's calculator. deps: a folder with node_modules/jsdom.
+[group('test')]
+oracle deps:
+    node tests/ias-oracle.mjs sources/ias-warren "$1"
+
+# Open every page in Chromium. deps: a folder with node_modules/playwright.
+[group('test')]
+browser deps: build
+    node tests/browser.cjs "$1"
+
+# Format Python, JavaScript, CSS, HTML, JSON, TOML, Markdown, shell and YAML.
+[group('format')]
+fmt:
+    uv run ruff check --select I --fix
+    uv run ruff format
+    oxfmt
+    tombi format
+    rumdl fmt .
+    shfmt -w scripts
+    ryl format .
+
+# Check formatting without changing files.
+[group('format')]
+fmt-check:
+    uv run ruff format --check
+    oxfmt --check
+    tombi format --check
+    rumdl fmt --check .
+    shfmt -d scripts
+
+# Run every linter.
+[group('lint')]
+lint: lint-py lint-types lint-js lint-toml lint-md lint-sh lint-yaml
+
+# Ruff lint.
+[group('lint')]
+lint-py:
+    uv run ruff check
+
+# Type-check with ty.
+[group('lint')]
+lint-types:
+    uv run ty check
+
+# Lint JavaScript.
+[group('lint')]
+lint-js:
+    oxlint
+
+# Lint TOML.
+[group('lint')]
+lint-toml:
+    tombi lint
+
+# Lint Markdown.
+[group('lint')]
+lint-md:
+    rumdl check .
+
+# Lint shell scripts.
+[group('lint')]
+lint-sh:
     shellcheck scripts/*.sh
 
-# Compare the attack speed engine with Warren's calculator. DEPS is a folder with node_modules/jsdom
-oracle DEPS:
-    node tests/ias-oracle.mjs sources/ias-warren {{DEPS}}
+# Lint YAML.
+[group('lint')]
+lint-yaml:
+    ryl check .
 
-# Open every page in Chromium. DEPS is a folder with node_modules/playwright
-browser DEPS: build
-    node tests/browser.cjs {{DEPS}}
+# Everything: formatting, lints, tests.
+[group('ci')]
+check: fmt-check lint test
+
+# Remove caches. dist/ is committed, so it stays.
+[group('housekeeping')]
+clean:
+    rm -rf .ruff_cache .rumdl_cache .ryl_cache .pytest_cache htmlcov
+    rm -f .venv/.coverage

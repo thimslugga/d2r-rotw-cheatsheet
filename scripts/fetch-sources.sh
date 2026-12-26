@@ -1,39 +1,124 @@
 #!/usr/bin/env bash
-# Download the pinned sources that the build and the tests read. Existing folders are left alone.
+# Download the pinned sources that the build and the tests read.
+#
+# Usage: fetch-sources.sh [-h]
+#
+# Folders and files that already exist are left alone. To update one, move it
+# away and run this again. A failed download leaves nothing behind.
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
-mkdir -p sources/web/d2lc sources/web/maxroll
+readonly PROG="${0##*/}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly ROOT
+readonly SOURCES="${ROOT}/sources"
 
-fetch() {
-  local dir="sources/${1}" repo="${2}" commit="$3" only="${4:-}"
-  if [[ -e "${dir}" ]]; then
-    echo "${dir} exists, skipped"
+# Downloads land here first and move into place when they are complete.
+STAGING=""
+
+usage() {
+  cat <<USAGE
+Usage: ${PROG} [-h]
+
+Download the pinned sources into sources/. Existing ones are left alone.
+
+  -h  show this help
+USAGE
+}
+
+die() {
+  echo "${PROG}: $*" >&2
+  exit 1
+}
+
+cleanup() {
+  if [[ -n "${STAGING}" && -d "${STAGING}" ]]; then
+    rm -rf -- "${STAGING}"
+  fi
+}
+
+# Check out one commit of a GitHub repository.
+#   $1: folder below sources/   $2: owner/name   $3: commit
+#   rest (optional): only these paths, as sparse-checkout patterns
+fetch_repo() {
+  local name=$1 repo=$2 commit=$3
+  shift 3
+  local target="${SOURCES}/${name}" work="${STAGING}/${name}"
+  if [[ -e "${target}" ]]; then
+    echo "sources/${name} exists, skipped"
     return
   fi
-  git init -q "${dir}"
-  git -C "${dir}" remote add origin "https://github.com/${repo}"
-  if [[ -n "${only}" ]]; then
-    git -C "${dir}" sparse-checkout set --no-cone "/${only}/*.json" "/${only}/base/runes.json"
+  git init -q -- "${work}"
+  git -C "${work}" remote add origin "https://github.com/${repo}"
+  if [[ $# -gt 0 ]]; then
+    git -C "${work}" sparse-checkout set --no-cone "$@"
   fi
-  git -C "${dir}" fetch -q --depth 1 --filter=blob:none origin "${commit}"
-  git -C "${dir}" checkout -q FETCH_HEAD
-  echo "${dir} at ${commit}"
+  git -C "${work}" fetch -q --depth 1 --filter=blob:none origin "${commit}"
+  git -C "${work}" checkout -q FETCH_HEAD
+  mv -- "${work}" "${target}"
+  echo "sources/${name} at ${commit}"
 }
 
-# Needed by the build. Only the tables in json/ are used; the full checkout is 1.4 GB.
-fetch d2data blizzhackers/d2data 51e7826e67515f4a84583ebaa882339aeeb99758 json
-fetch original Michaelangel007/d2_cheat_sheet 91144f428e03bddf3868d79b91f1a5f352502042
-
-# Reference and test oracle only.
-fetch ias-warren Warren1001/IAS_Calculator dbe56ef1057fa5f8a7b46f6db295368a85ec68a0
-fetch speedrun minimapletinytools/d2r-speedrun-cheatsheet aee19d2d0b78bf4516dd34715f35b22709c9309f
-fetch zh fcpowerup/d2r-cheat-sheet-zh 3085849a6f01d405a83bb903ded77e8341f780ac
-
-page() {
-  if [[ ! -e "${2}" ]]; then
-    curl -fsS --retry 2 "${1}" -o "${2}" || echo "could not download ${1} (reference only, the build does not need it)" >&2
+# Save one web page. The build does not need these, so a failure only warns.
+#   $1: URL   $2: file below sources/web/
+fetch_page() {
+  local url=$1 target="${SOURCES}/web/$2" work="${STAGING}/page"
+  if [[ -e "${target}" ]]; then
+    echo "sources/web/$2 exists, skipped"
+    return
   fi
+  if ! curl -fsSL --retry 2 --max-time 60 -o "${work}" -- "${url}"; then
+    echo "${PROG}: could not download ${url} (reference only)" >&2
+    return
+  fi
+  mkdir -p -- "${target%/*}"
+  mv -- "${work}" "${target}"
+  echo "sources/web/$2"
 }
-page https://d2.lc/IAS/ sources/web/d2lc/index.html
-page https://maxroll.gg/d2/resources/attack-speed sources/web/maxroll/attack-speed.html
+
+main() {
+  local opt tool
+  while getopts ':h' opt; do
+    case "${opt}" in
+    h)
+      usage
+      exit 0
+      ;;
+    *)
+      usage >&2
+      exit 2
+      ;;
+    esac
+  done
+  shift $((OPTIND - 1))
+  if [[ $# -ne 0 ]]; then
+    usage >&2
+    exit 2
+  fi
+  for tool in curl git; do
+    command -v "${tool}" >/dev/null || die "${tool} is not installed"
+  done
+
+  mkdir -p -- "${SOURCES}"
+  trap cleanup EXIT
+  STAGING="$(mktemp -d -- "${SOURCES}/.fetch.XXXXXX")"
+
+  # Needed by the build. Only the tables are used; the full checkout is 1.4 GB.
+  fetch_repo d2data blizzhackers/d2data \
+    51e7826e67515f4a84583ebaa882339aeeb99758 \
+    '/json/*.json' '/json/base/runes.json'
+  fetch_repo original Michaelangel007/d2_cheat_sheet \
+    91144f428e03bddf3868d79b91f1a5f352502042
+
+  # Reference and test oracle only.
+  fetch_repo ias-warren Warren1001/IAS_Calculator \
+    dbe56ef1057fa5f8a7b46f6db295368a85ec68a0
+  fetch_repo speedrun minimapletinytools/d2r-speedrun-cheatsheet \
+    aee19d2d0b78bf4516dd34715f35b22709c9309f
+  fetch_repo zh fcpowerup/d2r-cheat-sheet-zh \
+    3085849a6f01d405a83bb903ded77e8341f780ac
+  fetch_page https://d2.lc/IAS/ d2lc/index.html
+  fetch_page https://maxroll.gg/d2/resources/attack-speed \
+    maxroll/attack-speed.html
+}
+
+main "$@"

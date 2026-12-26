@@ -1,31 +1,44 @@
-"""Checks on the built data. Expected values come from Blizzard's patch notes and the original cheat sheet."""
+"""Checks on the built data.
+
+Expected values come from Blizzard's patch notes and the original cheat sheet.
+"""
+
+from __future__ import annotations
 
 import html
+import json
 import re
-import sys
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from build import Builder, page
-from gamedata import span
+from build import collect, main
+from crafting import CraftingLists
+from gamedata import GameData, ROOT
+from items import ItemLists
+from page import render
+from stats import span, StatText
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from pathlib import Path
+
+    from gamedata import Row
 
 ORIGINAL = ROOT / "sources" / "original" / "index.html"
 
 
 @pytest.fixture(scope="session")
-def builder():
-    return Builder()
+def data() -> Row:
+    return collect()
 
 
 @pytest.fixture(scope="session")
-def data(builder):
-    return builder.data()
+def text() -> StatText:
+    return StatText(GameData())
 
 
-def named(rows, name):
+def named(rows: Iterable[Row], name: str) -> Row:
     return next(r for r in rows if r["name"] == name)
 
 
@@ -52,52 +65,63 @@ def original_rows(table_id: str) -> dict[str, list[int]]:
         ("Ethereal Edge", "+2-198 to Maximum Damage (Based on Character Level)"),
         ("Grim's Burning Dead", "15% Reanimate as: Burning Dead Archer"),
         ("Lava Gout", "Cannot Be Frozen"),
-        ("Executioner's Justice", "25% Chance to cast level 13 Amplify Damage when you Kill an Enemy"),
+        (
+            "Executioner's Justice",
+            "25% Chance to cast level 13 Amplify Damage when you Kill an Enemy",
+        ),
     ],
 )
-def test_uniques_match_the_3_4_patch_notes(data, item, line):
+def test_uniques_match_the_3_4_patch_notes(data: Row, item: str, line: str) -> None:
     unique = named(data["uniques"], item)
     assert line in unique["stats"]
     assert unique["tag"] == "S16"
 
 
-def test_eternity_matches_the_3_4_patch_notes(data):
+def test_eternity_matches_the_3_4_patch_notes(data: Row) -> None:
     word = named(data["runewords"], "Eternity")
     stats = word["variants"][0]["stats"]
     assert "Bows and crossbows" in word["on"]
-    assert {"+30% Increased Attack Speed", "+[300-390]% Enhanced Damage", "+5 to Revive"} <= set(stats)
+    assert {"+30% Increased Attack Speed", "+[300-390]% Enhanced Damage", "+5 to Revive"} <= set(
+        stats
+    )
     assert "+3-297 to Maximum Damage (Based on Character Level)" in stats
 
 
-def test_runeword_totals_include_the_runes_per_slot(data):
+def test_runeword_totals_include_the_runes_per_slot(data: Row) -> None:
     spirit = {v["on"]: v["stats"] for v in named(data["runewords"], "Spirit")["variants"]}
     assert "7% Life stolen per hit" in spirit["Swords"]
     assert "Cold Resist +35%" in spirit["Shields"]
-    assert "Hit Causes Monster to Flee +25%" in named(data["runewords"], "White")["variants"][0]["stats"]
+    assert (
+        "Hit Causes Monster to Flee +25%"
+        in named(data["runewords"], "White")["variants"][0]["stats"]
+    )
 
 
-def test_disabled_recipes_are_left_out(data):
+def test_disabled_recipes_are_left_out(data: Row) -> None:
     assert not [c for c in data["cube"] if "Worldstone" in c["in"] and "Magic" in c["in"]]
     renewed = {c["out"]: c["in"] for c in data["cube"] if c["group"] == "Sunder charms"}
     assert len(renewed) == 6
     assert renewed["Renewed Black Cleft"].count("Worldstone Shard") == 3
-    assert renewed["Renewed Cold Rupture"].startswith("Latent Cold Rupture + Lum Rune + Perfect Sapphire")
+    assert renewed["Renewed Cold Rupture"].startswith(
+        "Latent Cold Rupture + Lum Rune + Perfect Sapphire"
+    )
 
 
-def test_recipe_text_names_the_runes_it_uses(builder):
+def test_recipe_text_names_the_runes_it_uses(text: StatText) -> None:
     """Recipe descriptions are hand-written in the game files and some are stale."""
-    for recipe in builder.recipes:
+    items = ItemLists(text, {})
+    for recipe in CraftingLists(text).recipes:
         if "Uber Ancient" in recipe["description"]:
             continue
         for i in range(1, 8):
             match = re.match(r'"?(r\d\d)\b', str(recipe.get(f"input {i}")))
             if match:
-                assert builder.rune_name(match[1]) in recipe["description"]
+                assert items.rune_name(match[1]) in recipe["description"]
 
 
 @pytest.mark.skipif(not ORIGINAL.exists(), reason="sources not fetched")
 @pytest.mark.parametrize("kind", ["fcr", "fhr", "fbr"])
-def test_breakpoints_match_the_original(data, kind):
+def test_breakpoints_match_the_original(data: Row, kind: str) -> None:
     ours = [[p[0] for p in r["points"]] for r in data["breakpoints"][kind]["rows"]]
     theirs = original_rows(kind)
     assert len(theirs) >= 12
@@ -105,26 +129,43 @@ def test_breakpoints_match_the_original(data, kind):
         assert any(o[: len(points)] == points for o in ours), label
 
 
-def test_every_area_and_zone_is_named(data):
+def test_every_area_and_zone_is_named(data: Row) -> None:
     assert len(data["zones"]) == 34
     known = {a["id"] for a in data["areas"]}
     assert all(set(z) - set(range(67, 73)) <= known for z in data["zones"])
     assert named(data["areas"], "Pit Level 1")["levels"] == [7, 39, 85]
 
 
-def test_unknown_property_is_an_error(builder):
+def test_unknown_property_is_an_error(text: StatText) -> None:
     with pytest.raises(KeyError):
-        builder.g.expand("not-a-property", None, 1, 1)
+        text.expand(("not-a-property", None, 1, 1))
 
 
-def test_ranges():
+def test_ranges() -> None:
     assert span(5, 5) == "5"
     assert span(5, 10) == "[5-10]"
     assert span(-90, -70) == "[-90 to -70]"
 
 
-def test_page_is_self_contained(data):
-    text = page(data)
+def test_page_is_self_contained(data: Row) -> None:
+    text = render(data)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=[\"']https?:", text)
     assert text.count("</script>") == 4
     assert text.isascii()
+
+
+def test_build_without_sources_fails_with_a_hint(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    monkeypatch.setattr("build.GAME_TABLES", tmp_path / "missing")
+    assert main([]) == 1
+    assert "fetch-sources.sh" in capsys.readouterr().err
+
+
+def test_data_option_prints_json_and_writes_nothing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    monkeypatch.setattr("build.OUTPUT", tmp_path / "index.html")
+    assert main(["--data"]) == 0
+    assert len(json.loads(capsys.readouterr().out)["runewords"]) == 99
+    assert not list(tmp_path.iterdir())

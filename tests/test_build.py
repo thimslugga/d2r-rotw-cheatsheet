@@ -129,6 +129,37 @@ def test_breakpoints_match_the_original(data: Row, kind: str) -> None:
         assert any(o[: len(points)] == points for o in ours), label
 
 
+def test_wereform_breakpoints_match_maxroll(data: Row) -> None:
+    """The original sheet has the two block rate rows the wrong way round."""
+    published = {
+        ("fbr", "Druid, werewolf"): [[0, 9], [7, 8], [15, 7], [27, 6], [48, 5], [86, 4]],
+        ("fbr", "Druid, werebear"): [
+            [0, 12],
+            [5, 11],
+            [10, 10],
+            [16, 9],
+            [27, 8],
+            [40, 7],
+            [65, 6],
+            [109, 5],
+        ],
+        ("fhr", "Druid, werewolf"): [[0, 7], [9, 6], [20, 5], [42, 4], [86, 3], [280, 2]],
+        ("fcr", "Druid, werewolf"): [
+            [0, 16],
+            [6, 15],
+            [14, 14],
+            [26, 13],
+            [40, 12],
+            [60, 11],
+            [95, 10],
+            [157, 9],
+        ],
+    }
+    for (kind, label), points in published.items():
+        row = next(r for r in data["breakpoints"][kind]["rows"] if r["label"] == label)
+        assert [list(p) for p in row["points"]][: len(points)] == points
+
+
 def test_every_area_and_zone_is_named(data: Row) -> None:
     assert len(data["zones"]) == 34
     known = {a["id"] for a in data["areas"]}

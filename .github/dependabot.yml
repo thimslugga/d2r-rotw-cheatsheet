@@ -1,0 +1,51 @@
+# Dependabot version updates. Docs:
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Pull request titles follow Conventional Commits (`build(deps): bump ...`, `ci(deps): bump ...`).
+# Not covered, because Dependabot cannot read them: the tool versions in mise.toml and the
+# commits of the sources in scripts/fetch-sources.sh.
+
+version: 2
+
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Wait before proposing a release, so a bad or yanked one is caught first.
+    # Security updates ignore the cooldown.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-patch-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  # GitHub Actions used by the workflows in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Wait before proposing a release, so a bad one is caught first.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - '*'

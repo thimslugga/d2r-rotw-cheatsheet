@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 OUTPUT = ROOT / "dist" / "index.html"
 # Curated entries that are merged into other lists.
-MERGED = {"directions", "runeChestAct", "topRunewords", "skillerTiers"}
+MERGED = {"directions", "runeChestAct", "shrines", "topRunewords", "skillerTiers"}
 COUNTED = ("runewords", "uniques", "sets", "bases", "cube", "areas", "zones")
 
 
@@ -53,6 +53,8 @@ def collect() -> Row:
         "areas": world.areas(),
         "zones": world.zones(),
         "terror": world.terror(),
+        "bosses": world.bosses(),
+        "shrines": world.shrines(),
         "breakpoints": breakpoints(),
         "gamble": world.gamble(),
         "belts": world.belts(),

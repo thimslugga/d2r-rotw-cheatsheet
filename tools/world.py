@@ -36,7 +36,25 @@ DIFFICULTIES = ("Normal", "Nightmare", "Hell")
 # hireling.txt rows for Lord of Destruction and later. Older rows describe classic games.
 EXPANSION = 100
 MAX_LEVEL = 99
+FRAMES_PER_SECOND = 25
+# The game waits this many seconds per unit of the "reset time in minutes" column.
+SHRINE_RESET_UNIT = 48
 GRAND_CHARM = "lcha"
+# monstats ids of the bosses in the chance to hit calculator. The game calls some by other names.
+BOSSES = {
+    "andariel": "Andariel",
+    "duriel": "Duriel",
+    "mephisto": "Mephisto",
+    "diablo": "Diablo",
+    "baalcrab": "Baal",
+    "diabloclone": "Diablo Clone",
+    "uberandariel": "Lilith",
+    "uberduriel": "Uber Duriel",
+    "uberizual": "Uber Izual",
+    "ubermephisto": "Uber Mephisto",
+    "uberdiablo": "Uber Diablo",
+    "uberbaal": "Uber Baal",
+}
 
 
 class WorldLists:
@@ -115,6 +133,46 @@ class WorldLists:
             "bounds": {n: [x["bound_incl_min"], x["bound_incl_max"]] for n, x in limits.items()},
             "tiers": [[t[c] for c in tier_columns] for t in limits["hell"]["herald_tiers"]],
         }
+
+    def bosses(self) -> list[Row]:
+        """Return level, defense and drain of each boss in Normal, Nightmare and Hell."""
+        by_level = {r["Level"]: r for r in self.game.table("monlvl")}
+        out = []
+        for boss, name in BOSSES.items():
+            row = self._monsters[boss]
+            levels = [row[f"Level{d}"] for d in ("", "(N)", "(H)")]
+            defense = [
+                by_level[level][f"L-AC{d}"] * row[f"AC{d}"] // 100
+                for level, d in zip(levels, ("", "(N)", "(H)"), strict=True)
+            ]
+            drain = [row.get(f"Drain{d}") or 0 for d in ("", "(N)", "(H)")]
+            out.append({"name": name, "level": levels, "defense": defense, "drain": drain})
+        return out
+
+    def shrines(self) -> list[Row]:
+        """List the shrines in use with effect, duration and reset time in seconds.
+
+        Raises:
+            GameDataError: The curated effects and the game's shrines differ.
+        """
+        rows = {
+            r["Name"].removesuffix(" Shrine"): r
+            for r in self.game.table("shrines")
+            if r.get("Name") and "Not Used" not in r["*Effect"]
+        }
+        effects = self.curated["shrines"]
+        if set(rows) != set(effects):
+            msg = f"shrines without an effect or game row: {set(rows) ^ set(effects)}"
+            raise GameDataError(msg)
+        return [
+            {
+                "name": name,
+                "effect": effect,
+                "lasts": rows[name].get("Duration in frames", 0) // FRAMES_PER_SECOND,
+                "reset": rows[name].get("reset time in minutes", 0) * SHRINE_RESET_UNIT,
+            }
+            for name, effect in effects.items()
+        ]
 
     # Characters
 

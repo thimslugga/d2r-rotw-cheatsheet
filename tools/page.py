@@ -107,6 +107,7 @@ def render(data: Row) -> str:
         "/*DATA*/": f"const D2={payload};",
         "/*IAS*/": source("ias.js"),
         "/*ITEMS*/": source("items.js"),
+        "/*COMBAT*/": source("combat.js"),
         "/*APP*/": source("app.js"),
     }
     html = source("index.html")

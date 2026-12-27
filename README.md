@@ -9,7 +9,9 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 - Runes, 99 runewords, uniques, sets, bases with sockets by item level, gems, and every enabled cube recipe
 - Rune counts, "can make" filter, and starred runewords with a shopping list
 - Every quest with its reward, and the permanent rewards added up
-- FCR, FHR and FBR breakpoints, and calculators for attack speed, block and defense
+- FCR, FHR and FBR breakpoints, the frame a spell goes off, and calculators for attack speed, chance to hit, block and defense
+- Combat mechanics: damage order, limits, breaking immunities, Crushing Blow, Open Wounds, steal, and what changes in PvP
+- Shrines, and a notice while a Blizzard event runs
 - Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
 - Rare ring value by the community 6-point system
 - Area levels, map directions, Hell immunities, terror zone groups, Heralds, Colossal Ancients, ubers, and a speedrun route

@@ -21,6 +21,29 @@
       ["merc", "Act 3 mercenary", 18, 256, 1]
     ]
   },
+  "cast": {
+    "title": "When your spell goes off",
+    "base": 100,
+    "cap": 75,
+    "max": 250,
+    "rows": [
+      ["ama", "Amazon, bow", 10, 256, 0],
+      ["ama", "Amazon, bare hands", 11, 256, 0],
+      ["ama", "Amazon, one-handed swing, two-handed sword or crossbow", 12, 256, 0],
+      ["ama", "Amazon, thrusting weapon, spear, staff or polearm", 13, 256, 0],
+      ["ass", "Assassin", 9, 256, 0],
+      ["bar", "Barbarian", 9, 256, 0],
+      ["dru", "Druid", 8, 208, 0],
+      ["dru", "Druid, werebear", 5, 152, 0],
+      ["dru", "Druid, werewolf", 5, 168, 0],
+      ["nec", "Necromancer", 8, 256, 0],
+      ["pal", "Paladin", 9, 256, 0],
+      ["sor", "Sorceress", 7, 256, 0],
+      ["war", "Warlock", 8, 256, 0],
+      ["merc", "Act 3 mercenary", 7, 256, 0]
+    ],
+    "note": "Faster Cast Rate needed, with the frame below. On this frame Teleport lands, the missile leaves and a casting delay starts. The next cast still waits for the full cast above. Lightning, Chain Lightning and the vampire form are not listed."
+  },
   "fhr": {
     "title": "Faster Hit Recovery",
     "base": 50,

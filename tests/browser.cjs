@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 32);
+  assert.equal(ids.length, 35);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -89,12 +89,25 @@ const shots = process.argv[3];
   await page.goto(`${url}#items/Harlequin Crest`);
   assert.match(await page.innerText('#list'), /Shako\s+Elite[\s\S]*Harlequin Crest/);
 
+  // The event notice shows only while the event runs.
+  for (const [now, shown] of [
+    ['2026-12-28T12:00:00Z', 1],
+    ['2027-01-06T19:00:00Z', 0],
+  ]) {
+    await page.clock.setFixedTime(new Date(now));
+    await page.goto(url + '#shrines');
+    await page.goto(url + '#quick');
+    await page.waitForSelector("h1:text('Quick reference')");
+    assert.equal(await page.locator('#event').count(), shown, now);
+  }
+
   // Quests: totals first, then a filter that search can open.
   await page.goto(url + '#quests');
   assert.match(await page.innerText('#list'), /Skill points\s+Den of Evil[^\n]*\s4\s+12/);
   await page.fill('#search', 'fallen angel');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.hash === '#quests/The%20Fallen%20Angel');
+  await page.waitForFunction(() => document.querySelector('#list table').rows.length === 2);
   assert.match(await page.innerText('#list'), /Izual[\s\S]*2 skill points/);
   assert.doesNotMatch(await page.innerText('#list'), /Permanent rewards/);
 
@@ -176,6 +189,20 @@ const shots = process.argv[3];
   for (const c of await page.$$eval('[name=item] option', (o) => o.map((x) => x.value))) {
     await page.selectOption('[name=item]', c);
     assert.doesNotMatch(await page.innerText('#list'), /NaN|undefined/, c);
+  }
+  await page.goto(url + '#hit');
+  assert.match(await page.innerText('#list'), /^\d+% chance to hit[\s\S]*Level 99, 2,847 defense/);
+  await page.selectOption('[name=target]', 'player');
+  await page.check('[name=running]');
+  await page.fill('[name=block]', '75');
+  assert.match(await page.innerText('#list'), /^100% chance to hit[\s\S]*75% get past the block/);
+  await page.uncheck('[name=running]');
+  await page.fill('[name=level]', '');
+  await page.fill('[name=ar]', '');
+  assert.match(await page.innerText('#list'), /^5% chance to hit/);
+  for (const t of await page.$$eval('[name=target] option', (o) => o.map((x) => x.value))) {
+    await page.selectOption('[name=target]', t);
+    assert.doesNotMatch(await page.innerText('main'), /NaN|undefined|Infinity/, t);
   }
   await page.goto(url + '#block');
   await page.fill('[name=level]', '90');

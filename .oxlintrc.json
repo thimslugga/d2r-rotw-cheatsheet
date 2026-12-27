@@ -20,7 +20,13 @@
     {
       "files": ["web/**"],
       "env": { "browser": true },
-      "globals": { "D2": "readonly", "IAS": "readonly", "ITEMS": "readonly", "module": "writable" }
+      "globals": {
+        "D2": "readonly",
+        "IAS": "readonly",
+        "ITEMS": "readonly",
+        "COMBAT": "readonly",
+        "module": "writable"
+      }
     },
     {
       "files": ["tests/**"],

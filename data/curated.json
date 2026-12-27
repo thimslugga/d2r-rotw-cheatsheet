@@ -717,7 +717,12 @@
       "https://github.com/fcpowerup/d2r-cheat-sheet-zh"
     ],
     ["Quest rewards", "Maxroll", "https://maxroll.gg/d2/resources/important-quests"],
-    ["Quest list", "diablo2.io", "https://diablo2.io/quests/"]
+    ["Quest list", "diablo2.io", "https://diablo2.io/quests/"],
+    [
+      "Combat rules, shrines and immunities, checked against",
+      "d2r.org",
+      "https://d2r.org/mechanics"
+    ]
   ],
   "quests": [
     {
@@ -935,6 +940,172 @@
       "required": true,
       "task": "Kill Baal.",
       "reward": "Next difficulty and a new title"
+    }
+  ],
+  "mechanics": [
+    {
+      "title": "A melee attack, step by step",
+      "text": "Each step happens only if the one before it let the attack through.",
+      "head": ["Step", "What decides it"],
+      "rows": [
+        [
+          "1. Hit",
+          "Attack Rating against defense, and your level against theirs. Always 5% to 95%."
+        ],
+        ["2. Block", "Shield block, up to 75%. A running player blocks a third as often."],
+        ["3. Avoid", "Moving: Evade. Standing: Weapon Block with two claws, then Dodge."],
+        ["4. Damage", "The hit goes through the reductions below."]
+      ]
+    },
+    {
+      "title": "How damage is reduced",
+      "text": "In this order. Flat reduction comes before percentages, so it is strongest against many small hits.",
+      "head": ["Order", "Step"],
+      "rows": [
+        ["1", "Player and mercenary penalties, such as 17% in PvP"],
+        ["2", "Energy Shield, Bone Armor and Cyclone Armor"],
+        [
+          "3",
+          "Damage Reduced by X (physical), Magic Damage Reduced by X (fire, cold, lightning, magic; not poison)"
+        ],
+        ["4", "Resistance, or Physical Damage Reduced by X%"],
+        ["5", "Absorb %, then flat absorb. What you absorb also heals you"]
+      ]
+    },
+    {
+      "title": "Limits",
+      "text": "",
+      "head": ["Stat", "Limit"],
+      "rows": [
+        [
+          "Fire, cold, lightning, poison, magic resistance",
+          "75%, up to 95% with + maximum resistance"
+        ],
+        ["Lowest resistance", "-100%"],
+        [
+          "Resistance penalty",
+          "0 in Normal, -40 in Nightmare, -100 in Hell; not magic or physical"
+        ],
+        ["Physical Damage Reduced by X%", "50%"],
+        ["Absorb %", "40%"],
+        ["Chance to block", "75%"],
+        ["Chance to hit", "5% to 95%"]
+      ]
+    },
+    {
+      "title": "Breaking immunities",
+      "text": "A monster with 100% resistance or more is immune. To damage it, first bring it below 100%. Example: level 25 Conviction is -150%, which counts as -30% here, so it breaks immunities up to 129%.",
+      "head": ["What you use", "While the monster is immune", "After a Sunder charm broke it"],
+      "rows": [
+        ["Sunder charm", "Sets that resistance to 95%", ""],
+        ["Conviction, Lower Resist", "Count a fifth, and still a fifth once it breaks", "A fifth"],
+        ["Amplify Damage, Decrepify", "Count a fifth: -20% and -10%", "In full"],
+        ["Cold Mastery", "Nothing", "A fifth"],
+        ["-% enemy fire, cold, lightning or poison resistance on items", "Nothing", "In full"]
+      ]
+    },
+    {
+      "title": "Critical and Deadly Strike",
+      "text": "The game rolls weapon mastery, then Critical Strike, then Deadly Strike, and stops at the first success. A hit doubles once at most, and only its physical damage. 50% Critical and 50% Deadly Strike double 75% of hits.",
+      "head": [],
+      "rows": []
+    },
+    {
+      "title": "Crushing Blow",
+      "text": "Takes a share of the life the target has left, lowered by its physical resistance. With more players in the game, monsters lose less: with 8 players, 2/9 of the amount.",
+      "head": ["Target", "Melee", "Ranged"],
+      "rows": [
+        ["Monsters", "1/4", "1/8"],
+        ["Super uniques and bosses", "1/8", "1/16"],
+        ["Players and mercenaries", "1/10", "1/20"]
+      ]
+    },
+    {
+      "title": "Life and mana steal",
+      "text": "Works on physical damage dealt, after reductions, and never on more life than the target has left. Some monsters give less or nothing.",
+      "head": ["Difficulty", "You get"],
+      "rows": [
+        ["Normal", "All of it"],
+        ["Nightmare", "1/2"],
+        ["Hell", "1/3"]
+      ]
+    },
+    {
+      "title": "Against other players",
+      "text": "",
+      "head": ["What", "Rule"],
+      "rows": [
+        ["Damage", "17% of normal, before the target's reductions. Mercenaries and pets too"],
+        ["-% Target Defense", "Half, as against bosses and super uniques"],
+        ["Ignore Target's Defense", "No effect, as against champions, uniques and bosses"],
+        [
+          "Crushing Blow",
+          "1/10 of current life. The 17% does not apply, and physical reduction counts above 50%"
+        ],
+        [
+          "Open Wounds",
+          "A quarter; an eighth from ranged attacks. Does not kill: it stops at 1 life"
+        ],
+        [
+          "Life and mana steal",
+          "The steal % is cut to 17% too, rounded down, so 5% or less gives nothing"
+        ],
+        [
+          "Running",
+          "Melee attacks always hit a running player. Arrows and thrown weapons still have to hit"
+        ]
+      ]
+    },
+    {
+      "title": "Mercenary damage to bosses",
+      "text": "",
+      "head": ["Difficulty", "Damage"],
+      "rows": [
+        ["Normal", "50%"],
+        ["Nightmare", "35%"],
+        ["Hell", "25%"]
+      ]
+    },
+    {
+      "title": "When a hit interrupts",
+      "text": "Compares the damage with the target's maximum life. These are the limits for most weapons. Bows, crossbows, thrusts and light one-handed weapons need twice the damage; clubs and light two-handed weapons half; heavy two-handed weapons a quarter. Hits that carry fire, cold, lightning or poison damage, or that crit, use these limits whatever the weapon. After an interrupt, a player cannot be interrupted again for 10 frames (0.4 seconds).",
+      "head": ["Damage", "Chance of hit recovery"],
+      "rows": [
+        ["Below 1/16 of life", "None"],
+        ["1/16 to 1/8", "37.5%"],
+        ["1/8 to 1/4", "75%"],
+        ["1/4 or more", "Always"]
+      ]
+    }
+  ],
+  "shrines": {
+    "Experience": "+50% experience",
+    "Skill": "+2 to all skills you have points in",
+    "Combat": "+200% physical damage and about +200% Attack Rating",
+    "Armor": "+100% defense",
+    "Resist Fire": "+75% fire resistance, up to your maximum",
+    "Resist Cold": "+75% cold resistance, up to your maximum",
+    "Resist Lightning": "+75% lightning resistance, up to your maximum",
+    "Resist Poison": "+75% poison resistance, up to your maximum",
+    "Mana Recharge": "Mana comes back 5 times as fast",
+    "Stamina": "Fills your stamina and refills it while you run",
+    "Refilling": "Fills life and mana",
+    "Health": "Fills life",
+    "Mana": "Fills mana",
+    "Gem": "Upgrades the first gem in your inventory that is not perfect. With none, drops a chipped gem",
+    "Portal": "Opens a town portal",
+    "Monster": "Turns the nearest normal monster into a unique with minions",
+    "Fire": "Takes half the current life of everyone nearby, you included",
+    "Exploding": "Drops 5 to 9 exploding potions, and throws more",
+    "Poison": "Drops 5 to 9 gas potions, and throws more"
+  },
+  "events": [
+    {
+      "name": "22 Nights of Terror",
+      "start": "2026-12-15T11:00:00-08:00",
+      "end": "2027-01-06T11:00:00-08:00",
+      "text": "Online until January 6, 11:00 PST: +250 Magic Find, 25% more experience in terror zones, and 19 terror zones active all day. Not in Classic.",
+      "url": "https://news.blizzard.com/en-us/article/24317685/22-nights-of-terror-holiday-event"
     }
   ]
 }

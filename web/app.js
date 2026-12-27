@@ -249,7 +249,13 @@
         .join('');
     };
     main.innerHTML = `<h1>Quick reference</h1>
-      <p>Reign of the Warlock, patch ${D2.season.patch}, Ladder Season ${D2.season.ladder}. <a href="#changelog">What changed</a></p>
+      <p>Reign of the Warlock, patch ${D2.season.patch}, Ladder Season ${D2.season.ladder}. <a href="#changelog">What changed</a></p>${D2.events
+        .filter((e) => Date.now() >= Date.parse(e.start) && Date.now() < Date.parse(e.end))
+        .map(
+          (e) =>
+            `<p id="event"><b>${esc(e.name)}.</b> ${esc(e.text)} ${link(e.url, 'Blizzard')}</p>`,
+        )
+        .join('')}
       <h2>Your breakpoints</h2><div class="classes" role="group" aria-label="Class">${Object.entries(
         D2.classNames,
       )
@@ -664,7 +670,7 @@
           ]),
         ),
       )}
-      <h2>Latent sunder charms</h2><p>They break one kind of monster immunity and lower your own resistance to it. They drop in Hell, from Heralds of Terror or from any monster that drops item level 75 or higher.</p>${uniqueCards((u) => u.name.startsWith('Latent '))}
+      <h2>Latent sunder charms</h2><p>They break one kind of monster immunity and lower your own resistance to it. <a href="#mechanics">What counts against immune monsters</a>. They drop in Hell, from Heralds of Terror or from any monster that drops item level 75 or higher.</p>${uniqueCards((u) => u.name.startsWith('Latent '))}
       <h2>Renewed sunder charms</h2><p>Cube a latent charm to fix its penalty at the lowest value and add random bonuses.</p>${table(
         ['Put in', 'Get'],
         recipes.map((c) => row([esc(c.in), hint('u:' + c.out, 'unique', c.out)])),
@@ -826,8 +832,11 @@
     const draw = () => {
       $$('.bar [name]').forEach((e) => (s[e.name] = e.value));
       save();
-      $('#list').innerHTML = ['fcr', 'fhr', 'fbr']
-        .map((k) => `<h2>${D2.breakpoints[k].title}</h2>${breakpointTable(k, s[k], s.cls)}`)
+      $('#list').innerHTML = ['fcr', 'cast', 'fhr', 'fbr']
+        .map(
+          (k) =>
+            `<h2>${D2.breakpoints[k].title}</h2>${breakpointTable(k, s[k === 'cast' ? 'fcr' : k], s.cls)}`,
+        )
         .join('');
     };
     $('.bar').addEventListener('input', draw);
@@ -1442,6 +1451,151 @@
     inputs();
   };
 
+  pages.hit = () => {
+    const s = (state.inputs.hit ||= {});
+    const defaults = {
+      level: 90,
+      ar: 5000,
+      less: 0,
+      ignore: false,
+      target: 'Baal:2',
+      kind: 'normal',
+      defLevel: 85,
+      defense: 1500,
+      block: 0,
+      running: false,
+    };
+    for (const k in defaults) s[k] ??= defaults[k];
+    main.innerHTML = `<h1>Chance to hit calculator</h1><p>How often your attacks land, and how much Attack Rating the next steps cost. Use the Attack Rating on your character sheet for the skill you attack with.</p><div class="form"></div><div id="list"></div>
+      <h2>How it works</h2><p>Chance = 2 x your level / (your level + their level) x Attack Rating / (Attack Rating + defense), rounded down at each step, from 5% to 95%. Spells, Smite, Guided Arrow, Lightning Fury and Lightning Bolt always hit.</p><p>To see how often another player hits you, enter their numbers as yours. More rules are on the <a href="#mechanics">Combat mechanics</a> page.</p>`;
+    const form = $('.form');
+    const field = (n, label, max) =>
+      `<label>${label}<input name="${n}" type="number" min="0" max="${max}" value="${esc(s[n])}"></label>`;
+    const check = (n, label) =>
+      `<label class="check"><input name="${n}" type="checkbox"${s[n] ? ' checked' : ''}> ${label}</label>`;
+    const boss = () => {
+      const [name, difficulty] = s.target.split(':');
+      const b = D2.bosses.find((x) => x.name === name);
+      return b && { kind: 'boss', level: b.level[difficulty], defense: b.defense[difficulty] };
+    };
+    const inputs = () => {
+      if (!['monster', 'player'].includes(s.target) && !boss()) s.target = defaults.target;
+      const own = s.target === 'monster' || s.target === 'player';
+      form.innerHTML = `${field('level', 'Your level', 99)}${field('ar', 'Your Attack Rating', 999999)}${field('less', '-% Target Defense', 100)}<label>Target<select name="target">${options(
+        [
+          ['monster', 'Monster, own values'],
+          ['player', 'Another player'],
+        ],
+        s.target,
+      )}${['Normal', 'Nightmare', 'Hell']
+        .map(
+          (d, i) =>
+            `<optgroup label="${d}">${options(
+              D2.bosses
+                .filter((b) => i === 2 || b.level[2] < 110)
+                .map((b) => [`${b.name}:${i}`, `${b.name} (${d})`]),
+              s.target,
+            )}</optgroup>`,
+        )
+        .join('')}</select></label>${
+        s.target === 'monster'
+          ? `<label>Kind<select name="kind">${options(
+              [
+                ['normal', 'Normal or minion'],
+                ['unique', 'Champion or unique'],
+                ['boss', 'Super unique or boss'],
+              ],
+              s.kind,
+            )}</select></label>`
+          : ''
+      }${own ? field('defLevel', 'Their level', 110) + field('defense', 'Their defense', 999999) : ''}${field('block', 'Their chance to block %', 75)}${check('ignore', "Ignore Target's Defense")}${s.target === 'player' ? check('running', 'Running, and you attack in melee') : ''}`;
+      draw();
+    };
+    const draw = () => {
+      const n = (k, low, high) => Math.min(high, Math.max(low, Math.floor(Number(s[k]) || 0)));
+      const you = {
+        level: n('level', 1, 99),
+        ar: n('ar', 0, 999999),
+        lessDefense: n('less', 0, 100),
+        ignoreDefense: s.ignore,
+      };
+      const target = boss() || {
+        kind: s.target === 'player' ? 'player' : s.kind,
+        level: n('defLevel', 1, 110),
+        defense: n('defense', 0, 999999),
+        running: s.running,
+      };
+      const chance = COMBAT.hitChance(you, target);
+      const block = COMBAT.blockChance(n('block', 0, 75), target);
+      const lands = (hit) => N(`${Math.round(hit * (100 - block)) / 100}%`);
+      const steps = [1, 2, 3, 5, 10, 15, 20, 30]
+        .map((more) => chance + more)
+        .filter((c) => c <= 95)
+        .map((c) => [c, COMBAT.ratingFor(c, you, target)])
+        .filter(([, ar]) => ar !== null);
+      const notes = [
+        boss() && `Level ${target.level}, ${num(target.defense)} defense.`,
+        block && `${Math.round(chance * (100 - block)) / 100}% get past the block too.`,
+        you.lessDefense &&
+          ['boss', 'player'].includes(target.kind) &&
+          '-% Target Defense counts half against this target.',
+        you.ignoreDefense &&
+          target.kind !== 'normal' &&
+          "Ignore Target's Defense does not work on this target.",
+      ].filter(Boolean);
+      $('#list').innerHTML =
+        `<p class="answer">${chance}% chance to hit</p>${notes.length ? `<p>${notes.join(' ')}</p>` : ''}${
+          steps.length
+            ? `<h2>To hit more often</h2>${table(
+                [
+                  'Chance to hit',
+                  'Attack Rating',
+                  'More than now',
+                  ...(block ? ['After block'] : []),
+                ],
+                steps.map(([c, ar]) =>
+                  row([
+                    N(c + '%'),
+                    N(num(ar)),
+                    N('+' + num(ar - you.ar)),
+                    ...(block ? [lands(c)] : []),
+                  ]),
+                ),
+              )}`
+            : chance < 95
+              ? '<p>More Attack Rating does not help here: their level is too far above yours.</p>'
+              : ''
+        }`;
+      save();
+    };
+    form.addEventListener('input', (e) => {
+      s[e.target.name] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      if (e.target.name === 'target') inputs();
+      else draw();
+    });
+    inputs();
+  };
+
+  pages.mechanics = () => {
+    const wounds = [30, 45, 60, 75, 90, 99].map((l) => {
+      const life = COMBAT.openWounds(l);
+      return row([N(l), ...[1, 2, 4, 8].map((part) => N(num(Math.floor(life / part))))]);
+    });
+    const steal = D2.bosses.map((b) =>
+      row([
+        esc(b.name),
+        ...b.drain.map((drain, i) =>
+          N(i < 2 && b.level[2] >= 110 ? '-' : drain ? `${Math.round(drain / (i + 1))}%` : 'None'),
+        ),
+      ]),
+    );
+    main.innerHTML = `<h1>Combat mechanics</h1><p>What happens between your swing and their life bar. For your own numbers, use the calculators for <a href="#hit">chance to hit</a>, <a href="#block">block</a> and <a href="#ias">attack speed</a>.</p>
+      ${D2.mechanics.map((m) => `<h2>${esc(m.title)}</h2>${m.text ? `<p>${esc(m.text)}</p>` : ''}${m.rows.length ? plain(m.rows, m.head) : ''}`).join('')}
+      <h2>Open Wounds</h2><p>Life lost over 8 seconds, by your level. No resistance or reduction lowers it. A new wound restarts the 8 seconds and does not stack.</p>${table(['Your level', 'Monsters', 'Champions and uniques', 'Players', 'Players, ranged'], wounds)}
+      <h2>Steal from bosses</h2><p>How much of your life and mana steal % works on each boss, with the difficulty cut included.</p>${table(['Boss', 'Normal', 'Nightmare', 'Hell'], steal)}
+      <p class="dim">Percentages and penalties are from the patch 3.4 game tables. The rest follows the decompiled original game, which Resurrected builds on. Patch 2.4 also added diminishing returns to hit recovery between players, and Blizzard published no figures for them, so the interrupt table may not hold in PvP.</p>`;
+  };
+
   pages.block = () => {
     const s = (state.inputs.block ||= {
       cls: 'pal',
@@ -1678,6 +1832,22 @@
     );
   };
 
+  pages.shrines = () => {
+    const time = (s) =>
+      s ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`) : '-';
+    main.innerHTML = `<h1>Shrines</h1><p>You can have one timed shrine at a time. A new one replaces it, and so does a curse. A shrine also removes a curse from you.</p>${table(
+      ['Shrine', 'What it does', 'Lasts', 'Works again after'],
+      D2.shrines.map((s) =>
+        row([
+          `<b>${esc(s.name)}</b>`,
+          esc(s.effect),
+          N(time(s.lasts)),
+          N(s.reset ? time(s.reset) : 'never'),
+        ]),
+      ),
+    )}`;
+  };
+
   pages.terror = () => {
     const t = D2.terror,
       cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -1779,6 +1949,7 @@
         ['classes', 'Classes'],
         ['leveling', 'Leveling', 'XP'],
         ['breakpoints', 'Breakpoints', 'FCR, FHR, FBR'],
+        ['mechanics', 'Combat mechanics', 'CB, OW, DS'],
         ['mercs', 'Mercenaries'],
       ],
     ],
@@ -1787,6 +1958,7 @@
       [
         ['acts', 'Acts, maps and waypoints'],
         ['quests', 'Quests and rewards'],
+        ['shrines', 'Shrines'],
         ['terror', 'Terror zones', 'TZs'],
         ['clone', 'Diablo Clone'],
         ['pandemonium', 'Pandemonium event'],
@@ -1815,6 +1987,7 @@
       'Calculators',
       [
         ['ias', 'Attack speed calculator', 'IAS, EIAS'],
+        ['hit', 'Chance to hit calculator', 'AR'],
         ['block', 'Chance to block calculator'],
         ['affixes', 'Affix calculator', 'magic, rare, crafted'],
         ['ring', 'Rare ring calculator'],
@@ -1921,6 +2094,7 @@
       'Quest, act ' + q.act,
       'quests/' + encodeURIComponent(q.name),
     ]),
+    ...D2.shrines.map((s) => [s.name + ' Shrine', s.effect, 'shrines']),
     ...D2.runes.map((r) => [r.name + ' rune', 'Rune', 'runes', 'r:' + r.name, 'rune']),
     ...D2.cube.map((c) => [c.out, 'Cube: ' + c.in, 'cube/' + encodeURIComponent(c.out)]),
     ...D2.glossary.map((g) => [g[0], g[1], 'glossary']),

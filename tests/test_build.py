@@ -160,6 +160,36 @@ def test_wereform_breakpoints_match_maxroll(data: Row) -> None:
         assert [list(p) for p in row["points"]][: len(points)] == points
 
 
+def test_cast_frames_match_maxroll(data: Row) -> None:
+    """Maxroll lists the frame a spell goes off at each step of either kind."""
+    published = {
+        "Amazon, bow": "0:10 14:9 32:8 68:7 152:6",
+        "Assassin": "0:9 15:8 39:7 86:6",
+        "Barbarian": "0:9 15:8 39:7 86:6",
+        "Druid": "0:10 11:9 30:8 63:7 142:6",
+        "Druid, werewolf": "0:8 10:7 37:6 95:5",
+        "Druid, werebear": "0:9 7:8 26:7 63:6 163:5",
+        "Necromancer": "0:8 18:7 48:6 125:5",
+        "Paladin": "0:9 15:8 39:7 86:6",
+        "Sorceress": "0:7 20:6 63:5 200:4",
+        "Act 3 mercenary": "0:7 20:6 63:5 200:4",
+    }
+    ours = {
+        r["label"]: " ".join(f"{fcr}:{frame}" for fcr, frame in r["points"])
+        for r in data["breakpoints"]["cast"]["rows"]
+    }
+    assert {label: ours[label] for label in published} == published
+
+
+def test_shrines_and_boss_steal_follow_the_tables(data: Row) -> None:
+    assert len(data["shrines"]) == 19
+    assert named(data["shrines"], "Resist Fire")["lasts"] == 144
+    assert named(data["shrines"], "Armor")["reset"] == 240
+    assert named(data["shrines"], "Experience")["reset"] == 0
+    assert named(data["bosses"], "Mephisto")["drain"] == [100, 0, 0]
+    assert named(data["bosses"], "Baal")["drain"] == [100, 50, 20]
+
+
 def test_every_area_and_zone_is_named(data: Row) -> None:
     assert len(data["zones"]) == 34
     known = {a["id"] for a in data["areas"]}
@@ -195,7 +225,7 @@ def test_ranges() -> None:
 def test_page_is_self_contained(data: Row) -> None:
     text = render(data)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=[\"']https?:", text)
-    assert text.count("</script>") == 4
+    assert text.count("</script>") == 5
     assert text.isascii()
 
 

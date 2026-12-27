@@ -45,6 +45,15 @@ test('running players are always hit and block a third', () => {
   assert.equal(COMBAT.blockChance(75, target('player', 99, 1)), 75);
 });
 
+// d2r.org's examples, from the user's melee notes: a block of 75 at level 90 and 99.
+test('shield block and the Dexterity for 75%', () => {
+  assert.equal(COMBAT.shieldBlock(75, 165, 90), 62);
+  assert.equal(COMBAT.shieldBlock(75, 999, 90), 75);
+  assert.equal(COMBAT.shieldBlock(75, 10, 90), 0);
+  assert.equal(COMBAT.dexterityForBlock(75, 90), 195);
+  assert.equal(COMBAT.dexterityForBlock(75, 99), 213);
+});
+
 test('rating needed is the smallest that works', () => {
   const you = { level: 90, ar: 0, lessDefense: 20 };
   const baal = target('boss', 99, 2847);

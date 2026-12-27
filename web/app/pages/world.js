@@ -1,0 +1,84 @@
+// Shrines, terror zones and the event bosses.
+
+import { esc, main } from '../dom.js';
+import { immune, numberCell, row, section, table, textTable } from '../html.js';
+import { uniqueCards } from '../item-lists.js';
+
+const zoneRow = (ids) => {
+  // Tal Rasha's Tomb has seven ids but one entry.
+  const areas = ids.map((id) => D2.areas.find((a) => a.id === id)).filter(Boolean);
+  // An entrance such as the Forgotten Tower belongs to its zone but has no monsters.
+  const levels = areas.filter((a) => a.levels).map((a) => a.levels[2]);
+  const range = new Set([Math.min(...levels), Math.max(...levels)]);
+  return row([
+    numberCell(areas[0].act),
+    esc(areas.map((a) => a.name).join(', ')),
+    numberCell([...range].join('-')),
+    immune([...new Set(areas.flatMap((a) => a.immune))]),
+  ]);
+};
+
+export function shrinesPage() {
+  const time = (s) =>
+    s ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`) : '-';
+  main.innerHTML = `<h1>Shrines</h1><p>You can have one timed shrine at a time. A new one replaces it, and so does a curse. A shrine also removes a curse from you.</p>${table(
+    ['Shrine', 'What it does', 'Lasts', 'Works again after'],
+    D2.shrines.map((s) =>
+      row([
+        `<b>${esc(s.name)}</b>`,
+        esc(s.effect),
+        numberCell(time(s.lasts)),
+        numberCell(s.reset ? time(s.reset) : 'never'),
+      ]),
+    ),
+  )}`;
+}
+
+export function terrorPage() {
+  const t = D2.terror,
+    cap = (s) => s[0].toUpperCase() + s.slice(1);
+  main.innerHTML = `<h1>Terror zones</h1><p>A new group every ${t.minutes} minutes. Monsters are ${t.boost} levels above your level and give ${t.xp}% more experience, within these monster level limits: ${Object.entries(
+    t.bounds,
+  )
+    .map(([d, b]) => `${cap(d)} ${b.join('-')}`)
+    .join(', ')}.</p>
+    <h2>Groups</h2>${table(
+      ['Act', 'Areas', 'Hell level', 'Immune in Hell'],
+      D2.zones.map(zoneRow),
+      true,
+    )}
+    <h2>Heralds of Terror</h2><p>Hell only. Any kill in a terror zone can call one, and each one that spawns raises the next tier. Lightning strikes the corpse 5 seconds before it arrives.</p>${table(
+      ['Tier', 'Extra life', 'Extra damage', 'Minions', 'Modifiers'],
+      t.tiers.map((r, i) =>
+        row([
+          numberCell(i + 1),
+          numberCell(r[0] + '%'),
+          numberCell(r[1] + '%'),
+          numberCell(r[2]),
+          numberCell(r[3]),
+        ]),
+      ),
+    )}
+    <p>To terrorize a whole act yourself, use a <a href="#tokens">Worldstone Shard</a>.</p>`;
+}
+
+export function clonePage() {
+  main.innerHTML = `<h1>Diablo Clone</h1><p>A stronger Diablo that drops Annihilus. Hell only.</p>
+    <h2>How to call him</h2><ul><li><b>Offline:</b> sell one Stone of Jordan to a vendor. He replaces the next super unique you meet.</li><li><b>Online:</b> Stones of Jordan sold across the region move the messages below. After the last one, he replaces the next super unique you meet.</li></ul>
+    <h2>Messages, in order</h2><ol>${D2.farming.cloneMessages.map((m) => `<li>${esc(m)}</li>`).join('')}</ol><p>Type /uberdiablo in chat for the current stage.</p>
+    <h2>Reward</h2>${uniqueCards((u) => u.name === 'Annihilus')}`;
+}
+
+export function pandemoniumPage() {
+  const f = D2.farming.pandemonium;
+  main.innerHTML = `<h1>Pandemonium event</h1><p>Hell only. Collect keys, then organs, then fight Uber Mephisto, Uber Diablo and Uber Baal in Uber Tristram.</p>
+    <div class="cols">${section('1. Keys', textTable(f.keys, ['Kill', 'In', 'Get']) + '<p>Cube three different keys in Harrogath to open one random portal.</p>')}${section('2. Organs', textTable(f.organs, ['Portal', 'Boss', 'Get']) + '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>')}</div>
+    <h2>3. Reward</h2>${uniqueCards((u) => u.name === 'Hellfire Torch')}`;
+}
+
+export function ancientsPage() {
+  const f = D2.farming;
+  main.innerHTML = `<h1>Colossal Ancients</h1><p>Hell only, Reign of the Warlock. Cube all five statues to open the Colossal Summit. The last Ancient you kill decides the jewel.</p>
+    <div class="cols">${section('Statues', textTable(f.statues, ['Boss', 'Statue']) + `<p>${D2.notes.statues}</p>`)}${section('Who drops what', textTable(f.colossalJewels, ['Killed last', 'Jewel']) + '<p>You can wear only one of these jewels at a time.</p>')}</div>
+    <h2>Jewels</h2>${uniqueCards((u) => u.code === 'cjw')}`;
+}

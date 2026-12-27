@@ -8,6 +8,7 @@ import json
 import re
 from typing import TYPE_CHECKING
 
+from bundle import bundle
 from gamedata import GameDataError, read_json, ROOT
 
 if TYPE_CHECKING:
@@ -108,7 +109,7 @@ def render(data: Row) -> str:
         "/*IAS*/": source("ias.js"),
         "/*ITEMS*/": source("items.js"),
         "/*COMBAT*/": source("combat.js"),
-        "/*APP*/": source("app.js"),
+        "/*APP*/": bundle(WEB / "app" / "main.js"),
     }
     html = source("index.html")
     for marker, content in parts.items():

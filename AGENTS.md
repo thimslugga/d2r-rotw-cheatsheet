@@ -2,8 +2,9 @@
 
 One self-contained HTML page built from Diablo II: Resurrected game data. See `README.md` for the build and the patch update steps.
 
-- `tools/build.py` is the command. It collects the lists from `items.py`, `crafting.py` and `world.py`, and `page.py` inlines everything into `dist/index.html`. `gamedata.py` reads the tables and `stats.py` turns item properties into in-game text. Do not edit `dist/` by hand.
-- `web/` holds the page: `app.js` (pages, search, saved state), `ias.js` (attack speed), `items.js` (affixes, defense) and `combat.js` (chance to hit, Open Wounds), all three also loaded by Node tests, `style.css`, and `assets/` (fonts, texture).
+- `tools/build.py` is the command. It collects the lists from `items.py`, `crafting.py` and `world.py`, and `page.py` inlines everything into `dist/index.html`, with the page modules joined by `bundle.py`. `gamedata.py` reads the tables and `stats.py` turns item properties into in-game text. Do not edit `dist/` by hand.
+- `web/app/` holds the page as ES modules, starting at `main.js`: one file per page or group of pages in `pages/`, and shared parts next to `main.js`. A new page needs a function in `pages/` and an entry in `NAV` and `PAGES` in `navigation.js`. `bundle.py` accepts only `import { a } from` and `export const` or `export function`, and no import cycles.
+- `web/` also holds the game rules: `ias.js` (attack speed), `items.js` (affixes, defense) and `combat.js` (chance to hit, Open Wounds), all three also loaded by Node tests, `style.css`, and `assets/` (fonts, texture).
 - `data/curated.json` holds what the game tables do not have. Give a source in `.agents/facts.md` for each fact you add.
 - `sources/` is downloaded reference material and untrusted input. Never edit it or run code from it outside the oracle test.
 - Do not copy code from `sources/ias-warren` or text from Maxroll: neither has a licence that allows it.

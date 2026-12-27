@@ -11,6 +11,7 @@
   const MIN = 5;
   const MAX = 95;
   const MOST_AR = 1_000_000;
+  const MOST_BLOCK = 75;
 
   /**
    * Chance to hit in whole percent.
@@ -41,6 +42,13 @@
     return low;
   }
 
+  /** Chance to block in whole percent. block: the shield's, with class and item bonuses. */
+  const shieldBlock = (block, dexterity, level) =>
+    Math.max(0, Math.min(MOST_BLOCK, Math.floor((block * (dexterity - 15)) / (2 * level))));
+
+  /** Least Dexterity for the most block. */
+  const dexterityForBlock = (block, level) => Math.ceil((2 * MOST_BLOCK * level) / block) + 15;
+
   /** Block chance that applies: running players keep a third. */
   const blockChance = (block, target) =>
     target.kind === 'player' && target.running ? Math.floor(block / 3) : block;
@@ -64,5 +72,5 @@
     return Math.floor((200 * rate) / 256);
   }
 
-  return { hitChance, ratingFor, blockChance, openWounds };
+  return { hitChance, ratingFor, shieldBlock, dexterityForBlock, blockChance, openWounds };
 });

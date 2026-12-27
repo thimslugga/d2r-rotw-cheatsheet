@@ -1,0 +1,210 @@
+// The sidebar, and the page behind each address.
+
+import { $, $$ } from './dom.js';
+import { icon, options } from './html.js';
+import { changelogPage, glossaryPage, toolsPage } from './pages/about.js';
+import { actsPage } from './pages/acts.js';
+import { affixesPage } from './pages/affixes.js';
+import { attackSpeedPage } from './pages/attack-speed.js';
+import { basesPage } from './pages/bases.js';
+import { blockPage } from './pages/block.js';
+import { breakpointsPage } from './pages/breakpoints.js';
+import { classesPage, levelingPage, mercsPage } from './pages/characters.js';
+import { cubePage } from './pages/cube.js';
+import { defensePage } from './pages/defense.js';
+import { hitPage } from './pages/hit.js';
+import { beltsPage, charmsPage, gemsPage, tokensPage } from './pages/materials.js';
+import { mechanicsPage } from './pages/mechanics.js';
+import { questsPage } from './pages/quests.js';
+import { quickPage } from './pages/quick.js';
+import { ringPage } from './pages/ring.js';
+import { runesPage } from './pages/runes.js';
+import { runewordsPage } from './pages/runewords.js';
+import { setsPage } from './pages/sets.js';
+import { farmingPage, gamblingPage, vendorsPage } from './pages/sources.js';
+import { uniquesPage } from './pages/uniques.js';
+import {
+  ancientsPage,
+  clonePage,
+  pandemoniumPage,
+  shrinesPage,
+  terrorPage,
+} from './pages/world.js';
+import { hideTip } from './tooltips.js';
+
+// [page, name, optional abbreviations]
+const NAV = [
+  ['', [['quick', 'Quick reference']]],
+  [
+    'Character Classes',
+    [
+      ['classes', 'Classes'],
+      ['leveling', 'Leveling', 'XP'],
+      ['breakpoints', 'Breakpoints', 'FCR, FHR, FBR'],
+      ['mechanics', 'Combat mechanics', 'CB, OW, DS'],
+      ['mercs', 'Mercenaries'],
+    ],
+  ],
+  [
+    'Acts and Quests',
+    [
+      ['acts', 'Acts, maps and waypoints'],
+      ['quests', 'Quests and rewards'],
+      ['shrines', 'Shrines'],
+      ['terror', 'Terror zones', 'TZs'],
+      ['clone', 'Diablo Clone'],
+      ['pandemonium', 'Pandemonium event'],
+      ['ancients', 'Colossal Ancients'],
+    ],
+  ],
+  [
+    'Items',
+    [
+      ['items', 'Base items'],
+      ['uniques', 'Unique items'],
+      ['sets', 'Set items'],
+      ['charms', 'Charms'],
+      ['gems', 'Gems'],
+      ['runes', 'Runes'],
+      ['tokens', 'Tokens, keys and shards'],
+      ['runewords', 'Runewords'],
+      ['cube', 'Cube recipes and crafting'],
+      ['belts', 'Belts and potion slots'],
+      ['farming', 'Item farming'],
+      ['vendors', 'Vendor shopping'],
+      ['gambling', 'Gambling'],
+    ],
+  ],
+  [
+    'Calculators',
+    [
+      ['ias', 'Attack speed calculator', 'IAS, EIAS'],
+      ['hit', 'Chance to hit calculator', 'AR'],
+      ['block', 'Chance to block calculator'],
+      ['affixes', 'Affix calculator', 'magic, rare, crafted'],
+      ['ring', 'Rare ring calculator'],
+      ['defense', 'Item defense calculator'],
+    ],
+  ],
+  [
+    'Extra',
+    [
+      ['glossary', 'Glossary'],
+      ['changelog', 'Changelog'],
+      ['tools', 'Third-party tools and services'],
+    ],
+  ],
+];
+
+/** Every page in the sidebar, in order. */
+export const PAGE_LINKS = NAV.flatMap(([, pages]) =>
+  pages.map(([id, name, short]) => ({ id, name, short })),
+);
+
+const PAGES = {
+  quick: quickPage,
+  classes: classesPage,
+  leveling: levelingPage,
+  breakpoints: breakpointsPage,
+  mechanics: mechanicsPage,
+  mercs: mercsPage,
+  acts: actsPage,
+  quests: questsPage,
+  shrines: shrinesPage,
+  terror: terrorPage,
+  clone: clonePage,
+  pandemonium: pandemoniumPage,
+  ancients: ancientsPage,
+  items: basesPage,
+  uniques: uniquesPage,
+  sets: setsPage,
+  charms: charmsPage,
+  gems: gemsPage,
+  runes: runesPage,
+  tokens: tokensPage,
+  runewords: runewordsPage,
+  cube: cubePage,
+  belts: beltsPage,
+  farming: farmingPage,
+  vendors: vendorsPage,
+  gambling: gamblingPage,
+  ias: attackSpeedPage,
+  hit: hitPage,
+  block: blockPage,
+  affixes: affixesPage,
+  ring: ringPage,
+  defense: defensePage,
+  glossary: glossaryPage,
+  changelog: changelogPage,
+  tools: toolsPage,
+};
+// Links to pages from before they were renamed or merged.
+const MOVED = {
+  areas: 'acts',
+  bases: 'items',
+  help: 'tools',
+  identify: 'items',
+  news: 'changelog',
+  shopping: 'vendors',
+  speedrun: 'leveling',
+};
+
+const sidebarLink = ([id, name, short]) =>
+  `<a href="#${id}">${name}${short ? ` <small>${short}</small>` : ''}</a>`;
+
+const sidebar = () =>
+  NAV.map(
+    ([group, pages]) => (group ? `<h2>${group}</h2>` : '') + pages.map(sidebarLink).join(''),
+  ).join('');
+
+/** The menu that replaces the sidebar on small screens. */
+const jumpMenu = () =>
+  NAV.map(([group, pages]) =>
+    group ? `<optgroup label="${group}">${options(pages)}</optgroup>` : options(pages),
+  ).join('');
+
+/** The filter text in an address, or nothing when the link is malformed. */
+function decodeQuery(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return '';
+  }
+}
+
+function markCurrent(page) {
+  $$('#nav a').forEach((a) => {
+    if (a.hash === '#' + page) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  $('#jump').value = page;
+  document.title = `${$('h1').textContent} - D2R Cheat Sheet`;
+}
+
+/** Show the page of an address such as "#uniques/Shako". */
+function openPage() {
+  const [id, ...rest] = location.hash.slice(1).split('/');
+  // The skip link leads to the content of the page that is already open.
+  if (id === 'main') return;
+  if (Object.hasOwn(MOVED, id)) {
+    location.replace('#' + [MOVED[id], ...rest].join('/'));
+    return;
+  }
+  const page = Object.hasOwn(PAGES, id) ? id : 'quick';
+  hideTip();
+  PAGES[page](decodeQuery(rest.join('/')));
+  markCurrent(page);
+  scrollTo(0, 0);
+}
+
+export function initNavigation() {
+  $('.brand').insertAdjacentHTML('afterbegin', icon('rune-ber'));
+  $('#version').textContent = `Patch ${D2.season.patch}, Season ${D2.season.ladder}`;
+  $('#nav').innerHTML = sidebar();
+  $('#jump').innerHTML = jumpMenu();
+  $('#jump').addEventListener('change', (e) => {
+    location.hash = e.target.value;
+  });
+  addEventListener('hashchange', openPage);
+  openPage();
+}

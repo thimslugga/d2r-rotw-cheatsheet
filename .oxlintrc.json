@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
-  "plugins": ["oxc", "unicorn", "eslint"],
+  "plugins": ["oxc", "unicorn", "eslint", "import"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -9,6 +9,8 @@
   "rules": {
     "eqeqeq": "error",
     "no-var": "error",
+    "no-undef": "error",
+    "import/no-cycle": "error",
     "prefer-const": "error",
     "oxc/no-map-spread": "off",
     "unicorn/consistent-function-scoping": "off"
@@ -29,9 +31,25 @@
       }
     },
     {
+      "files": ["web/app/**"],
+      "rules": {
+        // The runeword filter has eight optional conditions, one per line.
+        "complexity": ["error", { "max": 15 }],
+        "max-depth": ["error", { "max": 3 }],
+        "max-lines": ["error", { "max": 300 }],
+        "max-lines-per-function": ["error", { "max": 60 }],
+        "max-params": ["error", { "max": 4 }]
+      }
+    },
+    {
       "files": ["tests/**"],
       "env": { "node": true },
       "rules": { "no-await-in-loop": "off" }
+    },
+    {
+      // These pass functions to a browser, or stand in for one.
+      "files": ["tests/browser.cjs", "tests/ias-oracle.mjs"],
+      "env": { "browser": true }
     }
   ],
   "ignorePatterns": ["node_modules/**", "dist/**", "sources/**"]

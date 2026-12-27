@@ -101,6 +101,10 @@ const shots = process.argv[3];
     assert.equal(await page.locator('#event').count(), shown, now);
   }
 
+  // A zone names every area it covers, also one without monsters.
+  await page.goto(url + '#terror');
+  assert.match(await page.innerText('main'), /Hole Level 2, Forgotten Tower, Tower Cellar Level 1/);
+
   // Quests: totals first, then a filter that search can open.
   await page.goto(url + '#quests');
   assert.match(await page.innerText('#list'), /Skill points\s+Den of Evil[^\n]*\s4\s+12/);

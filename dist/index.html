@@ -593,15 +593,6 @@ tr.off td {
 .r.no {
   color: #a07a45;
 }
-.imm {
-  white-space: nowrap;
-  margin-right: 0.55rem;
-}
-.imm .icon {
-  width: 18px;
-  height: 18px;
-  vertical-align: -4px;
-}
 [data-tip] {
   cursor: help;
 }
@@ -1942,16 +1933,8 @@ const labelCells = () =>
     );
   });
 
-const GEM = {
-  Fire: 'ruby',
-  Cold: 'sapphire',
-  Lightning: 'topaz',
-  Poison: 'emerald',
-  Magic: 'amethyst',
-  Physical: 'skull',
-};
-const immune = (types) =>
-  types.map((t) => `<span class="imm ${t}">${icon(`gem-${GEM[t]}_perfect`)} ${t}</span>`).join(' ');
+/** Damage types, each in its color. */
+const immune = (types) => types.map((t) => `<span class="${t}">${t}</span>`).join(', ');
 
 /** The same text as value and label, for a list of select options. */
 const sameLabels = (list) => list.map((x) => [x, x]);

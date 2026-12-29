@@ -51,16 +51,8 @@ export const labelCells = () =>
     );
   });
 
-const GEM = {
-  Fire: 'ruby',
-  Cold: 'sapphire',
-  Lightning: 'topaz',
-  Poison: 'emerald',
-  Magic: 'amethyst',
-  Physical: 'skull',
-};
-export const immune = (types) =>
-  types.map((t) => `<span class="imm ${t}">${icon(`gem-${GEM[t]}_perfect`)} ${t}</span>`).join(' ');
+/** Damage types, each in its color. */
+export const immune = (types) => types.map((t) => `<span class="${t}">${t}</span>`).join(', ');
 
 /** The same text as value and label, for a list of select options. */
 export const sameLabels = (list) => list.map((x) => [x, x]);

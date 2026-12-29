@@ -585,15 +585,6 @@ tr.off td {
 .r.no {
   color: #a07a45;
 }
-.imm {
-  white-space: nowrap;
-  margin-right: 0.55rem;
-}
-.imm .icon {
-  width: 18px;
-  height: 18px;
-  vertical-align: -4px;
-}
 [data-tip] {
   cursor: help;
 }

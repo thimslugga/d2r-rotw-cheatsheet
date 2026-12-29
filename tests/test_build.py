@@ -267,3 +267,26 @@ def test_data_option_prints_json_and_writes_nothing(
     assert main(["--data"]) == 0
     assert len(json.loads(capsys.readouterr().out)["runewords"]) == 99
     assert not list(tmp_path.iterdir())
+
+
+def test_original_sunder_charms_are_listed_as_retired(data: Row) -> None:
+    retired = [u for u in data["uniques"] if u["source"] == "Ladder Season Two, no longer drops"]
+    assert {u["name"] for u in retired} == {
+        "Black Cleft",
+        "Bone Break",
+        "Cold Rupture",
+        "Crack of the Heavens",
+        "Flame Rift",
+        "Rotting Fissure",
+    }
+
+
+def test_451_poison_charm_adds_rates_and_durations() -> None:
+    game = GameData()
+    affixes = [
+        next(r for r in game.table(table) if r.get("Name") == name and r.get("itype1") == "scha")
+        for table, name in (("magicprefix", "Pestilent"), ("magicsuffix", "of Anthrax"))
+    ]
+    rate = sum(a["mod1min"] for a in affixes)
+    frames = sum(a["mod1param"] for a in affixes)
+    assert (rate * frames // 256, frames / 25) == (451, 12)

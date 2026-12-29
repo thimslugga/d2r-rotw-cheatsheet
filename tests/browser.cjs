@@ -106,11 +106,11 @@ const shots = process.argv[3];
 
   // Charms and event materials show their pictures.
   for (const [id, least] of [
-    ['charms', 15],
+    ['charms', 21],
     ['tokens', 21],
     ['pandemonium', 7],
     ['ancients', 11],
-    ['uniques', 409],
+    ['uniques', 415],
     ['sets', 140],
     ['items', 508],
     ['quests', 27],
@@ -128,6 +128,13 @@ const shots = process.argv[3];
     );
     assert.ok(widths.length >= least && widths.every(Boolean), `${id}: ${widths.length} pictures`);
   }
+
+  // Valuable charms: the best roll that can exist, with its levels.
+  await page.goto(url + '#charms');
+  const charms = await page.innerText('main');
+  assert.match(charms, /3\/20\/20\s+Fine Small Charm of Vita[\s\S]*?\[16-20\] to Life\s+39\s+61/);
+  assert.match(charms, /451 poison\s+Pestilent Small Charm of Anthrax[\s\S]*?\s80\s+94/);
+  assert.ok(charms.indexOf('Skill grand charms') < charms.indexOf('Unique charms'));
 
   // The armor picture has a name over each of its sixteen columns.
   await page.goto(url + '#looks');

@@ -37,6 +37,13 @@
     return null;
   }
 
+  /** The highest tier of a named affix that a magic item on this base can get. */
+  function bestAffix(affixes, name, base) {
+    return affixes
+      .filter((a) => a.name === name && fits(a, base, 'magic') && lowestItemLevel(a, base))
+      .toSorted((a, b) => b.level - a.level)[0];
+  }
+
   /** Bases with a magic level (circlets, wands, staves, orbs) favor high-level affixes. */
   const weight = (affix, base) => affix.freq * (base.magic ? affix.level : 1);
 
@@ -261,6 +268,7 @@
     fits,
     inRange,
     lowestItemLevel,
+    bestAffix,
     weight,
     splits,
     hitAll,

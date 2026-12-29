@@ -58,6 +58,7 @@ CRAFTED_SUNDER = "cs2"
 # Uniques that never drop as such but can be obtained.
 SPECIAL_SOURCES = {COLOSSAL_JEWEL: "Colossal Ancients", CRAFTED_SUNDER: "Horadric Cube"}
 LATENT_SUNDER_SOURCE = "Hell: Heralds, or any monster with item level 75+"
+ORIGINAL_SUNDER_SOURCE = "Ladder Season Two, no longer drops"
 # setitems.txt "add func": bonuses depend on how many set items are worn.
 BONUS_BY_COUNT = 2
 
@@ -99,6 +100,17 @@ def facet_hint(lines: list[str]) -> str:
     elements = ("Cold", "Fire", "Lightning", "Poison")
     element = next(e for e in elements if f"to {e} Skill Damage" in text)
     return f"{element}, {'death' if 'when you Die' in text else 'level-up'}"
+
+
+def unique_source(row: Row) -> str | None:
+    """Say where a unique comes from when it is not an ordinary drop."""
+    if row["index"].startswith("PreCrafted"):
+        return LATENT_SUNDER_SOURCE
+    if row.get("code") in SPECIAL_SOURCES:
+        return SPECIAL_SOURCES[row["code"]]
+    if str(row.get("prop1")).startswith("pierce-immunity-"):
+        return ORIGINAL_SUNDER_SOURCE
+    return None
 
 
 class ItemLists:
@@ -304,17 +316,15 @@ class ItemLists:
         }
 
     def uniques(self) -> list[Row]:
-        """List the uniques that can be obtained, without quest items."""
+        """List the uniques that players can own, without quest items."""
         out: list[Row] = []
         for row in self.game.table("uniqueitems"):
             code = row.get("code")
-            obtainable = row.get("spawnable") == 1 or code in SPECIAL_SOURCES
+            source = unique_source(row)
             # Quest items have level 0.
-            if not code or not obtainable or not row.get("lvl"):
+            if not code or not (row.get("spawnable") == 1 or source) or not row.get("lvl"):
                 continue
             stats = self.text.expand_all(numbered(row, "prop{}|par{}|min{}|max{}", 12))
-            latent = row["index"].startswith("PreCrafted")
-            source = LATENT_SUNDER_SOURCE if latent else SPECIAL_SOURCES.get(code)
             details = {"kind": self.game.item_kind(code), "source": source}
             out.append(self._item(row, code, stats) | details)
         names = [u["name"] for u in out]

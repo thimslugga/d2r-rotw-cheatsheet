@@ -230,3 +230,15 @@ for (const [label, code, quality, ilvl, wanted] of [
     assert.ok(exact > 0 && Math.abs(exact - seen) < 4 * error, `exact ${exact}, simulated ${seen}`);
   });
 }
+
+test('every valuable charm names affixes that its size can have', () => {
+  for (const charm of D2.valuableCharms) {
+    const size = base(charm.base);
+    if (charm.prefix) assert.ok(ITEMS.bestAffix(prefixes, charm.prefix, size), charm.name);
+    assert.ok(ITEMS.bestAffix(suffixes, charm.suffix, size), charm.name);
+  }
+});
+
+test('the best life on a grand charm is 45, because the 50 tier needs affix level 110', () => {
+  assert.equal(ITEMS.bestAffix(suffixes, 'of Vita', base('cm3')).text, '+[41-45] to Life');
+});

@@ -1110,5 +1110,28 @@
         34, 35, 36, 37, 38, 39, 100, 101, 102, 108, 121, 122, 123, 124, 128, 129, 130, 131, 132
       ]
     }
+  ],
+  "valuableCharms": [
+    { "name": "3/20/20", "base": "cm1", "prefix": "Fine", "suffix": "of Vita" },
+    {
+      "name": "5 all res/20 life (20/5)",
+      "base": "cm1",
+      "prefix": "Shimmering",
+      "suffix": "of Vita"
+    },
+    { "name": "11 lightning res/20 life", "base": "cm1", "prefix": "Amber", "suffix": "of Vita" },
+    { "name": "17 mana/20 life", "base": "cm1", "prefix": "Serpent's", "suffix": "of Vita" },
+    { "name": "3/20/5 FHR", "base": "cm1", "prefix": "Fine", "suffix": "of Balance" },
+    { "name": "3/20/3 FRW", "base": "cm1", "prefix": "Fine", "suffix": "of Inertia" },
+    { "name": "5 all res/5 FHR", "base": "cm1", "prefix": "Shimmering", "suffix": "of Balance" },
+    { "name": "5 all res/7 MF", "base": "cm1", "prefix": "Shimmering", "suffix": "of Good Luck" },
+    { "name": "451 poison", "base": "cm1", "prefix": "Pestilent", "suffix": "of Anthrax" },
+    { "name": "6/48/35", "base": "cm2", "prefix": "Sharp", "suffix": "of Vita" },
+    { "name": "8 all res/35 life", "base": "cm2", "prefix": "Shimmering", "suffix": "of Vita" },
+    { "name": "Skiller/45 life", "base": "cm3", "prefix": null, "suffix": "of Vita" },
+    { "name": "Skiller/12 FHR", "base": "cm3", "prefix": null, "suffix": "of Balance" },
+    { "name": "Skiller/7 FRW", "base": "cm3", "prefix": null, "suffix": "of Inertia" },
+    { "name": "10/76/45", "base": "cm3", "prefix": "Sharp", "suffix": "of Vita" },
+    { "name": "15 all res/45 life", "base": "cm3", "prefix": "Shimmering", "suffix": "of Vita" }
   ]
 }

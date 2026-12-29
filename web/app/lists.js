@@ -1,6 +1,6 @@
 // Filtered lists: the filter bar, cards or table, and splitting rows by act.
 
-import { $, $$, main } from './dom.js';
+import { $, $$, main, searchable } from './dom.js';
 import { labelCells, options, sameLabels } from './html.js';
 import { save, state } from './state.js';
 
@@ -35,7 +35,7 @@ export function filteredList(filters, draw, query) {
     const f = Object.fromEntries(
       $$('.bar [name]', main).map((e) => [e.name, e.type === 'checkbox' ? e.checked : e.value]),
     );
-    f.q = (f.q || '').trim().toLowerCase();
+    f.q = searchable((f.q || '').trim());
     const [html, count] = draw(f);
     $('#list').innerHTML =
       count === 0 ? '<p>Nothing matches these filters. Clear the text or choose All.</p>' : html;
@@ -51,13 +51,13 @@ export const listShell = (title, intro = '') => {
 };
 export const SEARCH_FIELD =
   '<input name="q" type="search" placeholder="Filter by name or stat" aria-label="Filter">';
-export const matches = (q, ...texts) => !q || texts.join(' ').toLowerCase().includes(q);
+export const matches = (q, ...texts) => !q || searchable(texts.join(' ')).includes(q);
 
 /** Filters also match stats, so put items whose own name matches ahead of the rest. */
 export const nameFirst = (rows, q) => {
   if (!q) return rows;
   const rank = (r) => {
-    const n = r.name.toLowerCase();
+    const n = searchable(r.name);
     return n === q ? 0 : n.includes(q) ? 1 : 2;
   };
   return rows

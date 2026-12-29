@@ -30,7 +30,7 @@ export function setsPage(query) {
         sets
           .map(
             (s) =>
-              `<h2 class="set">${esc(s.name)}${s.cls ? ` <span class="tag">${className(s.cls)}</span>` : ''}</h2><div class="setplate">${setBonus([...s.partial, ['Full set', s.full]])}</div>${
+              `<h2 class="set">${esc(s.name)}${s.cls ? ` <span class="tag">${className(s.cls)}</span>` : ''}${s.items[0].source ? ' <span class="tag">China only</span>' : ''}</h2><div class="setplate">${setBonus([...s.partial, ['Full set', s.full]])}</div>${
                 showsCards()
                   ? `<div class="tips">${s.items.map((i) => itemCard(i, 'set')).join('')}</div>`
                   : table(

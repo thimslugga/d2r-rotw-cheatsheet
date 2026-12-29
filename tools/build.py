@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 
 OUTPUT = ROOT / "dist" / "index.html"
 # Curated entries that are merged into other lists.
-MERGED = {"directions", "runeChestAct", "shrines", "topRunewords", "skillerTiers"}
+MERGED = {"directions", "runeChestAct", "setClasses", "shrines", "topRunewords", "skillerTiers"}
 COUNTED = ("runewords", "uniques", "sets", "bases", "cube", "areas", "zones")
 
 

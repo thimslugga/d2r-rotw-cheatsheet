@@ -1,6 +1,6 @@
 // The search box over pages, items, areas, quests and recipes.
 
-import { $, $$, esc } from './dom.js';
+import { $, $$, esc, searchable } from './dom.js';
 import { PAGE_LINKS } from './navigation.js';
 import { hideTip, showTip } from './tooltips.js';
 
@@ -74,12 +74,12 @@ const ENTRIES = [
 function findEntries(text) {
   const words = text.split(/\s+/);
   const rank = ({ label }) => {
-    const name = label.toLowerCase();
+    const name = searchable(label);
     if (name.startsWith(text)) return 0;
     return name.includes(text) ? 1 : 2;
   };
   return ENTRIES.filter(({ label, kind }) => {
-    const searched = `${label} ${kind}`.toLowerCase();
+    const searched = searchable(`${label} ${kind}`);
     return words.every((w) => searched.includes(w));
   })
     .toSorted((a, b) => rank(a) - rank(b))
@@ -114,7 +114,7 @@ export function initSearch() {
     close();
   };
   const show = () => {
-    const text = box.value.trim().toLowerCase();
+    const text = searchable(box.value.trim());
     active = -1;
     if (!text) {
       close();

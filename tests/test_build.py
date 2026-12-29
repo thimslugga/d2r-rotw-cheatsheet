@@ -337,3 +337,15 @@ def test_mercenary_gear_exists(data: Row) -> None:
         for i in rows
     }
     assert {i for g in data["mercGear"] for i in [*g["start"], *g["best"]]} <= known
+
+
+def test_set_classes_correct_the_game_table(data: Row) -> None:
+    classes = {s["name"]: s["cls"] for s in data["sets"]}
+    assert classes["Sander's Folly"] == "nec"
+    assert classes["Horazon's Splendor"] == "war"
+    assert classes["Warlord's Glory"] is None
+
+
+def test_only_warlords_glory_does_not_drop(data: Row) -> None:
+    limited = [s["name"] for s in data["sets"] if any(i["source"] for i in s["items"])]
+    assert limited == ["Warlord's Glory"]

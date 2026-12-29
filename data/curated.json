@@ -1261,5 +1261,6 @@
       "best": ["u:Hexfire", "w:Spirit"]
     },
     { "act": 5, "slot": "Sword", "start": ["w:Lawbringer"], "best": ["w:Grief"] }
-  ]
+  ],
+  "setClasses": { "Sander's Folly": "nec", "McAuley's Folly": "nec", "Warlord's Glory": null }
 }

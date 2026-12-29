@@ -172,6 +172,22 @@ const shots = process.argv[3];
   await page.hover('[data-tip="w:Infinity"]');
   await page.waitForSelector('#tip:not([hidden])');
 
+  // Filters and search ignore apostrophes: phones type another one, and players leave it out.
+  await page.goto(url + '#sets');
+  for (const text of ['horazons', "Horazon's", 'horazon\u2019s']) {
+    await page.fill('#main input[name="q"]', text);
+    await page.waitForFunction(() => document.querySelectorAll('h2.set').length === 1);
+    await page.fill('#search', text);
+    assert.equal(await page.locator('#results a').count(), 6, text);
+    await page.fill('#search', '');
+  }
+
+  // Gems and runes are not square, so their box must not stretch them.
+  await page.goto(url + '#cube/Crafting');
+  await page.waitForSelector('.parts .icon');
+  const fits = await page.$$eval('.icon', (all) => all.map((i) => getComputedStyle(i).objectFit));
+  assert.deepEqual([...new Set(fits)], ['contain']);
+
   // Gem and rune stats are plain text, without a color per element.
   for (const [id, title] of [
     ['gems', 'Gems'],

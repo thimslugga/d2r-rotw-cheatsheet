@@ -58,6 +58,8 @@ CRAFTED_SUNDER = "cs2"
 # Uniques that never drop as such but can be obtained.
 SPECIAL_SOURCES = {COLOSSAL_JEWEL: "Colossal Ancients", CRAFTED_SUNDER: "Horadric Cube"}
 LATENT_SUNDER_SOURCE = "Hell: Heralds, or any monster with item level 75+"
+# Warlord's Glory: in the game files everywhere, but nothing drops it.
+CHINA_ONLY_SOURCE = "the Chinese edition only"
 ORIGINAL_SUNDER_SOURCE = (
     "terrorized Hell champions, uniques and bosses, without Reign of the Warlock"
 )
@@ -352,10 +354,12 @@ class ItemLists:
             [f"{step + 1} items" if by_count else "with a specific partner item", lines]
             for step, lines in bonuses.items()
         ]
-        return self._item(row, row["item"], stats) | {"partial": partial}
+        source = None if row.get("spawnable") else CHINA_ONLY_SOURCE
+        return self._item(row, row["item"], stats) | {"partial": partial, "source": source}
 
     def sets(self) -> list[Row]:
         """List the sets with their items and bonuses."""
+        classes = self.curated.get("setClasses", {})
         members: dict[str, list[Row]] = {}
         for row in self.game.table("setitems"):
             if row.get("item"):
@@ -372,7 +376,7 @@ class ItemLists:
                     "items": members[row["index"]],
                     "partial": [[f"{step} items", lines] for step, lines in bonuses.items()],
                     "full": self.text.lines(full),
-                    "cls": row.get("UIClass"),
+                    "cls": classes.get(row["index"], row.get("UIClass")),
                 }
             )
         return sorted(out, key=lambda s: s["name"])

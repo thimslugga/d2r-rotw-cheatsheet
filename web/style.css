@@ -572,6 +572,7 @@ tr.off td {
 .icon {
   width: 24px;
   height: 24px;
+  object-fit: contain;
   vertical-align: -7px;
 }
 .r {

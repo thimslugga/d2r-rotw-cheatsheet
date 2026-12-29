@@ -1,7 +1,7 @@
 // Affix calculator: what a magic, rare or crafted item can roll, and the odds of the wanted affixes.
 
 import { AFFIX_BASES } from '../affix-bases.js';
-import { $, esc, main, num } from '../dom.js';
+import { $, esc, main, num, searchable } from '../dom.js';
 import {
   fieldValue,
   groupedOptions,
@@ -121,7 +121,7 @@ const levelText = ({ base, quality, ilvl, alvl }) =>
 
 function drawResults(inputs) {
   const setup = rollSetup(inputs);
-  const filter = { q: inputs.q.trim().toLowerCase(), locked: inputs.locked };
+  const filter = { q: searchable(inputs.q.trim()), locked: inputs.locked };
   const { prefixes, suffixes } = D2.affixes;
   $('#list').innerHTML =
     `<div class="cols two">${affixSection('Prefixes', prefixes, setup, filter)}${affixSection('Suffixes', suffixes, setup, filter)}</div>${automaticAffixes(setup)}`;

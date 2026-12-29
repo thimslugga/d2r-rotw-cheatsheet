@@ -7,3 +7,9 @@ __pycache__/
 .ryl_cache/
 htmlcov/
 *.bak
+/.prose/
+# Vale downloads its styles here. Only the word lists are ours.
+.github/styles/*
+!.github/styles/config/
+.github/styles/config/*
+!.github/styles/config/vocabularies/

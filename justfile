@@ -68,7 +68,7 @@ fmt-check:
 
 # Run every linter.
 [group('lint')]
-lint: lint-py lint-types lint-js lint-toml lint-md lint-sh lint-yaml
+lint: lint-py lint-types lint-js lint-toml lint-md lint-sh lint-yaml lint-prose
 
 # Ruff lint.
 [group('lint')]
@@ -104,6 +104,18 @@ lint-sh:
 [group('lint')]
 lint-yaml:
     ryl check .
+
+# Check the prose of the docs and the page. Installs the Vale styles on the first run.
+[group('lint')]
+lint-prose:
+    [[ -d .github/styles/ai-tells ]] || vale --no-global sync
+    uv run tools/prose.py .prose
+    vale --no-global .
+
+# Install the Vale styles again, after a change to the packages in .vale.ini.
+[group('lint')]
+vale-sync:
+    vale --no-global sync
 
 # Everything: formatting, lints, tests.
 [group('ci')]

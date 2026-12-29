@@ -12,6 +12,7 @@ import { breakpointsPage } from './pages/breakpoints.js';
 import { classesPage, levelingPage, mercsPage } from './pages/characters.js';
 import { cubePage } from './pages/cube.js';
 import { defensePage } from './pages/defense.js';
+import { dropsPage } from './pages/drops.js';
 import { hitPage } from './pages/hit.js';
 import {
   beltsPage,
@@ -83,6 +84,7 @@ const NAV = [
       ['runewords', 'Runewords'],
       ['cube', 'Cube recipes and crafting'],
       ['belts', 'Belts and potion slots'],
+      ['drops', 'Magic Find and drops', 'MF'],
       ['farming', 'Item farming'],
       ['vendors', 'Vendor shopping'],
       ['gambling', 'Gambling'],
@@ -142,6 +144,7 @@ const PAGES = {
   runewords: runewordsPage,
   cube: cubePage,
   belts: beltsPage,
+  drops: dropsPage,
   farming: farmingPage,
   vendors: vendorsPage,
   gambling: gamblingPage,

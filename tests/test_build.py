@@ -14,6 +14,7 @@ import pytest
 
 from build import collect, main
 from crafting import CraftingLists
+from drops import Drops
 from gamedata import GAME_TABLES, GameData, ROOT
 from items import ItemLists
 from page import render
@@ -302,3 +303,37 @@ def test_each_mode_drops_its_own_sunder_charms(tables: str, charm: str) -> None:
     classes = json.loads(path.read_text(encoding="utf-8")).values()
     sunder = next(c for c in classes if c["Treasure Class"] == "Sunder Charms")
     assert charm in sunder.values()
+
+
+def test_key_chances_follow_the_treasure_classes(data: Row) -> None:
+    """The Countess makes 5 picks, each with a key at 1 in 68 for one player."""
+    assert data["keyChances"]["Key of Terror"][0] == round(1 / (1 - (67 / 68) ** 5))
+    assert data["keyChances"] == {
+        "Key of Terror": [14, 10],
+        "Key of Hate": [12, 8],
+        "Key of Destruction": [13, 9],
+    }
+
+
+def test_empty_picks_follow_the_drop_specification(data: Row) -> None:
+    """Section 8.4 works out NoDrop 100 against 60 as 10 for four players."""
+    assert data["emptyPicks"][0] == round(100 * 100 / 160)
+    assert data["emptyPicks"][-1] == round(100 * 10 / 70)
+
+
+def test_counted_monsters_add_up_to_the_total_of_each_area() -> None:
+    drops = Drops(GameData())
+    for area in filter(None, drops._levels.values()):
+        packs = sum(count for *_, count in drops._groups(area))
+        bosses = sum(boss["total"] for boss in area.get("superuniques", {}).values())
+        assert packs + bosses == pytest.approx(area.get("total", 0), abs=0.01)
+
+
+def test_mercenary_gear_exists(data: Row) -> None:
+    sets = [i for s in data["sets"] for i in s["items"]]
+    known = {
+        f"{k}:{i['name']}"
+        for k, rows in (("w", data["runewords"]), ("u", data["uniques"]), ("s", sets))
+        for i in rows
+    }
+    assert {i for g in data["mercGear"] for i in [*g["start"], *g["best"]]} <= known

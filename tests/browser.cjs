@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 39);
+  assert.equal(ids.length, 40);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -157,6 +157,20 @@ const shots = process.argv[3];
     all.map((p) => p.querySelectorAll('img').length),
   );
   assert.deepEqual(parts, Array(36).fill(4));
+
+  // Drops: the numbers come from the game's own formula and tables.
+  await page.goto(url + '#drops');
+  await page.waitForSelector("h1:text('Magic Find and drops')");
+  assert.match(await page.innerText('main'), /300%\s+\+136%\s+\+187%\s+\+200%\s+\+300%/);
+  await page.goto(url + '#farming');
+  await page.waitForSelector("h1:text('Item farming')");
+  assert.match(await page.innerText('main'), /Phase Blade\s+5\s+Grief\s+never\s+1 in 6/);
+  await page.goto(url + '#keys');
+  await page.waitForSelector("h1:text('Keys and organs')");
+  assert.match(await page.innerText('main'), /Key of Terror\s+1 in 14\s+1 in 10/);
+  await page.goto(url + '#mercs');
+  await page.hover('[data-tip="w:Infinity"]');
+  await page.waitForSelector('#tip:not([hidden])');
 
   // Gem and rune stats are plain text, without a color per element.
   for (const [id, title] of [

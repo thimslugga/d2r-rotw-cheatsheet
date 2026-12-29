@@ -1,7 +1,7 @@
 // Areas of each act: monster levels, waypoints, the way on, and immunities.
 
 import { esc } from '../dom.js';
-import { icon, immune, options, row, sameLabels, table } from '../html.js';
+import { icon, immune, numberCell, options, row, sameLabels, table } from '../html.js';
 import {
   SEARCH_FIELD,
   actFilter,
@@ -34,13 +34,23 @@ const areaRow = (a) =>
   row([
     `<td class="nw name">${esc(a.name)}${a.wp ? ' ' + icon('wp', 'Waypoint') : ''}</td>`,
     ...levelCells(a),
+    ...['monsters', 'packs'].map((what) => numberCell(D2.population[a.id]?.[what])),
     esc(a.dir || ''),
     immune(a.immune),
   ]);
 
 const areaTable = (areas) =>
   table(
-    ['Area', 'Normal', 'NM', 'Hell', 'Way to the next area', 'Immune monsters in Hell'],
+    [
+      'Area',
+      'Normal',
+      'NM',
+      'Hell',
+      'Monsters',
+      'Packs',
+      'Way to the next area',
+      'Immune monsters in Hell',
+    ],
     areas.map(areaRow),
     true,
   );
@@ -53,7 +63,7 @@ const drawList = (f) => {
   // A text search lists its best matches first, so it does not split them by act.
   const tables = f.q ? areaTable(rows) : byAct(rows, areaTable);
   return [
-    `${tables}<p class="dim">Immunities come from the normal monster list of each area. Bosses, minions they bring and random unique modifiers can add more.</p>`,
+    `${tables}<p class="dim">Monsters and packs are averages for Hell without a terror zone. Packs are champions, uniques and super uniques. Immunities come from the normal monster list of each area. Bosses, minions they bring and random unique modifiers can add more.</p>`,
     rows.length,
   ];
 };

@@ -2,6 +2,7 @@
 
 import { esc, main, num } from '../dom.js';
 import { bullets, numberCell, row, section, table, textTable } from '../html.js';
+import { hint } from '../tooltips.js';
 
 export function classesPage() {
   main.innerHTML = `<h1>Classes</h1>
@@ -60,6 +61,18 @@ export function levelingPage() {
     )}`;
 }
 
+const COLORS = { w: 'runeword', u: 'unique', s: 'set' };
+const gearList = (ids) =>
+  ids.map((id) => hint(id, COLORS[id[0]], id.slice('w:'.length))).join(', ');
+
+const mercGear = () =>
+  `<h2>Gear</h2><p>Most builds hire the Act 2 mercenary: Might for damage, Holy Freeze to slow monsters. Life steal on the weapon or helm keeps a mercenary alive. Ethereal items suit them best, because their gear does not wear out. A Ral rune in Andariel's Visage makes up for its fire penalty.</p>${table(
+    ['Act', 'Slot', 'To start with', 'Endgame'],
+    D2.mercGear.map((g) =>
+      row([numberCell(g.act), esc(g.slot), gearList(g.start), gearList(g.best)]),
+    ),
+  )}`;
+
 export function mercsPage() {
   main.innerHTML = `<h1>Mercenaries</h1><p>RotW rules. In Reign of the Warlock Act 2 offers all six auras from Nightmare on. In LoD, Thorns, Holy Freeze and Might are Nightmare only, and Nightmare has only those three.</p>${table(
     ['Act', 'Mercenary', 'Skills', 'Hire in (from level)'],
@@ -73,5 +86,6 @@ export function mercsPage() {
           .join(', '),
       ]),
     ),
-  )}`;
+  )}
+    ${mercGear()}`;
 }

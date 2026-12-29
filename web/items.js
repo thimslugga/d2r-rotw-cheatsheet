@@ -44,6 +44,23 @@
       .toSorted((a, b) => b.level - a.level)[0];
   }
 
+  /**
+   * The item levels at which Larzuk gives a white base exactly this many sockets, as [from, to],
+   * or null when he never does.
+   */
+  function larzukLevels(base, count) {
+    const bands = [
+      [1, 25],
+      [26, 40],
+      [41, 99],
+    ].filter(([, to], i) => base.sockets[i] === count && to >= base.qlvl);
+    return bands.length ? [Math.max(bands[0][0], base.qlvl), bands.at(-1)[1]] : null;
+  }
+
+  /** How much of a Magic Find value counts for a quality with this limit, in percent. */
+  const effectiveMagicFind = (value, limit) =>
+    value > 10 ? Math.floor((value * limit) / (value + limit)) : value;
+
   /** Bases with a magic level (circlets, wands, staves, orbs) favor high-level affixes. */
   const weight = (affix, base) => affix.freq * (base.magic ? affix.level : 1);
 
@@ -269,6 +286,8 @@
     inRange,
     lowestItemLevel,
     bestAffix,
+    larzukLevels,
+    effectiveMagicFind,
     weight,
     splits,
     hitAll,

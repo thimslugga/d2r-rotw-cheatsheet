@@ -32,6 +32,8 @@ const eventAreas = (event) =>
     true,
   )}<p class="dim">Blizzard does not name the areas. This list follows community trackers. Immunities are from the normal monster list. Bosses, their minions and the waves in the Throne of Destruction can add more.</p>`;
 
+const zoneTotal = (ids, what) => ids.reduce((sum, id) => sum + (D2.population[id]?.[what] || 0), 0);
+
 const zoneRow = (ids) => {
   // Tal Rasha's Tomb has seven ids but one entry.
   const areas = ids.map((id) => D2.areas.find((a) => a.id === id)).filter(Boolean);
@@ -42,6 +44,7 @@ const zoneRow = (ids) => {
     numberCell(areas[0].act),
     esc(areas.map((a) => a.name).join(', ')),
     numberCell([...range].join('-')),
+    ...['monsters', 'packs'].map((what) => numberCell(Math.round(zoneTotal(ids, what)))),
     immune([...new Set(areas.flatMap((a) => a.immune))]),
   ]);
 };
@@ -71,8 +74,8 @@ export function terrorPage() {
     .map(([d, b]) => `${cap(d)} ${b.join('-')}`)
     .join(', ')}.</p>
     ${runningEvents().map(eventAreas).join('')}
-    <h2>Groups</h2>${table(
-      ['Act', 'Areas', 'Hell level', 'Immune in Hell'],
+    <h2>Groups</h2><p>Monsters and packs are averages for Hell, counted without the terror zone. Packs are champions, uniques and super uniques.</p>${table(
+      ['Act', 'Areas', 'Hell level', 'Monsters', 'Packs', 'Immune in Hell'],
       D2.zones.map(zoneRow),
       true,
     )}

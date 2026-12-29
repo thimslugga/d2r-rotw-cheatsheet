@@ -105,7 +105,8 @@ main() {
   # Needed by the build. Only the tables are used; the full checkout is 1.4 GB.
   fetch_repo d2data blizzhackers/d2data \
     51e7826e67515f4a84583ebaa882339aeeb99758 \
-    '/json/*.json' '/json/base/runes.json'
+    '/json/*.json' '/json/base/runes.json' '/json/base/treasureclassex.json' \
+    '/pop/d2r-rotw_population.json'
   fetch_repo original Michaelangel007/d2_cheat_sheet \
     91144f428e03bddf3868d79b91f1a5f352502042
 

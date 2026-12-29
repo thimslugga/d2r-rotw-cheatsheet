@@ -1140,5 +1140,126 @@
     { "name": "Skiller/7 FRW", "base": "cm3", "prefix": null, "suffix": "of Inertia" },
     { "name": "10/76/45", "base": "cm3", "prefix": "Sharp", "suffix": "of Vita" },
     { "name": "15 all res/45 life", "base": "cm3", "prefix": "Shimmering", "suffix": "of Vita" }
+  ],
+  "runewordBases": [
+    { "base": "Crystal Sword", "sockets": 4, "words": ["Spirit"], "note": "" },
+    {
+      "base": "Monarch",
+      "sockets": 4,
+      "words": ["Spirit"],
+      "note": "For characters with 156 Strength"
+    },
+    {
+      "base": "Sacred Targe",
+      "sockets": 4,
+      "words": ["Spirit", "Exile"],
+      "note": "Paladin only. Look for high All Resistances"
+    },
+    { "base": "Flail", "sockets": 4, "words": ["Heart of the Oak"], "note": "" },
+    { "base": "Flail", "sockets": 5, "words": ["Call to Arms"], "note": "" },
+    {
+      "base": "Partizan",
+      "sockets": 4,
+      "words": ["Insight"],
+      "note": "Cheap start for the mercenary"
+    },
+    {
+      "base": "Thresher",
+      "sockets": 4,
+      "words": ["Insight", "Infinity"],
+      "note": "Ethereal, for the mercenary"
+    },
+    {
+      "base": "Giant Thresher",
+      "sockets": 4,
+      "words": ["Insight", "Infinity"],
+      "note": "Ethereal, for the mercenary"
+    },
+    {
+      "base": "Cryptic Axe",
+      "sockets": 4,
+      "words": ["Insight", "Infinity"],
+      "note": "Ethereal, for the mercenary"
+    },
+    {
+      "base": "Colossus Voulge",
+      "sockets": 4,
+      "words": ["Insight", "Infinity"],
+      "note": "Ethereal, for the mercenary"
+    },
+    {
+      "base": "Thresher",
+      "sockets": 5,
+      "words": ["Obedience"],
+      "note": "Ethereal, for the mercenary"
+    },
+    {
+      "base": "Mage Plate",
+      "sockets": 3,
+      "words": ["Enigma", "Treachery"],
+      "note": "Needs only 55 Strength"
+    },
+    {
+      "base": "Dusk Shroud",
+      "sockets": 3,
+      "words": ["Enigma", "Treachery"],
+      "note": "Light armor"
+    },
+    {
+      "base": "Dusk Shroud",
+      "sockets": 4,
+      "words": ["Fortitude", "Chains of Honor"],
+      "note": "Light armor"
+    },
+    { "base": "Archon Plate", "sockets": 3, "words": ["Enigma"], "note": "Light armor" },
+    {
+      "base": "Archon Plate",
+      "sockets": 4,
+      "words": ["Fortitude", "Chains of Honor"],
+      "note": "Light armor"
+    },
+    { "base": "Phase Blade", "sockets": 5, "words": ["Grief"], "note": "Never breaks" },
+    { "base": "Berserker Axe", "sockets": 5, "words": ["Grief", "Beast"], "note": "" },
+    { "base": "Berserker Axe", "sockets": 6, "words": ["Breath of the Dying"], "note": "" },
+    {
+      "base": "Greater Talons",
+      "sockets": 3,
+      "words": ["Mosaic"],
+      "note": "Assassin only. Look for skill bonuses"
+    },
+    {
+      "base": "Runic Talons",
+      "sockets": 3,
+      "words": ["Mosaic"],
+      "note": "Assassin only. Look for skill bonuses"
+    }
+  ],
+  "mercGear": [
+    { "act": 1, "slot": "Bow", "start": ["w:Insight"], "best": ["w:Faith"] },
+    {
+      "act": 2,
+      "slot": "Polearm",
+      "start": ["w:Insight", "w:Obedience"],
+      "best": ["w:Infinity", "u:The Reaper's Toll", "w:Pride"]
+    },
+    {
+      "act": 2,
+      "slot": "Helm",
+      "start": ["w:Bulwark", "s:Tal Rasha's Horadric Crest", "u:Crown of Thieves"],
+      "best": ["u:Andariel's Visage", "u:Vampire Gaze", "s:Guillaume's Face"]
+    },
+    {
+      "act": 2,
+      "slot": "Armor",
+      "start": ["w:Smoke", "w:Treachery"],
+      "best": ["w:Fortitude", "w:Chains of Honor"]
+    },
+    {
+      "act": 3,
+      "slot": "Sword and shield",
+      "start": ["w:Spirit"],
+      "best": ["u:Hexfire", "w:Spirit"]
+    },
+    { "act": 5, "slot": "Sword", "start": ["w:Lawbringer"], "best": ["w:Grief"] }
   ]
 }

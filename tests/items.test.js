@@ -242,3 +242,43 @@ test('every valuable charm names affixes that its size can have', () => {
 test('the best life on a grand charm is 45, because the 50 tier needs affix level 110', () => {
   assert.equal(ITEMS.bestAffix(suffixes, 'of Vita', base('cm3')).text, '+[41-45] to Life');
 });
+
+test('Larzuk gives a socket count only at some item levels', () => {
+  assert.deepEqual(
+    ITEMS.larzukLevels(
+      D2.bases.find((b) => b.name === 'Crystal Sword'),
+      4,
+    ),
+    [26, 40],
+  );
+  assert.deepEqual(
+    ITEMS.larzukLevels(
+      D2.bases.find((b) => b.name === 'Monarch'),
+      4,
+    ),
+    [72, 99],
+  );
+  assert.equal(
+    ITEMS.larzukLevels(
+      D2.bases.find((b) => b.name === 'Phase Blade'),
+      5,
+    ),
+    null,
+  );
+});
+
+test('Magic Find counts for less the more there is', () => {
+  assert.equal(ITEMS.effectiveMagicFind(10, 250), 10);
+  assert.deepEqual(
+    [250, 500, 600].map((limit) => ITEMS.effectiveMagicFind(300, limit)),
+    [136, 187, 200],
+  );
+});
+
+test('every runeword base can hold its runewords', () => {
+  for (const { base: name, sockets, words } of D2.runewordBases) {
+    const item = named(D2.bases, name);
+    assert.ok(item.sockets[2] >= sockets, name);
+    for (const word of words) assert.equal(named(D2.runewords, word).runes.length, sockets, word);
+  }
+});

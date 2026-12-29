@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from art import attach, load
 from crafting import CraftingLists
+from drops import Drops
 from gamedata import CLASS_NAMES, GAME_TABLES, GameData, read_json, ROOT
 from items import ItemLists
 from page import breakpoints, icons, render
@@ -35,6 +36,7 @@ def collect() -> Row:
     items = ItemLists(text, curated)
     crafting = CraftingLists(text)
     world = WorldLists(game, curated)
+    drops = Drops(game)
     data: Row = {
         **{key: value for key, value in curated.items() if key not in MERGED},
         "classNames": CLASS_NAMES,
@@ -60,6 +62,9 @@ def collect() -> Row:
         "breakpoints": breakpoints(),
         "gamble": world.gamble(),
         "belts": world.belts(),
+        "population": drops.population(),
+        "keyChances": drops.key_chances(),
+        "emptyPicks": drops.empty_picks(),
         "icons": icons(),
     }
     art = load()

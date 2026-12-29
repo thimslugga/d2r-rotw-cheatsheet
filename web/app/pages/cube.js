@@ -7,7 +7,7 @@ import { SEARCH_FIELD, filteredList, listShell, matches } from '../lists.js';
 export function cubePage(query) {
   listShell(
     'Cube recipes and crafting',
-    '<p>Every recipe that is switched on in the current game data.</p>',
+    '<p>The recipes that are switched on in the current game data.</p>',
   );
   const groups = [...new Set(D2.cube.map((c) => c.group))].toSorted();
   filteredList(
@@ -19,7 +19,7 @@ export function cubePage(query) {
       const by = groups.filter((g) => rows.some((r) => r.group === g));
       const note = (g) =>
         g.startsWith('Crafting')
-          ? '<p class="dim">Works with the exceptional and elite versions of the base too. Crafted item level = half your level + half the item\'s level. Affixes at item level 1-30: 1 to 4; 31-50: 2 to 4; 51-70: 3 or 4; 71+: always 4.</p>'
+          ? '<p class="dim">Works with the exceptional and elite versions of the base too. Crafted item level = half your level + half the item\'s level. Affixes at item level 1-30: 1 to 4, 31-50: 2 to 4, 51-70: 3 or 4, 71+: always 4.</p>'
           : '';
       return [
         by

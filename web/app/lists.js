@@ -38,7 +38,7 @@ export function filteredList(filters, draw, query) {
     f.q = (f.q || '').trim().toLowerCase();
     const [html, count] = draw(f);
     $('#list').innerHTML =
-      count === 0 ? '<p>Nothing matches these filters. Clear the text or pick "All".</p>' : html;
+      count === 0 ? '<p>Nothing matches these filters. Clear the text or choose All.</p>' : html;
     labelCells();
     $('.bar output', main).textContent = `${count} shown`;
   };

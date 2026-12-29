@@ -20,7 +20,7 @@ const eventAreas = (event) =>
     ['Area', 'Hell level', 'Immune in Hell'],
     event.areas.map(eventAreaRow),
     true,
-  )}<p class="dim">Blizzard does not name the areas; these are the ones community trackers show. Immunities are from the normal monster list. Bosses, their minions and the waves in the Throne of Destruction can add more.</p>`;
+  )}<p class="dim">Blizzard does not name the areas. This list follows community trackers. Immunities are from the normal monster list. Bosses, their minions and the waves in the Throne of Destruction can add more.</p>`;
 
 const zoneRow = (ids) => {
   // Tal Rasha's Tomb has seven ids but one entry.
@@ -39,7 +39,7 @@ const zoneRow = (ids) => {
 export function shrinesPage() {
   const time = (s) =>
     s ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`) : '-';
-  main.innerHTML = `<h1>Shrines</h1><p>You can have one timed shrine at a time. A new one replaces it, and so does a curse. A shrine also removes a curse from you.</p>${table(
+  main.innerHTML = `<h1>Shrines</h1><p>You can have one timed shrine at a time. Another shrine or a curse replaces it. Touching a shrine also removes a curse from you.</p>${table(
     ['Shrine', 'What it does', 'Lasts', 'Works again after'],
     D2.shrines.map((s) =>
       row([

@@ -9,7 +9,7 @@ export function glossaryPage() {
 }
 
 export function changelogPage() {
-  main.innerHTML = `<h1>Changelog</h1><p>What each Diablo II: Resurrected patch changed.</p>${D2.whatsNew.map((n) => `<h2>${esc(n.title)}</h2>${bullets(n.points)}<p>${link(n.url, "Blizzard's notes")}</p>`).join('')}`;
+  main.innerHTML = `<h1>Changelog</h1><p>The changes in each Diablo II: Resurrected patch.</p>${D2.whatsNew.map((n) => `<h2>${esc(n.title)}</h2>${bullets(n.points)}<p>${link(n.url, "Blizzard's notes")}</p>`).join('')}`;
 }
 
 export function toolsPage() {

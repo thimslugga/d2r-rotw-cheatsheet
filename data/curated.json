@@ -8,7 +8,7 @@
   },
   "notes": {
     "statues": "Each act boss drops its own statue 90% of the time a statue drops, otherwise one of two others. Terrorized bosses drop them more often.",
-    "shards": "Right-click a shard to terrorize its act. Shards drop in Hell; the shard of the act you are in is the most likely. One is also an ingredient for Renewed Sunder Charms."
+    "shards": "Right-click a shard to terrorize its act. Shards drop in Hell. The shard of the act you are in is the most likely. One is also an ingredient for Renewed Sunder Charms."
   },
   "whatsNew": [
     {
@@ -19,7 +19,7 @@
         "Eternity now also fits 5-socket missile weapons, gains 30% IAS and level-based maximum damage, and gives +5 to Revive as a skill instead of charges.",
         "Veil of Steel gains +2 to All Skills, 15-25% physical damage reduction and 20-40% Magic Resist.",
         "Also buffed: Dimoak's Hew, Serpent Lord, Griswold's Edge, The Salamander, The Tannr Gorerod, The Grim Reaper, Silks of the Victor, The Impaler, Coldkill, The Atlantean, Lava Gout, Earthshaker, Grim's Burning Dead, Swordguard, Demonhorn's Edge, Ethereal Edge, Executioner's Justice and Isenhart's Armory.",
-        "The ten Season 15 reworks are now in RotW non-ladder too.",
+        "Season 15's reworked items, ten in all, are now in RotW non-ladder too.",
         "Since November 16, 2026 online LoD characters cannot be converted to RotW. Offline conversion still works."
       ]
     },
@@ -613,7 +613,7 @@
       "Quality level. The lowest item level at which a base, set or unique item can appear."
     ],
     ["clvl", "Character level."],
-    ["TC", "Treasure class. The drop pool a base belongs to; TC 87 is the highest."],
+    ["TC", "Treasure class. The drop pool a base belongs to. TC 87 is the highest."],
     ["os", "Open sockets, as in 4os."],
     ["WSM", "Weapon speed modifier. Lower is faster."],
     ["IAS / SIAS / EIAS", "Attack speed from items / from skills / after diminishing returns."],
@@ -747,7 +747,7 @@
       "area": "Tristram",
       "required": false,
       "task": "Take the scroll from the Tree of Inifuss in the Dark Wood to Akara. Touch the Cairn Stones in the Stony Field in the scroll's order, then free Cain in Tristram.",
-      "reward": "Cain identifies items for free. Akara gives a ring: magic in Normal, rare in Nightmare and Hell"
+      "reward": "Cain stops charging you to identify items. Akara gives a ring: magic in Normal, rare in Nightmare and Hell"
     },
     {
       "act": 1,
@@ -1006,7 +1006,7 @@
     },
     {
       "title": "Critical and Deadly Strike",
-      "text": "The game rolls weapon mastery, then Critical Strike, then Deadly Strike, and stops at the first success. A hit doubles once at most, and only its physical damage. 50% Critical and 50% Deadly Strike double 75% of hits.",
+      "text": "The game rolls weapon mastery, then Critical Strike, then Deadly Strike, and stops at the first success. A hit doubles once at most. Only its physical damage doubles. 50% Critical and 50% Deadly Strike double 75% of hits.",
       "head": [],
       "rows": []
     },
@@ -1044,7 +1044,7 @@
         ],
         [
           "Open Wounds",
-          "A quarter; an eighth from ranged attacks. Does not kill: it stops at 1 life"
+          "A quarter, or an eighth from ranged attacks. Does not kill: it stops at 1 life"
         ],
         [
           "Life and mana steal",
@@ -1068,7 +1068,7 @@
     },
     {
       "title": "When a hit interrupts",
-      "text": "Compares the damage with the target's maximum life. These are the limits for most weapons. Bows, crossbows, thrusts and light one-handed weapons need twice the damage; clubs and light two-handed weapons half; heavy two-handed weapons a quarter. Hits that carry fire, cold, lightning or poison damage, or that crit, use these limits whatever the weapon. After an interrupt, a player cannot be interrupted again for 10 frames (0.4 seconds).",
+      "text": "Compares the damage with the target's maximum life. These are the limits for most weapons. Bows, crossbows, thrusts and light one-handed weapons need twice the damage. Clubs and light two-handed weapons need half, and heavy two-handed weapons a quarter. Hits that carry fire, cold, lightning or poison damage, or that crit, use these limits whatever the weapon. After an interrupt, a player cannot be interrupted again for 10 frames (0.4 seconds).",
       "head": ["Damage", "Chance of hit recovery"],
       "rows": [
         ["Below 1/16 of life", "None"],

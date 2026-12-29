@@ -190,6 +190,13 @@ def test_shrines_and_boss_steal_follow_the_tables(data: Row) -> None:
     assert named(data["bosses"], "Baal")["drain"] == [100, 50, 20]
 
 
+def test_event_areas_exist_and_have_monsters(data: Row) -> None:
+    areas = {a["id"]: a for a in data["areas"]}
+    event = named(data["events"], "22 Nights of Terror")
+    assert len(event["areas"]) == 19
+    assert all(areas[i]["levels"] for i in event["areas"])
+
+
 def test_every_area_and_zone_is_named(data: Row) -> None:
     assert len(data["zones"]) == 34
     known = {a["id"] for a in data["areas"]}

@@ -1,19 +1,17 @@
 // The front page: breakpoints of one class, runes and the most used short tables.
 
 import { $, $$, esc, main } from '../dom.js';
+import { runningEvents } from '../events.js';
 import { icon, link, row, rune, section, table, textTable } from '../html.js';
 import { save, state } from '../state.js';
 
 const RAIL_KINDS = ['fcr', 'fhr', 'fbr'];
 
-const isRunning = (event) =>
-  Date.now() >= Date.parse(event.start) && Date.now() < Date.parse(event.end);
-
 const eventNotices = () =>
-  D2.events
-    .filter(isRunning)
+  runningEvents()
     .map(
-      (e) => `<p id="event"><b>${esc(e.name)}.</b> ${esc(e.text)} ${link(e.url, 'Blizzard')}</p>`,
+      (e) =>
+        `<p id="event"><b>${esc(e.name)}.</b> ${esc(e.text)} <a href="#terror">The areas</a>. ${link(e.url, 'Blizzard')}</p>`,
     )
     .join('');
 

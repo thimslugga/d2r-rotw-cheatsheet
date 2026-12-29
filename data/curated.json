@@ -1105,7 +1105,10 @@
       "start": "2026-12-15T11:00:00-08:00",
       "end": "2027-01-06T11:00:00-08:00",
       "text": "Online until January 6, 11:00 PST: +250 Magic Find, 25% more experience in terror zones, and 19 terror zones active all day. Not in Classic.",
-      "url": "https://news.blizzard.com/en-us/article/24317685/22-nights-of-terror-holiday-event"
+      "url": "https://news.blizzard.com/en-us/article/24317685/22-nights-of-terror-holiday-event",
+      "areas": [
+        34, 35, 36, 37, 38, 39, 100, 101, 102, 108, 121, 122, 123, 124, 128, 129, 130, 131, 132
+      ]
     }
   ]
 }

@@ -99,6 +99,9 @@ const shots = process.argv[3];
     await page.goto(url + '#quick');
     await page.waitForSelector("h1:text('Quick reference')");
     assert.equal(await page.locator('#event').count(), shown, now);
+    await page.goto(url + '#terror');
+    await page.waitForSelector("h1:text('Terror zones')");
+    assert.equal(await page.locator('h2:text("active all day")').count(), shown, now);
   }
 
   // A zone names every area it covers, also one without monsters.

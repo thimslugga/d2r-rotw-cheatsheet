@@ -1,8 +1,26 @@
 // Shrines, terror zones and the event bosses.
 
 import { esc, main } from '../dom.js';
+import { runningEvents } from '../events.js';
 import { immune, numberCell, row, section, table, textTable } from '../html.js';
 import { uniqueCards } from '../item-lists.js';
+
+const eventAreaRow = (id) => {
+  const area = D2.areas.find((a) => a.id === id);
+  return row([
+    `<td class="name">${esc(area.name)}</td>`,
+    numberCell(area.levels[2]),
+    area.immune.length ? immune(area.immune) : 'none',
+  ]);
+};
+
+/** The areas an event keeps terrorized all day. */
+const eventAreas = (event) =>
+  `<h2>${esc(event.name)}: active all day</h2><p>${esc(event.text)}</p>${table(
+    ['Area', 'Hell level', 'Immune in Hell'],
+    event.areas.map(eventAreaRow),
+    true,
+  )}<p class="dim">Blizzard does not name the areas; these are the ones community trackers show. Immunities are from the normal monster list. Bosses, their minions and the waves in the Throne of Destruction can add more.</p>`;
 
 const zoneRow = (ids) => {
   // Tal Rasha's Tomb has seven ids but one entry.
@@ -42,6 +60,7 @@ export function terrorPage() {
   )
     .map(([d, b]) => `${cap(d)} ${b.join('-')}`)
     .join(', ')}.</p>
+    ${runningEvents().map(eventAreas).join('')}
     <h2>Groups</h2>${table(
       ['Act', 'Areas', 'Hell level', 'Immune in Hell'],
       D2.zones.map(zoneRow),

@@ -259,7 +259,7 @@ h3 {
   margin: 1.2rem 0 0.3rem;
 }
 p {
-  max-width: 70ch;
+  text-wrap: pretty;
   margin: 0.4rem 0 0.8rem;
 }
 .dim {
@@ -269,7 +269,6 @@ ul,
 ol {
   margin: 0.4rem 0 0.9rem;
   padding-left: 1.3rem;
-  max-width: 76ch;
 }
 li::marker {
   color: var(--bronze);
@@ -593,7 +592,7 @@ tr.off td {
 }
 .looks-names,
 .looks-picture {
-  width: 2000px;
+  width: 1859px;
 }
 .looks-names {
   position: sticky;
@@ -627,6 +626,34 @@ tr.off td {
   padding: 0.1rem 0.5rem;
   font-weight: 700;
   background: #15110dcc;
+}
+.art {
+  display: block;
+  max-height: 170px;
+  /* Black items and bosses would vanish on the dark page. */
+  filter: brightness(1.12) drop-shadow(0 0 1px #e8d9b099);
+}
+.tip > .art {
+  align-self: center;
+  margin: 0 auto 0.5rem;
+}
+/* In a table the pictures share one box, so the names line up. */
+.with-art {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+.with-art .frame {
+  flex: none;
+  width: 48px;
+}
+.with-art .art {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+tr:has(.with-art) td {
+  vertical-align: middle;
 }
 [data-tip] {
   cursor: help;
@@ -676,9 +703,6 @@ span[data-tip]:hover {
 .tip .req {
   color: #f1ede4;
   margin: 0 0 0.3rem;
-}
-.tip p {
-  max-width: none;
 }
 .tip .on {
   margin: 0.5rem 0 0;

@@ -1,7 +1,7 @@
 // Item, runeword and rune cards, and the tooltip that shows them.
 
 import { $, esc } from './dom.js';
-import { rune, stats, tag } from './html.js';
+import { picture, rune, stats, tag } from './html.js';
 
 export const setBonus = (b) =>
   b
@@ -11,7 +11,7 @@ export const setBonus = (b) =>
     )
     .join('');
 export const itemTip = (i, color) =>
-  `<h3 class="${color}">${esc(i.name)}</h3><div class="base ${color}">${esc(i.base)}</div><div class="req">Required Level: ${i.level}</div>${stats(i.stats)}${i.partial?.length ? `<div class="bonus">${setBonus(i.partial)}</div>` : ''}${i.source ? `<div class="bonus dim">From: ${esc(i.source)}</div>` : ''}<footer><span>qlvl ${i.qlvl}</span>${i.tc ? `<span>TC ${i.tc}</span>` : ''}${tag(i.tag)}</footer>`;
+  `${picture(i.art)}<h3 class="${color}">${esc(i.name)}</h3><div class="base ${color}">${esc(i.base)}</div><div class="req">Required Level: ${i.level}</div>${stats(i.stats)}${i.partial?.length ? `<div class="bonus">${setBonus(i.partial)}</div>` : ''}${i.source ? `<div class="bonus dim">From: ${esc(i.source)}</div>` : ''}<footer><span>qlvl ${i.qlvl}</span>${i.tc ? `<span>TC ${i.tc}</span>` : ''}${tag(i.tag)}</footer>`;
 /** Link to the bases that can hold a runeword. */
 export const basesLink = (r) =>
   `<a href="#items/${r.types.join('+')}:${r.runes.length}">${esc(r.on.join(', '))}</a>`;

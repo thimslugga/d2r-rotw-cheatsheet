@@ -79,6 +79,7 @@ def icons() -> dict[str, str]:
     files = {f"rune-{p.stem}": p for p in (ICONS / "runes").glob("*.png")}
     files |= {f"gem-{p.stem}": p for p in (ICONS / "gems").glob("*.png")}
     files |= {"wp": ICONS / "pics" / "wp.png", "terror": ICONS / "pics" / "terror_mob.png"}
+    files |= {f"item-{p.stem}": p for p in (WEB / "assets" / "items").glob("*.webp")}
     files["armor-looks"] = WEB / "assets" / "armor-looks.webp"
     return {name: data_uri(path) for name, path in sorted(files.items())}
 

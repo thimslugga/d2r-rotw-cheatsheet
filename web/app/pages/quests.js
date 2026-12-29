@@ -1,7 +1,7 @@
 // Quests of each act and what they give.
 
 import { esc } from '../dom.js';
-import { numberCell, row, table } from '../html.js';
+import { numberCell, row, table, withPicture } from '../html.js';
 import {
   SEARCH_FIELD,
   actFilter,
@@ -37,7 +37,10 @@ const passes = (q, f) =>
 
 const questRow = (q) =>
   row([
-    `<b>${esc(q.name)}</b>${q.required ? ' <span class="tag">Required</span>' : ''}`,
+    withPicture(
+      q.art,
+      `<b>${esc(q.name)}</b>${q.required ? ' <span class="tag">Required</span>' : ''}`,
+    ),
     `<a href="#acts/${encodeURIComponent(q.area)}">${esc(q.area)}</a>`,
     esc(q.task),
     esc(q.reward),

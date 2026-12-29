@@ -199,6 +199,13 @@ def test_armor_looks_cover_all_body_armor_and_tiers_look_alike(data: Row) -> Non
         assert len({tuple(armor[name].get(p) for p in parts) for name in tiers}) == 1
 
 
+def test_every_item_picture_has_a_file_and_every_file_is_used(data: Row) -> None:
+    files = {name.removeprefix("item-") for name in data["icons"] if name.startswith("item-")}
+    items = [i for s in data["sets"] for i in s["items"]]
+    rows = [*data["uniques"], *data["bases"], *data["quests"], *items]
+    assert {r["art"] for r in rows} | set(data["itemArt"].values()) == files
+
+
 def test_event_areas_exist_and_have_monsters(data: Row) -> None:
     areas = {a["id"]: a for a in data["areas"]}
     event = named(data["events"], "22 Nights of Terror")

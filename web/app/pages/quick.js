@@ -2,7 +2,7 @@
 
 import { $, $$, esc, main } from '../dom.js';
 import { runningEvents } from '../events.js';
-import { icon, link, row, rune, section, table, textTable } from '../html.js';
+import { icon, itemTable, link, row, rune, section, table, textTable } from '../html.js';
 import { save, state } from '../state.js';
 
 const RAIL_KINDS = ['fcr', 'fhr', 'fbr'];
@@ -80,7 +80,7 @@ export function quickPage() {
     <h2>Runes</h2><div class="ribbon">${runeRibbon()}</div>
     <div class="cols">
     ${section('Rune upgrades', runeUpgrades())}
-    ${section('Keys and organs', textTable(pandemonium.keys, ['Kill', 'In', 'Get']) + textTable(pandemonium.organs, ['Portal', 'Boss', 'Get']))}
+    ${section('Keys and organs', itemTable(pandemonium.keys, ['Kill', 'In', 'Get']) + itemTable(pandemonium.organs, ['Portal', 'Boss', 'Get']))}
     ${section('Hellforge runes', textTable(hellforge, ['Difficulty', 'Range']))}
     ${section('Countess, best rune', countessBest())}
     ${section('Tal Rasha tomb symbols', '<p>Left to right: circle, crescent, square, star, chevrons, triangle, two circles. The quest log shows yours.</p>')}

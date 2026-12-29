@@ -6,10 +6,11 @@ import {
   colorDamage,
   icon,
   numberCell,
+  picture,
   row,
   section,
   table,
-  textTable,
+  itemTable,
 } from '../html.js';
 import { uniqueCards } from '../item-lists.js';
 import { hint } from '../tooltips.js';
@@ -39,11 +40,11 @@ export function charmsPage() {
 export function tokensPage() {
   const f = D2.farming;
   main.innerHTML = `<h1>Tokens, keys and shards</h1><p>Event materials: where each one drops and what it makes.</p><div class="cols">
-    ${section('Token of Absolution', '<p>Resets your skill and stat points. Cube all four essences to make one. Essences drop in Hell.</p>' + textTable(f.essences, ['Boss', 'Essence']))}
-    ${section('Keys', '<p>Three different keys open a portal of the <a href="#pandemonium">Pandemonium event</a>.</p>' + textTable(f.pandemonium.keys, ['Kill', 'In', 'Get']))}
-    ${section('Organs', '<p>Three different organs open Uber Tristram.</p>' + textTable(f.pandemonium.organs, ['Portal', 'Boss', 'Get']))}
-    ${section('Statues', '<p>All five open the fight with the <a href="#ancients">Colossal Ancients</a>.</p>' + textTable(f.statues, ['Boss', 'Statue']))}
-    ${section('Worldstone Shards', `<p>${D2.notes.shards}</p>${textTable(f.shards, ['Shard', 'Terrorizes'])}<p>See <a href="#terror">Terror zones</a> and <a href="#charms">Charms</a>.</p>`)}</div>`;
+    ${section('Token of Absolution', picture(D2.itemArt['Token of Absolution']) + '<p>Resets your skill and stat points. Cube all four essences to make one. Essences drop in Hell.</p>' + itemTable(f.essences, ['Boss', 'Essence']))}
+    ${section('Keys', '<p>Three different keys open a portal of the <a href="#pandemonium">Pandemonium event</a>.</p>' + itemTable(f.pandemonium.keys, ['Kill', 'In', 'Get']))}
+    ${section('Organs', '<p>Three different organs open Uber Tristram.</p>' + itemTable(f.pandemonium.organs, ['Portal', 'Boss', 'Get']))}
+    ${section('Statues', '<p>All five open the fight with the <a href="#ancients">Colossal Ancients</a>.</p>' + itemTable(f.statues, ['Boss', 'Statue']))}
+    ${section('Worldstone Shards', `<p>${D2.notes.shards}</p>${itemTable(f.shards, ['Shard', 'Terrorizes'])}<p>See <a href="#terror">Terror zones</a> and <a href="#charms">Charms</a>.</p>`)}</div>`;
 }
 
 export function beltsPage() {

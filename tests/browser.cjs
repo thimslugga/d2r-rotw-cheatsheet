@@ -14,7 +14,7 @@ const shots = process.argv[3];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on(
     'request',
-    (r) => !/^(file|data):/.test(r.url()) && errors.push('network request: ' + r.url()),
+    (r) => !/^(file|data|blob):/.test(r.url()) && errors.push('network request: ' + r.url()),
   );
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
@@ -102,6 +102,31 @@ const shots = process.argv[3];
     await page.goto(url + '#terror');
     await page.waitForSelector("h1:text('Terror zones')");
     assert.equal(await page.locator('h2:text("active all day")').count(), shown, now);
+  }
+
+  // Charms and event materials show their pictures.
+  for (const [id, least] of [
+    ['charms', 15],
+    ['tokens', 21],
+    ['pandemonium', 7],
+    ['ancients', 11],
+    ['uniques', 409],
+    ['sets', 140],
+    ['items', 508],
+    ['quests', 27],
+    ['mechanics', 12],
+  ]) {
+    await page.goto(`${url}#${id}`);
+    const widths = await page.$$eval('main .art', (all) =>
+      Promise.all(
+        all.map((img) => {
+          // Pictures further down load only when they are scrolled to.
+          img.loading = 'eager';
+          return img.decode().then(() => img.naturalWidth);
+        }),
+      ),
+    );
+    assert.ok(widths.length >= least && widths.every(Boolean), `${id}: ${widths.length} pictures`);
   }
 
   // The armor picture has a name over each of its sixteen columns.

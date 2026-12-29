@@ -1,7 +1,16 @@
 // Base items: sockets, damage or defense, and the set and unique items each base can become.
 
 import { $, esc } from '../dom.js';
-import { TIER, className, numberCell, options, row, sameLabels, table } from '../html.js';
+import {
+  TIER,
+  className,
+  numberCell,
+  options,
+  row,
+  sameLabels,
+  table,
+  withPicture,
+} from '../html.js';
 import { SEARCH_FIELD, filteredList, listShell, matches, nameFirst } from '../lists.js';
 import { hint } from '../tooltips.js';
 
@@ -51,7 +60,10 @@ const speedOrWeight = (b) => (b.slot === 'weapons' ? b.wsm : WEIGHTS[b.weight] |
 
 const baseRow = (b) =>
   row([
-    `<span class="name">${esc(b.name)}</span><br><span class="dim">${TIER[b.tier]}</span>`,
+    withPicture(
+      b.art,
+      `<span class="name">${esc(b.name)}</span><br><span class="dim">${TIER[b.tier]}</span>`,
+    ),
     esc(b.kind) + (b.cls ? `<br><span class="tag">${className(b.cls)}</span>` : ''),
     specials(b)
       .map((x) => hint(x.id, x.color, x.name))

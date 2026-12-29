@@ -2,7 +2,7 @@
 
 import { esc, main } from '../dom.js';
 import { runningEvents } from '../events.js';
-import { immune, numberCell, row, section, table, textTable } from '../html.js';
+import { immune, itemTable, numberCell, row, section, table, textTable, picture } from '../html.js';
 import { uniqueCards } from '../item-lists.js';
 
 const eventAreaRow = (id) => {
@@ -82,7 +82,7 @@ export function terrorPage() {
 }
 
 export function clonePage() {
-  main.innerHTML = `<h1>Diablo Clone</h1><p>A stronger Diablo that drops Annihilus. Hell only.</p>
+  main.innerHTML = `<h1>Diablo Clone</h1>${picture(D2.itemArt['Diablo Clone'])}<p>A stronger Diablo that drops Annihilus. Hell only.</p>
     <h2>How to call him</h2><ul><li><b>Offline:</b> sell one Stone of Jordan to a vendor. He replaces the next super unique you meet.</li><li><b>Online:</b> Stones of Jordan sold across the region move the messages below. After the last one, he replaces the next super unique you meet.</li></ul>
     <h2>Messages, in order</h2><ol>${D2.farming.cloneMessages.map((m) => `<li>${esc(m)}</li>`).join('')}</ol><p>Type /uberdiablo in chat for the current stage.</p>
     <h2>Reward</h2>${uniqueCards((u) => u.name === 'Annihilus')}`;
@@ -91,13 +91,13 @@ export function clonePage() {
 export function pandemoniumPage() {
   const f = D2.farming.pandemonium;
   main.innerHTML = `<h1>Pandemonium event</h1><p>Hell only. Collect keys, then organs, then fight Uber Mephisto, Uber Diablo and Uber Baal in Uber Tristram.</p>
-    <div class="cols">${section('1. Keys', textTable(f.keys, ['Kill', 'In', 'Get']) + '<p>Cube three different keys in Harrogath to open one random portal.</p>')}${section('2. Organs', textTable(f.organs, ['Portal', 'Boss', 'Get']) + '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>')}</div>
+    <div class="cols">${section('1. Keys', itemTable(f.keys, ['Kill', 'In', 'Get']) + '<p>Cube three different keys in Harrogath to open one random portal.</p>')}${section('2. Organs', itemTable(f.organs, ['Portal', 'Boss', 'Get']) + '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>')}</div>
     <h2>3. Reward</h2>${uniqueCards((u) => u.name === 'Hellfire Torch')}`;
 }
 
 export function ancientsPage() {
   const f = D2.farming;
   main.innerHTML = `<h1>Colossal Ancients</h1><p>Hell only, Reign of the Warlock. Cube all five statues to open the Colossal Summit. The last Ancient you kill decides the jewel.</p>
-    <div class="cols">${section('Statues', textTable(f.statues, ['Boss', 'Statue']) + `<p>${D2.notes.statues}</p>`)}${section('Who drops what', textTable(f.colossalJewels, ['Killed last', 'Jewel']) + '<p>You can wear only one of these jewels at a time.</p>')}</div>
+    <div class="cols">${section('Statues', itemTable(f.statues, ['Boss', 'Statue']) + `<p>${D2.notes.statues}</p>`)}${section('Who drops what', textTable(f.colossalJewels, ['Killed last', 'Jewel']) + '<p>You can wear only one of these jewels at a time.</p>')}</div>
     <h2>Jewels</h2>${uniqueCards((u) => u.code === 'cjw')}`;
 }

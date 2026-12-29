@@ -8,6 +8,7 @@ import json
 import sys
 from typing import TYPE_CHECKING
 
+from art import attach, load
 from crafting import CraftingLists
 from gamedata import CLASS_NAMES, GAME_TABLES, GameData, read_json, ROOT
 from items import ItemLists
@@ -34,7 +35,7 @@ def collect() -> Row:
     items = ItemLists(text, curated)
     crafting = CraftingLists(text)
     world = WorldLists(game, curated)
-    return {
+    data: Row = {
         **{key: value for key, value in curated.items() if key not in MERGED},
         "classNames": CLASS_NAMES,
         "runes": items.runes(crafting.recipes),
@@ -61,6 +62,11 @@ def collect() -> Row:
         "belts": world.belts(),
         "icons": icons(),
     }
+    art = load()
+    for kind in ("uniques", "bases", "quests"):
+        attach(data[kind], art[kind])
+    attach([item for group in data["sets"] for item in group["items"]], art["sets"])
+    return data | {"itemArt": art["named"]}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -37,6 +37,31 @@ export const textTable = (rows, head) =>
     head,
     rows.map((r) => row(r.map(esc))),
   );
+const pictureUrls = new Map();
+/** The address of a built-in picture. The same one can appear in many rows, so it is made once. */
+function pictureUrl(name) {
+  if (!pictureUrls.has(name)) {
+    const [head, body] = D2.icons[`item-${name}`].split(',');
+    const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+    const type = head.slice('data:'.length, -';base64'.length);
+    pictureUrls.set(name, URL.createObjectURL(new Blob([bytes], { type })));
+  }
+  return pictureUrls.get(name);
+}
+/** An item's picture, by the name of the picture. */
+export const picture = (name) =>
+  name ? `<img class="art" src="${pictureUrl(name)}" alt="" loading="lazy" decoding="async">` : '';
+/** Text with a picture in front of it. */
+export const withPicture = (name, html) =>
+  name
+    ? `<div class="with-art"><span class="frame">${picture(name)}</span><div>${html}</div></div>`
+    : html;
+/** A text table with a picture in front of each item and boss that has one. */
+export const itemTable = (rows, head) =>
+  table(
+    head,
+    rows.map((r) => row(r.map((text) => withPicture(D2.itemArt[text], esc(text))))),
+  );
 export const link = (url, label) =>
   `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
 export const bullets = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;

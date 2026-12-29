@@ -1,7 +1,7 @@
 // Combat mechanics: the curated rules, Open Wounds by level, and steal by boss.
 
 import { esc, main, num } from '../dom.js';
-import { numberCell, row, table, textTable } from '../html.js';
+import { numberCell, row, table, textTable, withPicture } from '../html.js';
 
 const WOUND_LEVELS = [30, 45, 60, 75, 90, 99];
 // Open Wounds against normal monsters, champions and uniques, players, and players at range.
@@ -29,7 +29,10 @@ const stealShare = (boss, difficulty) => {
 };
 
 const stealRow = (boss) =>
-  row([esc(boss.name), ...[0, 1, HELL].map((d) => numberCell(stealShare(boss, d)))]);
+  row([
+    withPicture(D2.itemArt[boss.name], esc(boss.name)),
+    ...[0, 1, HELL].map((d) => numberCell(stealShare(boss, d))),
+  ]);
 
 export function mechanicsPage() {
   main.innerHTML = `<h1>Combat mechanics</h1><p>What happens between your swing and their life bar. For your own numbers, use the calculators for <a href="#hit">chance to hit</a>, <a href="#block">block</a> and <a href="#ias">attack speed</a>.</p>

@@ -19,7 +19,14 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
 # Entries without sentences: links, names and numbers.
-NOT_PROSE = {"credits", "links", "runeChestAct", "season", "skillerTiers", "topRunewords"}
+NOT_PROSE = {
+    "credits",
+    "links",
+    "runeChestAct",
+    "season",
+    "skillerTiers",
+    "topRunewords",
+}
 # Messages quoted from the game, which are not ours to edit.
 QUOTED = "cloneMessages"
 # Shorter texts are names and table cells.

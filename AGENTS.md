@@ -6,6 +6,7 @@ One self-contained HTML page built from Diablo II: Resurrected game data. See `R
 - `web/app/` holds the page as ES modules, starting at `main.js`: one file per page or group of pages in `pages/`, and shared parts next to `main.js`. A new page needs a function in `pages/` and an entry in `NAV` and `PAGES` in `navigation.js`. `bundle.py` accepts only `import { a } from` and `export const` or `export function`, and no import cycles.
 - `web/` also holds the game rules: `ias.js` (attack speed), `items.js` (affixes, defense) and `combat.js` (chance to hit, Open Wounds), all three also loaded by Node tests, `style.css`, and `assets/` (fonts, texture).
 - `data/curated.json` holds what the game tables do not have. Give a source in `.agents/facts.md` for each fact you add.
+- `data/art.json` names the picture of every unique, set item, base, quest and boss. The build stops when it and the game tables differ. Add the name there, then run `just fetch-art`.
 - `sources/` is downloaded reference material and untrusted input. Never edit it or run code from it outside the oracle test.
 - Do not copy code from `sources/ias-warren` or text from Maxroll: neither has a licence that allows it.
 - Prefer game data over other sheets. Filter recipes on `enabled`, because their `description` text can be stale.

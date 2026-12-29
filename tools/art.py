@@ -16,6 +16,7 @@ def load() -> dict[str, dict[str, str]]:
     """Return the picture of each name, by kind of thing.
 
     "named" holds materials and bosses, "icons" the runes and gems by their name in the scripts.
+    "colors" is not about items: it says which picture gives a "colored-..." one its colors.
     """
     return read_json(ROOT / "data" / "art.json")
 

@@ -4,8 +4,11 @@
 Run by hand with `just fetch-art`; the results are committed. To add an item, add its name and
 its picture to data/art.json first. The start of a picture's name says where it comes from:
 
-- "hd-weapon-axe-axe" is /images/items/hd/weapon/axe/axe.png on d2r.org. A part such as
-  "tint-cgrn" after "hd" is the color the game gives a unique or set item.
+- "hd-weapon-axe-axe" is /images/items/hd/weapon/axe/axe.png on d2r.org.
+- "colored-cgrn-armor-helmet-cap_hat" is that site's armor/helmet/cap_hat with the colors of the
+  diablo2.io picture that "colors" in data/art.json names. The site has colored pictures too, but
+  they paint handles, straps and gems as well, which the game does not.
+- "hd-tint-dpur-armor-helmet-cap_hat" is such a colored picture, for an item that is all one color.
 - "quest-a1q1" is /images/quests/a1q1.png on d2r.org.
 - "shrine-..." was added by hand, from d2r.org (the symbols) and maxroll.gg (health, mana, plain).
 - Everything else, bosses above all, is on diablo2.io.
@@ -21,6 +24,7 @@ import urllib.request
 from PIL import Image  # ty: ignore[import-not-found] - comes from `uv run --with pillow`
 
 from art import load, PICTURES
+from recolor import recolor
 
 GAME_ART = "https://d2r.org/images"
 OTHER_ART = "https://diablo2.io/styles/zulu/theme/images/items"
@@ -41,18 +45,25 @@ def address(name: str) -> str:
     return f"{OTHER_ART}/{name}_graphic.png"
 
 
-def fetch(name: str, tallest: int) -> str | None:
-    """Save one picture without its empty border; return the problem, if there is one."""
-    request = urllib.request.Request(  # ruff: ignore[suspicious-url-open-usage] - fixed https site
+def download(name: str) -> Image.Image:
+    """Return one picture without its empty border."""
+    request = urllib.request.Request(  # ruff: ignore[suspicious-url-open-usage] - fixed https sites
         address(name), headers={"User-Agent": "Mozilla/5.0"}
     )
+    with urllib.request.urlopen(request, timeout=60) as answer:  # ruff: ignore[suspicious-url-open-usage] - as above
+        picture = Image.open(io.BytesIO(answer.read())).convert("RGBA")
+    return picture.crop(picture.getbbox())
+
+
+def fetch(name: str, tallest: int, colors: str | None) -> str | None:
+    """Save one picture; return the problem, if there is one."""
     try:
-        with urllib.request.urlopen(request, timeout=60) as answer:  # ruff: ignore[suspicious-url-open-usage] - as above
-            picture = Image.open(io.BytesIO(answer.read())).convert("RGBA")
+        picture = download(f"hd-{name.split('-', 2)[2]}" if colors else name)
+        picture.thumbnail((tallest, tallest))
+        if colors:
+            picture = recolor(picture, download(colors))
     except OSError as error:
         return f"{name}: {error}"
-    picture = picture.crop(picture.getbbox())
-    picture.thumbnail((tallest, tallest))
     picture.save(PICTURES / f"{name}.webp", **QUALITY)
     return None
 
@@ -60,12 +71,14 @@ def fetch(name: str, tallest: int) -> str | None:
 def main() -> int:
     """Fetch what is missing and return the exit status."""
     art = load()
+    colors = art.pop("colors")
     icons = set(art["icons"].values())
     wanted = {name for names in art.values() for name in names.values()}
     missing = sorted(name for name in wanted if not (PICTURES / f"{name}.webp").exists())
     sizes = [TALLEST_ICON if name in icons else TALLEST for name in missing]
+    sources = [colors.get(name) for name in missing]
     with ThreadPoolExecutor(6) as pool:
-        problems = [problem for problem in pool.map(fetch, missing, sizes) if problem]
+        problems = [problem for problem in pool.map(fetch, missing, sizes, sources) if problem]
     print(f"{len(missing) - len(problems)} of {len(missing)} missing pictures saved")
     for problem in problems:
         print(problem, file=sys.stderr)

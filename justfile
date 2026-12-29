@@ -23,7 +23,7 @@ fetch:
 # Download the item pictures that data/art.json names and web/assets/items/ lacks.
 [group('build')]
 fetch-art:
-    uv run --with pillow tools/fetch_art.py
+    uv run --with pillow --with numpy --with scipy tools/fetch_art.py
 
 # Build dist/index.html.
 [group('build')]

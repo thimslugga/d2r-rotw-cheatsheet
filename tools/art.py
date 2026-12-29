@@ -13,7 +13,10 @@ PICTURES = ROOT / "web" / "assets" / "items"
 
 
 def load() -> dict[str, dict[str, str]]:
-    """Return the picture of each name, by kind of thing. "named" holds materials and bosses."""
+    """Return the picture of each name, by kind of thing.
+
+    "named" holds materials and bosses, "icons" the runes and gems by their name in the scripts.
+    """
     return read_json(ROOT / "data" / "art.json")
 
 

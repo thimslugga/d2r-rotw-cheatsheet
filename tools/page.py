@@ -8,6 +8,7 @@ import json
 import re
 from typing import TYPE_CHECKING
 
+from art import load, PICTURES
 from bundle import bundle
 from gamedata import GameDataError, read_json, ROOT
 
@@ -76,10 +77,11 @@ def data_uri(path: Path) -> str:
 
 def icons() -> dict[str, str]:
     """Return the pictures the scripts use as data URIs."""
-    files = {f"rune-{p.stem}": p for p in (ICONS / "runes").glob("*.png")}
-    files |= {f"gem-{p.stem}": p for p in (ICONS / "gems").glob("*.png")}
+    small = load()["icons"]
+    files = {name: PICTURES / f"{picture}.webp" for name, picture in small.items()}
+    items = (p for p in PICTURES.glob("*.webp") if p.stem not in small.values())
+    files |= {f"item-{p.stem}": p for p in items}
     files |= {"wp": ICONS / "pics" / "wp.png", "terror": ICONS / "pics" / "terror_mob.png"}
-    files |= {f"item-{p.stem}": p for p in (WEB / "assets" / "items").glob("*.webp")}
     files["armor-looks"] = WEB / "assets" / "armor-looks.webp"
     return {name: data_uri(path) for name, path in sorted(files.items())}
 

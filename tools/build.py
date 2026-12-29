@@ -41,6 +41,7 @@ def collect() -> Row:
         "gems": items.gems(),
         "runewords": items.runewords(),
         "bases": items.bases(),
+        "armorLooks": items.armor_looks(),
         "uniques": items.uniques(),
         "sets": items.sets(),
         "cube": crafting.cube(),

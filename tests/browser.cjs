@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 35);
+  assert.equal(ids.length, 36);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -103,6 +103,11 @@ const shots = process.argv[3];
     await page.waitForSelector("h1:text('Terror zones')");
     assert.equal(await page.locator('h2:text("active all day")').count(), shown, now);
   }
+
+  // The armor picture has a name over each of its sixteen columns.
+  await page.goto(url + '#looks');
+  assert.equal(await page.locator('.looks-names span').count(), 16);
+  assert.ok(await page.$eval('.looks img', (img) => img.decode().then(() => img.naturalWidth > 0)));
 
   // A zone names every area it covers, also one without monsters.
   await page.goto(url + '#terror');

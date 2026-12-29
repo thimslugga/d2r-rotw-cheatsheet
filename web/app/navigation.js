@@ -14,6 +14,7 @@ import { cubePage } from './pages/cube.js';
 import { defensePage } from './pages/defense.js';
 import { hitPage } from './pages/hit.js';
 import { beltsPage, charmsPage, gemsPage, tokensPage } from './pages/materials.js';
+import { looksPage } from './pages/looks.js';
 import { mechanicsPage } from './pages/mechanics.js';
 import { questsPage } from './pages/quests.js';
 import { quickPage } from './pages/quick.js';
@@ -61,6 +62,7 @@ const NAV = [
     'Items',
     [
       ['items', 'Base items'],
+      ['looks', 'Armor looks'],
       ['uniques', 'Unique items'],
       ['sets', 'Set items'],
       ['charms', 'Charms'],
@@ -116,6 +118,7 @@ const PAGES = {
   pandemonium: pandemoniumPage,
   ancients: ancientsPage,
   items: basesPage,
+  looks: looksPage,
   uniques: uniquesPage,
   sets: setsPage,
   charms: charmsPage,

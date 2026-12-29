@@ -679,6 +679,11 @@
     ]
   ],
   "credits": [
+    [
+      "Armor looks picture",
+      "u/LindeRKV (Cryptography on d2jsp)",
+      "https://diablo2.io/forums/diablo-2-resurrected-base-armor-appearance-layout-updated-v1-0-66606-t431390.html"
+    ],
     ["Game tables", "blizzhackers/d2data (MIT)", "https://github.com/blizzhackers/d2data"],
     [
       "Original cheat sheet: layout ideas, icons, map notes, shopping and leveling tables",

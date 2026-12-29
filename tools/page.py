@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 WEB = ROOT / "web"
 ICONS = ROOT / "sources" / "original"
-MEDIA_TYPES = {".woff2": "font/woff2", ".png": "image/png"}
+MEDIA_TYPES = {".woff2": "font/woff2", ".png": "image/png", ".webp": "image/webp"}
 
 
 @dataclass(frozen=True)
@@ -75,10 +75,11 @@ def data_uri(path: Path) -> str:
 
 
 def icons() -> dict[str, str]:
-    """Return the rune, gem, waypoint and terror zone icons as data URIs."""
+    """Return the pictures the scripts use as data URIs."""
     files = {f"rune-{p.stem}": p for p in (ICONS / "runes").glob("*.png")}
     files |= {f"gem-{p.stem}": p for p in (ICONS / "gems").glob("*.png")}
     files |= {"wp": ICONS / "pics" / "wp.png", "terror": ICONS / "pics" / "terror_mob.png"}
+    files["armor-looks"] = WEB / "assets" / "armor-looks.webp"
     return {name: data_uri(path) for name, path in sorted(files.items())}
 
 

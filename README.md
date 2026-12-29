@@ -56,4 +56,4 @@ Item, area and recipe data comes from the extracted game tables in [d2data](http
 
 ## Look
 
-The page borrows the game's own interface: item cards are drawn as in-game tooltips, with the game's quality colors. `web/assets/` holds the two typefaces (Metamorphous and Alegreya Sans, SIL OFL 1.1, cut down to ASCII) and the stone texture that `tools/make_stone.py` generates. `url(asset:name)` in `web/style.css` is replaced with the file at build time.
+The page borrows the game's own interface: item cards are drawn as in-game tooltips, with the game's quality colors. `web/assets/` holds the two typefaces (Metamorphous and Alegreya Sans, SIL OFL 1.1, cut down to ASCII), the stone texture that `tools/make_stone.py` generates, and the armor picture by u/LindeRKV. `url(asset:name)` in `web/style.css` is replaced with the file at build time.

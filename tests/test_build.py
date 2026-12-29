@@ -190,6 +190,15 @@ def test_shrines_and_boss_steal_follow_the_tables(data: Row) -> None:
     assert named(data["bosses"], "Baal")["drain"] == [100, 50, 20]
 
 
+def test_armor_looks_cover_all_body_armor_and_tiers_look_alike(data: Row) -> None:
+    game = GameData()
+    parts = ("rArm", "lArm", "Torso", "Legs", "rSPad", "lSPad")
+    armor = {game.item_name(c): r for c, r in game.items.items() if r["type"] == "tors"}
+    assert sorted(name for tiers in data["armorLooks"] for name in tiers) == sorted(armor)
+    for tiers in data["armorLooks"]:
+        assert len({tuple(armor[name].get(p) for p in parts) for name in tiers}) == 1
+
+
 def test_event_areas_exist_and_have_monsters(data: Row) -> None:
     areas = {a["id"]: a for a in data["areas"]}
     event = named(data["events"], "22 Nights of Terror")

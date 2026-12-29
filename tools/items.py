@@ -46,6 +46,11 @@ RUNEWORD_BASES = {
 }
 SLOTS = ("weapon", "helm", "shield")
 TIER_COLUMNS = ("normcode", "ubercode", "ultracode")
+# Body armor in the order of web/assets/armor-looks.webp, after a first column without armor.
+ARMOR_LOOKS = (
+    *("qui", "lea", "hla", "stu", "rng", "scl", "brs", "chn"),
+    *("spl", "ltp", "fld", "plt", "gth", "ful", "aar"),
+)
 THROWING_POTION = "tpot"
 
 COLOSSAL_JEWEL = "cjw"
@@ -220,6 +225,11 @@ class ItemLists:
             if row.get("code") and row.get("spawnable") == 1 and row.get("normcode")
             if row["type"] != THROWING_POTION
         ]
+
+    def armor_looks(self) -> list[list[str]]:
+        """Name the normal, exceptional and elite armor behind each column of the picture."""
+        rows = (self.game.items[code] for code in ARMOR_LOOKS)
+        return [[self.game.item_name(row[column]) for column in TIER_COLUMNS] for row in rows]
 
     def _sockets(self, row: Row) -> list[int]:
         """Return the sockets Larzuk gives at item level 1-25, 26-40 and 41+."""

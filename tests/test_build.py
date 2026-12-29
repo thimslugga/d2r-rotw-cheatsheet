@@ -14,7 +14,7 @@ import pytest
 
 from build import collect, main
 from crafting import CraftingLists
-from gamedata import GameData, ROOT
+from gamedata import GAME_TABLES, GameData, ROOT
 from items import ItemLists
 from page import render
 from stats import span, StatText
@@ -202,7 +202,7 @@ def test_armor_looks_cover_all_body_armor_and_tiers_look_alike(data: Row) -> Non
 def test_every_item_picture_has_a_file_and_every_file_is_used(data: Row) -> None:
     files = {name.removeprefix("item-") for name in data["icons"] if name.startswith("item-")}
     items = [i for s in data["sets"] for i in s["items"]]
-    rows = [*data["uniques"], *data["bases"], *data["quests"], *items]
+    rows = [*data["uniques"], *data["bases"], *data["quests"], *data["shrines"], *items]
     assert {r["art"] for r in rows} | set(data["itemArt"].values()) == files
 
 
@@ -269,9 +269,11 @@ def test_data_option_prints_json_and_writes_nothing(
     assert not list(tmp_path.iterdir())
 
 
-def test_original_sunder_charms_are_listed_as_retired(data: Row) -> None:
-    retired = [u for u in data["uniques"] if u["source"] == "Ladder Season Two, no longer drops"]
-    assert {u["name"] for u in retired} == {
+def test_original_sunder_charms_drop_only_without_the_expansion(data: Row) -> None:
+    originals = [
+        u for u in data["uniques"] if "without Reign of the Warlock" in (u["source"] or "")
+    ]
+    assert {u["name"] for u in originals} == {
         "Black Cleft",
         "Bone Break",
         "Cold Rupture",
@@ -290,3 +292,13 @@ def test_451_poison_charm_adds_rates_and_durations() -> None:
     rate = sum(a["mod1min"] for a in affixes)
     frames = sum(a["mod1param"] for a in affixes)
     assert (rate * frames // 256, frames / 25) == (451, 12)
+
+
+@pytest.mark.parametrize(
+    ("tables", "charm"), [("base/", "Cold Rupture"), ("", "PreCrafted Cold Rupture")]
+)
+def test_each_mode_drops_its_own_sunder_charms(tables: str, charm: str) -> None:
+    path = GAME_TABLES / f"{tables}treasureclassex.json"
+    classes = json.loads(path.read_text(encoding="utf-8")).values()
+    sunder = next(c for c in classes if c["Treasure Class"] == "Sunder Charms")
+    assert charm in sunder.values()

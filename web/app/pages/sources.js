@@ -41,6 +41,10 @@ export function gamblingPage() {
   const g = D2.gamble,
     pct = (n) => `${(n / 1000).toFixed(2)}%`;
   main.innerHTML = `<h1>Gambling</h1><div class="cols">${section(
+    'Where to gamble',
+    "<p>One vendor in each town. All of them offer the same items and odds. Gheed's Fortune lowers the prices by 10 to 15%.</p>" +
+      textTable(D2.farming.gamblers, ['Act', 'Town', 'Vendor']),
+  )}${section(
     'Gambling odds',
     '<p>The item level is your level, minus 5 to plus 4.</p>' +
       textTable(

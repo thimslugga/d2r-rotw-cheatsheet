@@ -63,7 +63,7 @@ def collect() -> Row:
         "icons": icons(),
     }
     art = load()
-    for kind in ("uniques", "bases", "quests"):
+    for kind in ("uniques", "bases", "quests", "shrines"):
         attach(data[kind], art[kind])
     attach([item for group in data["sets"] for item in group["items"]], art["sets"])
     return data | {"itemArt": art["named"]}

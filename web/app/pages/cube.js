@@ -2,6 +2,7 @@
 
 import { esc } from '../dom.js';
 import { options, row, table } from '../html.js';
+import { ingredientPictures } from '../ingredients.js';
 import { SEARCH_FIELD, filteredList, listShell, matches } from '../lists.js';
 
 export function cubePage(query) {
@@ -31,7 +32,7 @@ export function cubePage(query) {
                   .filter((r) => r.group === g)
                   .map((r) =>
                     row([
-                      esc(r.in),
+                      ingredientPictures(r.in) + esc(r.in),
                       `<b>${esc(r.out)}</b>${r.note ? ` <span class="tag">${r.note}</span>` : ''}`,
                       r.mods.map(esc).join('<br>'),
                     ]),

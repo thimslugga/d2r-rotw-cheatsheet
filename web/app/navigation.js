@@ -13,7 +13,15 @@ import { classesPage, levelingPage, mercsPage } from './pages/characters.js';
 import { cubePage } from './pages/cube.js';
 import { defensePage } from './pages/defense.js';
 import { hitPage } from './pages/hit.js';
-import { beltsPage, charmsPage, gemsPage, tokensPage } from './pages/materials.js';
+import {
+  beltsPage,
+  charmsPage,
+  gemsPage,
+  keysPage,
+  shardsPage,
+  statuesPage,
+  tokensPage,
+} from './pages/materials.js';
 import { looksPage } from './pages/looks.js';
 import { mechanicsPage } from './pages/mechanics.js';
 import { questsPage } from './pages/quests.js';
@@ -68,7 +76,10 @@ const NAV = [
       ['charms', 'Charms'],
       ['gems', 'Gems'],
       ['runes', 'Runes'],
-      ['tokens', 'Tokens, keys and shards'],
+      ['tokens', 'Token of Absolution'],
+      ['keys', 'Keys and organs'],
+      ['statues', 'Ancient statues'],
+      ['shards', 'Worldstone Shards'],
       ['runewords', 'Runewords'],
       ['cube', 'Cube recipes and crafting'],
       ['belts', 'Belts and potion slots'],
@@ -125,6 +136,9 @@ const PAGES = {
   gems: gemsPage,
   runes: runesPage,
   tokens: tokensPage,
+  keys: keysPage,
+  statues: statuesPage,
+  shards: shardsPage,
   runewords: runewordsPage,
   cube: cubePage,
   belts: beltsPage,

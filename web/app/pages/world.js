@@ -2,7 +2,17 @@
 
 import { esc, main } from '../dom.js';
 import { runningEvents } from '../events.js';
-import { immune, itemTable, numberCell, row, section, table, textTable, picture } from '../html.js';
+import {
+  immune,
+  itemTable,
+  numberCell,
+  row,
+  section,
+  table,
+  textTable,
+  picture,
+  withPicture,
+} from '../html.js';
 import { uniqueCards } from '../item-lists.js';
 
 const eventAreaRow = (id) => {
@@ -39,17 +49,17 @@ const zoneRow = (ids) => {
 export function shrinesPage() {
   const time = (s) =>
     s ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`) : '-';
-  main.innerHTML = `<h1>Shrines</h1><p>You can have one timed shrine at a time. Another shrine or a curse replaces it. Touching a shrine also removes a curse from you.</p>${table(
-    ['Shrine', 'What it does', 'Lasts', 'Works again after'],
+  main.innerHTML = `<h1>Shrines</h1><p>You can have one timed shrine at a time. Another shrine or a curse replaces it. Touching a shrine also removes a curse from you. The pictures show the symbol that floats above a shrine. Those shown as a plain rock have no symbol and look alike. The stone below differs from act to act.</p><div class="shrines">${table(
+    ['Shrine', 'Effect', 'Lasts', 'Works again after'],
     D2.shrines.map((s) =>
       row([
-        `<b>${esc(s.name)}</b>`,
+        withPicture(s.art, `<b>${esc(s.name)}</b>`),
         esc(s.effect),
         numberCell(time(s.lasts)),
         numberCell(s.reset ? time(s.reset) : 'never'),
       ]),
     ),
-  )}`;
+  )}</div>`;
 }
 
 export function terrorPage() {
@@ -78,7 +88,7 @@ export function terrorPage() {
         ]),
       ),
     )}
-    <p>To terrorize a whole act yourself, use a <a href="#tokens">Worldstone Shard</a>.</p>`;
+    <p>To terrorize a whole act yourself, use a <a href="#shards">Worldstone Shard</a>.</p>`;
 }
 
 export function clonePage() {

@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 36);
+  assert.equal(ids.length, 39);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -107,7 +107,12 @@ const shots = process.argv[3];
   // Charms and event materials show their pictures.
   for (const [id, least] of [
     ['charms', 21],
-    ['tokens', 21],
+    ['shrines', 19],
+    ['belts', 15],
+    ['tokens', 5],
+    ['keys', 6],
+    ['statues', 5],
+    ['shards', 5],
     ['pandemonium', 7],
     ['ancients', 11],
     ['uniques', 415],
@@ -134,7 +139,34 @@ const shots = process.argv[3];
   const charms = await page.innerText('main');
   assert.match(charms, /3\/20\/20\s+Fine Small Charm of Vita[\s\S]*?\[16-20\] to Life\s+39\s+61/);
   assert.match(charms, /451 poison\s+Pestilent Small Charm of Anthrax[\s\S]*?\s80\s+94/);
-  assert.ok(charms.indexOf('Skill grand charms') < charms.indexOf('Unique charms'));
+  const headings = await page.locator('main h2').allInnerTexts();
+  assert.deepEqual(headings, [
+    'Valuable charms',
+    'Skill grand charms',
+    'Original unique charms',
+    'Sunder charms',
+    'Latent sunder charms',
+    'Renewed sunder charms',
+  ]);
+
+  // Each crafting recipe shows its four ingredients.
+  await page.goto(url + '#cube/Crafting');
+  await page.waitForSelector('.parts');
+  assert.equal(await page.locator('#list tbody tr').count(), 36);
+  const parts = await page.$$eval('.parts', (all) =>
+    all.map((p) => p.querySelectorAll('img').length),
+  );
+  assert.deepEqual(parts, Array(36).fill(4));
+
+  // Gem and rune stats are plain text, without a color per element.
+  for (const [id, title] of [
+    ['gems', 'Gems'],
+    ['runes', 'Runes'],
+  ]) {
+    await page.goto(`${url}#${id}`);
+    await page.waitForSelector(`h1:text('${title}')`);
+    assert.equal(await page.locator('main :is(.Fire, .Cold, .Lightning, .Poison)').count(), 0, id);
+  }
 
   // The armor picture has a name over each of its sixteen columns.
   await page.goto(url + '#looks');

@@ -58,7 +58,9 @@ CRAFTED_SUNDER = "cs2"
 # Uniques that never drop as such but can be obtained.
 SPECIAL_SOURCES = {COLOSSAL_JEWEL: "Colossal Ancients", CRAFTED_SUNDER: "Horadric Cube"}
 LATENT_SUNDER_SOURCE = "Hell: Heralds, or any monster with item level 75+"
-ORIGINAL_SUNDER_SOURCE = "Ladder Season Two, no longer drops"
+ORIGINAL_SUNDER_SOURCE = (
+    "terrorized Hell champions, uniques and bosses, without Reign of the Warlock"
+)
 # setitems.txt "add func": bonuses depend on how many set items are worn.
 BONUS_BY_COUNT = 2
 

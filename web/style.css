@@ -652,6 +652,42 @@ tr.off td {
   height: 48px;
   object-fit: contain;
 }
+/* Belts with the same number of slots. */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.6rem 1rem;
+}
+/* The ingredients of a cube recipe. */
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.parts span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.parts .art {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.parts .icon {
+  width: 36px;
+  height: 36px;
+  vertical-align: 0;
+}
+.shrines .frame {
+  width: 64px;
+}
+.shrines .art {
+  width: 64px;
+  height: 64px;
+}
 tr:has(.with-art) td {
   vertical-align: middle;
 }

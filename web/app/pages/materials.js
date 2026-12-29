@@ -1,17 +1,18 @@
-// Charms, event materials, belts and gems.
+// Charms, tokens and other event items, belts and gems.
 
 import { esc, main } from '../dom.js';
 import {
   className,
-  colorDamage,
   icon,
   numberCell,
   picture,
   row,
   section,
   table,
+  itemArt,
   itemTable,
   stats,
+  withPicture,
 } from '../html.js';
 import { uniqueCards } from '../item-lists.js';
 import { hint } from '../tooltips.js';
@@ -47,7 +48,7 @@ function valuableCharmRow(charm) {
 }
 
 const valuableCharms = () =>
-  `<h2>Other valuable charms</h2><p>Magic charms that players keep or trade, named after their best rolls. 3/20/20 means 3 maximum damage, 20 attack rating and 20 life. The other single resistances roll the same as lightning. On one charm, both poison affixes add up in strength and in time, so 175 and 50 over 6 seconds become 451 over 12 seconds.</p>${table(
+  `<h2>Valuable charms</h2><p>Magic charms that players keep or trade, named after their best rolls. 3/20/20 means 3 maximum damage, 20 attack rating and 20 life. The other single resistances roll the same as lightning. On one charm, both poison affixes add up in strength and in time, so 175 and 50 over 6 seconds become 451 over 12 seconds.</p>${table(
     ['Known as', 'Name in the game', 'Stats', 'Level', 'Item level'],
     D2.valuableCharms.map(valuableCharmRow),
   )}`;
@@ -58,7 +59,7 @@ const ORIGINAL_SUNDER = new Set(
 
 function sunderCharms() {
   const recipes = D2.cube.filter((c) => c.group === 'Sunder charms');
-  return `<h2>Original sunder charms</h2><p>The first version, from Ladder Season Two. They no longer drop, and no cube recipe makes or uses them.</p>${uniqueCards((u) => ORIGINAL_SUNDER.has(u.name))}
+  return `<h2>Sunder charms</h2><p>Introduced in Diablo II: Resurrected with patch 2.5 and Ladder Season Two (October 2022). They drop only in games without Reign of the Warlock, from terrorized champions, uniques, super uniques and bosses in Hell. One you bring into Reign of the Warlock still works, but the cube recipes below do not accept it.</p>${uniqueCards((u) => ORIGINAL_SUNDER.has(u.name))}
     <h2>Latent sunder charms</h2><p>They break one kind of monster immunity and lower your own resistance to it. <a href="#mechanics">What counts against immune monsters</a>. They drop in Hell, from Heralds of Terror or from any monster that drops item level 75 or higher.</p>${uniqueCards((u) => u.name.startsWith('Latent '))}
     <h2>Renewed sunder charms</h2><p>Cube a latent charm to fix its penalty at the lowest value and add random bonuses.</p>${table(
       ['Put in', 'Get'],
@@ -68,20 +69,34 @@ function sunderCharms() {
 
 export function charmsPage() {
   main.innerHTML = `<h1>Charms</h1>
-    ${skillGrandCharms()}
     ${valuableCharms()}
-    <h2>Unique charms</h2>${uniqueCards((u) => ['Annihilus', 'Hellfire Torch', "Gheed's Fortune"].includes(u.name))}
+    ${skillGrandCharms()}
+    <h2>Original unique charms</h2><p>These three are older than Diablo II: Resurrected. You can carry one of each.</p><ul>
+      <li><b>Gheed's Fortune:</b> added in patch 1.10 (October 2003). It is an ordinary drop from any monster that drops item level 70 or higher.</li>
+      <li><b>Annihilus:</b> added in patch 1.10 (October 2003). Kill the <a href="#clone">Diablo Clone</a> in Hell.</li>
+      <li><b>Hellfire Torch:</b> added in patch 1.11 (August 2005). Finish the <a href="#pandemonium">Pandemonium event</a> in Hell. The class it gives skills to is random.</li>
+    </ul>${uniqueCards((u) => ['Annihilus', 'Hellfire Torch', "Gheed's Fortune"].includes(u.name))}
     ${sunderCharms()}`;
 }
 
 export function tokensPage() {
-  const f = D2.farming;
-  main.innerHTML = `<h1>Tokens, keys and shards</h1><p>Event materials: where each one drops and what it makes.</p><div class="cols">
-    ${section('Token of Absolution', picture(D2.itemArt['Token of Absolution']) + '<p>Resets your skill and stat points. Cube all four essences to make one. Essences drop in Hell.</p>' + itemTable(f.essences, ['Boss', 'Essence']))}
-    ${section('Keys', '<p>Three different keys open a portal of the <a href="#pandemonium">Pandemonium event</a>.</p>' + itemTable(f.pandemonium.keys, ['Kill', 'In', 'Get']))}
-    ${section('Organs', '<p>Three different organs open Uber Tristram.</p>' + itemTable(f.pandemonium.organs, ['Portal', 'Boss', 'Get']))}
-    ${section('Statues', '<p>All five open the fight with the <a href="#ancients">Colossal Ancients</a>.</p>' + itemTable(f.statues, ['Boss', 'Statue']))}
-    ${section('Worldstone Shards', `<p>${D2.notes.shards}</p>${itemTable(f.shards, ['Shard', 'Terrorizes'])}<p>See <a href="#terror">Terror zones</a> and <a href="#charms">Charms</a>.</p>`)}</div>`;
+  main.innerHTML = `<h1>Token of Absolution</h1>${picture(D2.itemArt['Token of Absolution'])}<p>Resets your skill and stat points. Cube all four essences to make one. Essences drop in Hell.</p>
+    <h2>Essences</h2>${itemTable(D2.farming.essences, ['Boss', 'Essence'])}`;
+}
+
+export function keysPage() {
+  const { keys, organs } = D2.farming.pandemonium;
+  main.innerHTML = `<h1>Keys and organs</h1><p>They lead to the end of the <a href="#pandemonium">Pandemonium event</a>, which drops the Hellfire Torch. All of them drop in Hell.</p><div class="cols">
+    ${section('Keys', '<p>Cube three different keys in Harrogath to open one random portal.</p>' + itemTable(keys, ['Kill', 'In', 'Get']))}
+    ${section('Organs', '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>' + itemTable(organs, ['Portal', 'Boss', 'Get']))}</div>`;
+}
+
+export function statuesPage() {
+  main.innerHTML = `<h1>Ancient statues</h1><p>Cube all five to open the fight with the <a href="#ancients">Colossal Ancients</a>. ${D2.notes.statues}</p>${itemTable(D2.farming.statues, ['Boss', 'Statue'])}`;
+}
+
+export function shardsPage() {
+  main.innerHTML = `<h1>Worldstone Shards</h1><p>${D2.notes.shards}</p>${itemTable(D2.farming.shards, ['Shard', 'Terrorizes'])}<p>See <a href="#terror">Terror zones</a> and <a href="#charms">Charms</a>.</p>`;
 }
 
 export function beltsPage() {
@@ -90,10 +105,10 @@ export function beltsPage() {
     [...new Set(D2.belts.map((b) => b[1]))].map((n) =>
       row([
         numberCell(n),
-        D2.belts
+        `<div class="gallery">${D2.belts
           .filter((b) => b[1] === n)
-          .map((b) => esc(b[0]))
-          .join(', '),
+          .map((b) => withPicture(itemArt(b[0]), esc(b[0])))
+          .join('')}</div>`,
       ]),
     ),
   )}`;
@@ -110,7 +125,7 @@ export function gemsPage() {
             row([
               `<td class="nw">${icon(`gem-${g.name.toLowerCase()}_${t.tier === 'Standard' ? 'normal' : t.tier.toLowerCase()}`)} ${t.tier}</td>`,
               numberCell(t.level),
-              ...['weapon', 'helm', 'shield'].map((s) => t[s].map(colorDamage).join('<br>')),
+              ...['weapon', 'helm', 'shield'].map((s) => t[s].map(esc).join('<br>')),
             ]),
           ),
           true,

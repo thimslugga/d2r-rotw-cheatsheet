@@ -1,7 +1,7 @@
 // Runes: how many the player owns, and what each one does in a socket.
 
 import { $, esc, main } from '../dom.js';
-import { colorDamage, icon, numberCell, row, rune, table } from '../html.js';
+import { icon, numberCell, row, rune, table } from '../html.js';
 import { owned, setOwned } from '../rune-stash.js';
 import { save, state } from '../state.js';
 
@@ -20,7 +20,7 @@ const socketRow = (r, i) =>
   row([
     `<td class="nw">${rune(r.name)} <span class="dim">${i + 1}</span></td>`,
     numberCell(r.level),
-    ...['weapon', 'helm', 'shield'].map((slot) => r[slot].map(colorDamage).join('<br>')),
+    ...['weapon', 'helm', 'shield'].map((slot) => r[slot].map(esc).join('<br>')),
     r.countess || '-',
     `<td class="nw">${r.chest || '-'}</td>`,
     upgradeCell(r),

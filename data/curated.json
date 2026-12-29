@@ -246,6 +246,13 @@
       ["Diablo", "Burning Essence of Terror"],
       ["Baal", "Festering Essence of Destruction"]
     ],
+    "gamblers": [
+      ["1", "Rogue Encampment", "Gheed"],
+      ["2", "Lut Gholein", "Elzix"],
+      ["3", "Kurast Docks", "Alkor"],
+      ["4", "Pandemonium Fortress", "Jamella"],
+      ["5", "Harrogath", "Nihlathak, then Anya once you rescue her"]
+    ],
     "statues": [
       ["Andariel", "Talic's Anguish"],
       ["Duriel", "Korlic's Pain"],
@@ -1092,12 +1099,12 @@
     "Refilling": "Fills life and mana",
     "Health": "Fills life",
     "Mana": "Fills mana",
-    "Gem": "Upgrades the first gem in your inventory that is not perfect. With none, drops a chipped gem",
+    "Gem": "Upgrades the first gem or skull in your inventory that is not perfect. With none, drops a chipped gem",
     "Portal": "Opens a town portal",
     "Monster": "Turns the nearest normal monster into a unique with minions",
-    "Fire": "Takes half the current life of everyone nearby, you included",
-    "Exploding": "Drops 5 to 9 exploding potions, and throws more",
-    "Poison": "Drops 5 to 9 gas potions, and throws more"
+    "Fire": "Takes half the current life of everyone nearby, you included, and fires 16 fireballs",
+    "Exploding": "Drops 5 to 9 exploding potions and throws 6 more around you",
+    "Poison": "Drops 5 to 9 choking gas potions and throws 6 more around you"
   },
   "events": [
     {

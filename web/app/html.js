@@ -56,6 +56,8 @@ export const withPicture = (name, html) =>
   name
     ? `<div class="with-art"><span class="frame">${picture(name)}</span><div>${html}</div></div>`
     : html;
+/** The picture of a base item, or of an item in the picture list. */
+export const itemArt = (name) => D2.itemArt[name] || D2.bases.find((b) => b.name === name)?.art;
 /** A text table with a picture in front of each item and boss that has one. */
 export const itemTable = (rows, head) =>
   table(

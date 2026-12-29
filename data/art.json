@@ -60,7 +60,10 @@
     "Talic": "talic-opt",
     "Korlic": "korlic-opt",
     "Madawc": "madawc-opt",
-    "Uber Diablo": "diablo_hell"
+    "Uber Diablo": "diablo_hell",
+    "Amulet": "amu1",
+    "Ring": "ring1",
+    "Jewel": "jewel01"
   },
   "uniques": {
     "Alma Negra": "rondache",
@@ -1159,5 +1162,26 @@
     "Betrayal of Harrogath": "act5-4",
     "Rite of Passage": "act5-5",
     "Eve of Destruction": "act5-6"
+  },
+  "shrines": {
+    "Experience": "shrine-experience",
+    "Skill": "shrine-skill",
+    "Combat": "shrine-combat",
+    "Armor": "shrine-armor",
+    "Resist Fire": "shrine-resistfire",
+    "Resist Cold": "shrine-resistcold",
+    "Resist Lightning": "shrine-resistlightning",
+    "Resist Poison": "shrine-resistpoison",
+    "Mana Recharge": "shrine-manaregen",
+    "Stamina": "shrine-stamina",
+    "Refilling": "shrine-plain",
+    "Health": "shrine-health",
+    "Mana": "shrine-mana",
+    "Gem": "shrine-plain",
+    "Portal": "shrine-plain",
+    "Monster": "shrine-plain",
+    "Fire": "shrine-plain",
+    "Exploding": "shrine-plain",
+    "Poison": "shrine-plain"
   }
 }

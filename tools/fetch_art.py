@@ -2,7 +2,8 @@
 """Download the item pictures named in data/art.json that web/assets/items/ does not have yet.
 
 Run by hand with `just fetch-art`; the results are committed. To add an item, add its name and
-the site's picture name to data/art.json first.
+the site's picture name to data/art.json first. The site has no shrines: those pictures come from
+d2r.org (the symbols) and maxroll.gg (health, mana and plain), and were added by hand.
 """
 
 from __future__ import annotations

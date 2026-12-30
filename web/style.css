@@ -585,48 +585,49 @@ tr.off td {
 .r.no {
   color: #a07a45;
 }
-/* The armor picture keeps its full size and scrolls, with the names pinned to its edges. */
+/* Figures cut from the armor picture. It has 16 columns, so it is 16 times as wide as a figure. */
 .looks {
-  max-height: calc(100vh - 7rem);
-  overflow: auto;
-  border: 1px solid var(--line);
-}
-.looks-names,
-.looks-picture {
-  width: 1859px;
-}
-.looks-names {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  font-size: 0.8rem;
-  line-height: 1.3;
-  text-align: center;
-  background: #15110d;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.7rem;
 }
-.looks-names span {
-  padding: 0.4rem 0.2rem;
-}
-.looks-picture {
-  position: relative;
+.look {
   display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: #060505;
 }
-.looks-picture img {
-  display: block;
+.look .figure {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1859 / 3360;
+  background-image: var(--sheet);
+  background-size: 1600% auto;
 }
-.looks-classes {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  width: 0;
-}
-.looks-classes span {
+.look .art {
   position: absolute;
-  padding: 0.1rem 0.5rem;
-  font-weight: 700;
-  background: #15110dcc;
+  bottom: 0.3rem;
+  right: 0.3rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  object-fit: contain;
+}
+/* The names are long, so the menu may be narrower than its text. */
+#choice label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  max-width: 100%;
+}
+#choice select {
+  min-width: 0;
+}
+.look .names {
+  padding: 0.4rem 0.3rem 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
 }
 .art {
   display: block;
@@ -987,6 +988,10 @@ span[data-tip]:hover {
 }
 
 @media (max-width: 52rem) {
+  .looks {
+    grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+    gap: 0.5rem;
+  }
   body {
     grid-template: 'head' auto 'main' 1fr / minmax(0, 1fr);
   }

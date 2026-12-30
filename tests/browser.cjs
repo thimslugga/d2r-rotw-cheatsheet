@@ -236,10 +236,37 @@ const shots = process.argv[3];
     assert.equal(await page.locator('main :is(.Fire, .Cold, .Lightning, .Poison)').count(), 0, id);
   }
 
-  // The armor picture has a name over each of its sixteen columns.
+  // Armor looks: every armor on one class, or one armor on every class.
   await page.goto(url + '#looks');
-  assert.equal(await page.locator('.looks-names span').count(), 16);
-  assert.ok(await page.$eval('.looks img', (img) => img.decode().then(() => img.naturalWidth > 0)));
+  assert.equal(await page.locator('.look').count(), 16);
+  await page.click('.look:has-text("Archon Plate")');
+  assert.deepEqual(await page.locator('.look b').allInnerTexts(), [
+    'Amazon',
+    'Assassin',
+    'Barbarian',
+    'Druid',
+    'Necromancer',
+    'Paladin',
+    'Sorceress',
+    'Warlock',
+  ]);
+  const shownArmor = await page.$eval('select[name="armor"]', (s) => s.selectedOptions[0].text);
+  assert.match(shownArmor, /Archon Plate/);
+  await page.click('.look:has-text("Warlock")');
+  assert.equal(await page.locator('.classes [aria-pressed="true"]').innerText(), 'Warlock');
+  assert.equal(await page.locator('.look').count(), 16);
+  assert.match(
+    await page.$eval('.figure', (f) => getComputedStyle(f).backgroundImage),
+    /^url\("blob:/,
+  );
+  await page.click('[data-cls="ama"]');
+  // It fits a phone in both views.
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const by of ['armor', 'class']) {
+    await page.click(`[data-by="${by}"]`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, by);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
 
   // A zone names every area it covers, also one without monsters.
   await page.goto(url + '#terror');

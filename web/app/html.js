@@ -39,18 +39,20 @@ export const textTable = (rows, head) =>
   );
 const pictureUrls = new Map();
 /** The address of a built-in picture. The same one can appear in many rows, so it is made once. */
-function pictureUrl(name) {
-  if (!pictureUrls.has(name)) {
-    const [head, body] = D2.icons[`item-${name}`].split(',');
+export function blobUrl(key) {
+  if (!pictureUrls.has(key)) {
+    const [head, body] = D2.icons[key].split(',');
     const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
     const type = head.slice('data:'.length, -';base64'.length);
-    pictureUrls.set(name, URL.createObjectURL(new Blob([bytes], { type })));
+    pictureUrls.set(key, URL.createObjectURL(new Blob([bytes], { type })));
   }
-  return pictureUrls.get(name);
+  return pictureUrls.get(key);
 }
 /** An item's picture, by the name of the picture. */
 export const picture = (name) =>
-  name ? `<img class="art" src="${pictureUrl(name)}" alt="" loading="lazy" decoding="async">` : '';
+  name
+    ? `<img class="art" src="${blobUrl(`item-${name}`)}" alt="" loading="lazy" decoding="async">`
+    : '';
 /** Text with a picture in front of it. */
 export const withPicture = (name, html) => framed(picture(name), html);
 /** Text with a finished picture or icon in front of it, or just the text when there is none. */

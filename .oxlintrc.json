@@ -34,14 +34,21 @@
       }
     },
     {
-      "files": ["web/app/**"],
+      // The rule files and the tests. web/app/** has more limits below.
+      "files": ["web/**", "tests/**"],
       "rules": {
-        // The runeword filter has eight optional conditions, one per line.
+        // 15 because the runeword filter has eight optional conditions, one per line.
         "complexity": ["error", { "max": 15 }],
         "max-depth": ["error", { "max": 3 }],
+        "max-params": ["error", { "max": 4 }],
+        "no-nested-ternary": "error"
+      }
+    },
+    {
+      "files": ["web/app/**"],
+      "rules": {
         "max-lines": ["error", { "max": 300 }],
-        "max-lines-per-function": ["error", { "max": 60 }],
-        "max-params": ["error", { "max": 4 }]
+        "max-lines-per-function": ["error", { "max": 60 }]
       }
     },
     {

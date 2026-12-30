@@ -350,8 +350,14 @@ const shots = process.argv[3];
   await page.fill('[name=life]', '55');
   assert.match(await page.innerText('#list'), /cannot roll 55 Life/);
   await page.fill('[name=life]', '38');
+  // Three suffixes are in, so the others are closed until one is cleared.
+  assert.ok(await page.isDisabled('[name=dex]'));
+  assert.ok(await page.isDisabled('[name=ll]'));
+  assert.match(await page.innerText('#suffixes'), /^3 of 3 used/);
+  await page.fill('[name=str]', '');
+  assert.ok(await page.isEnabled('[name=dex]'));
   await page.fill('[name=dex]', '15');
-  assert.match(await page.innerText('#list'), /at most three suffixes/);
+  assert.ok(await page.isDisabled('[name=str]'));
   await page.click('#clear');
   await page.fill('[name=str]', '13');
   assert.match(await page.innerText('#list .answer'), /^0\.5 points/);

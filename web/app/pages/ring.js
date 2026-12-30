@@ -74,14 +74,13 @@ function warnings(score) {
       ? `<p><b>Check the numbers:</b> a rare ring cannot roll ${over}. A crafted ring can, but this system is for rare rings.</p>`
       : '') +
     (hasTooManyAffixes(score)
-      ? '<p><b>Check the numbers:</b> a rare ring has at most three suffixes and three prefixes.</p>'
+      ? `<p><b>Check the numbers:</b> a rare ring has at most three suffixes and three prefixes. This one has ${score.suffixes} and ${score.prefixes}.${score.prefixes > MOST_PER_SIDE ? ' If your ring shows all four resistances, fill in all four, because All Resistances is one prefix.' : ''}</p>`
       : '')
   );
 }
 
 /** Required level and odds of the affix tiers behind the rolls, when a rare ring can have them. */
 function rarity(score) {
-  if (overTheMaximum(score).length || hasTooManyAffixes(score)) return '';
   const base = AFFIX_BASES.find((b) => b.code === 'rin');
   const { prefixes, suffixes } = D2.affixes;
   const tiers = ITEMS.ringAffixes(score.lines, prefixes, suffixes, base);
@@ -117,7 +116,7 @@ function scoreTable(score, withLeech) {
     row([
       l.label,
       numberCell(l.value),
-      numberCell(Math.round((100 * l.value) / l.max) + '%'),
+      numberCell(Math.min(100, Math.round((100 * l.value) / l.max)) + '%'),
       numberCell(isLeech(l) && withLeech ? 'see leech' : l.points),
     ]),
   );
@@ -130,19 +129,29 @@ function scoreTable(score, withLeech) {
 
 function verdict(score, withLeech) {
   if (!score.lines.length) return '<p>Enter at least one stat.</p>';
+  if (!ITEMS.ringIsPossible(score))
+    return `<p class="answer">No rare ring can have these stats</p>${warnings(score)}`;
   const [, words] = D2.ring.verdicts.find(([least]) => score.total >= least);
   return `<p class="answer">${score.total} ${score.total === 1 ? 'point' : 'points'}: ${words}</p>
-    ${warnings(score)}
     ${scoreTable(score, withLeech)}<p>${suitedFor(score)}</p>${rarity(score)}`;
+}
+
+/** Say how many affixes are used, and close the empty fields of a side that is full. */
+function limitFields(inputs, score) {
+  const full = ITEMS.ringFullStats(inputs, D2.ring.stats);
+  for (const { key } of D2.ring.stats) $(`[name=${key}]`, main).disabled = full.includes(key);
+  const used = (count) =>
+    `${count} of ${MOST_PER_SIDE} used.${count >= MOST_PER_SIDE ? ' Clear one to enter another.' : ''}`;
+  $('#suffixes').textContent = used(score.suffixes);
+  $('#prefixes').textContent = used(score.prefixes);
 }
 
 function drawResults(inputs) {
   const { rule, skipPoison } = inputs;
+  const score = ITEMS.ringScore(inputs, D2.ring.stats, { rule, skipPoison });
+  limitFields(inputs, score);
   $('#points').innerHTML = pointsTable(inputs);
-  $('#list').innerHTML = verdict(
-    ITEMS.ringScore(inputs, D2.ring.stats, { rule, skipPoison }),
-    countsLeech(inputs),
-  );
+  $('#list').innerHTML = verdict(score, countsLeech(inputs));
   save();
 }
 
@@ -150,8 +159,8 @@ export function ringPage() {
   // Only a first visit gets the example: a cleared ring stays empty.
   const inputs = (state.inputs.ring ||= { ...EXAMPLE });
   inputs.rule ??= 'guide';
-  main.innerHTML = `<h1>Rare ring calculator</h1><p>Scores a rare ring by the community point system: each wanted stat gives 1 point for a high roll and half a point for a middle roll, up to 6. Enter the numbers as the ring shows them.</p>
-    <h2>Suffixes</h2><div class="form pairs">${statFields('suffix', inputs)}</div><h2>Prefixes</h2><div class="form pairs">${statFields('prefix', inputs)}</div>
+  main.innerHTML = `<h1>Rare ring calculator</h1><p>Scores a rare ring by the community point system: each wanted stat gives 1 point for a high roll and half a point for a middle roll, up to 6. A rare ring has at most three suffixes and three prefixes. Enter the numbers as the ring shows them.</p>
+    <h2>Suffixes</h2><p id="suffixes" class="dim"></p><div class="form pairs">${statFields('suffix', inputs)}</div><h2>Prefixes</h2><p id="prefixes" class="dim"></p><div class="form pairs">${statFields('prefix', inputs)}</div>
     <div class="bar"><label>Rule <select name="rule">${options(RULES, inputs.rule)}</select></label><label><input name="skipPoison" type="checkbox"${inputs.skipPoison ? ' checked' : ''}> Do not count Poison Resist (common in PvP)</label><button id="clear">Clear ring</button></div><div id="list" aria-live="polite"></div>
     <h2>Points table</h2><div id="points"></div><p>Everything else, such as leech alone, Maximum Damage, Magic Find or gold, scores nothing but still uses up a prefix or suffix. Good suffixes are the hard part: aim for three, such as Faster Cast Rate, Strength and Life.</p>
     <p class="dim">Points say how well a ring rolled, not whether its stats fit together. A 3-point ring that one build needs can sell for more than a mixed 5-point ring. Sources: ${link('https://us.forums.blizzard.com/en/d2r/t/general-guide-to-ring-valuation/162050', 'Blizzard forum guide')}, ${link('https://diablo2.io/forums/rare-ring-guide-ladder-t883855.html', 'diablo2.io guide')}, ${link('https://traderie.com/diablo2resurrected/guides/5-point-rings', 'Traderie guide')}.</p>`;

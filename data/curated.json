@@ -369,6 +369,7 @@
         "key": "ar",
         "label": "Attack Rating",
         "max": 120,
+        "extra": 30,
         "one": 101,
         "half": 81,
         "side": "prefix",

@@ -282,3 +282,55 @@ test('every runeword base can hold its runewords', () => {
     for (const word of words) assert.equal(named(D2.runewords, word).runes.length, sockets, word);
   }
 });
+
+test('a ring takes three suffixes and three prefixes, then its other stats close', () => {
+  const { stats } = D2.ring;
+  const full = (ring) => ITEMS.ringFullStats(ring, stats);
+  const possible = (ring) => ITEMS.ringIsPossible(ITEMS.ringScore(ring, stats));
+  const back = { fcr: 10, str: 20, life: 40 };
+  const front = { mana: 90, ar: 120, fire: 30 };
+  assert.deepEqual(full({ fcr: 10, str: 20 }), []);
+  assert.deepEqual(full(back), ['dex', 'rep', 'min', 'll', 'ml']);
+  assert.deepEqual(full(front), ['all', 'cold', 'light', 'poison']);
+  // 8 fire can be the first of four that All Resistances adds.
+  assert.deepEqual(full({ ...front, fire: 8 }), ['all']);
+  assert.ok(possible({ ...back, ...front }));
+  assert.equal(ITEMS.ringScore({ ...back, ...front }, stats).total, 6);
+  assert.ok(!possible({ ...back, dex: 15 }));
+  assert.ok(!possible({ ...front, cold: 30 }));
+});
+
+test('All Resistances shown as four single ones is one prefix', () => {
+  const { stats } = D2.ring;
+  const ring = { mana: 90, fire: 36, cold: 8, light: 8 };
+  assert.ok(!ITEMS.ringFullStats(ring, stats).includes('poison'));
+  assert.ok(ITEMS.ringIsPossible(ITEMS.ringScore({ ...ring, poison: 8 }, stats)));
+  const four = { mana: 90, ar: 120, fire: 30, cold: 30 };
+  assert.ok(ITEMS.ringFullStats({ ...four, light: 30 }, stats).includes('poison'));
+});
+
+test('Attack Rating above 120 takes a suffix as well', () => {
+  const { stats } = D2.ring;
+  assert.equal(ITEMS.ringScore({ ar: 150 }, stats).suffixes, 1);
+  assert.ok(ITEMS.ringIsPossible(ITEMS.ringScore({ ar: 150, fcr: 10, str: 20 }, stats)));
+  assert.ok(!ITEMS.ringIsPossible(ITEMS.ringScore({ ar: 150, fcr: 10, str: 20, life: 40 }, stats)));
+  assert.ok(!ITEMS.ringIsPossible(ITEMS.ringScore({ ar: 151 }, stats)));
+});
+
+test('the ring stats of one side never exclude each other', () => {
+  const rin = base('rin');
+  for (const side of ['prefix', 'suffix']) {
+    const groups = D2.ring.stats
+      .filter((s) => s.side === side)
+      .map((s) => {
+        const list = side === 'prefix' ? prefixes : suffixes;
+        const own = list.filter(
+          (a) =>
+            ITEMS.fits(a, rin, 'rare') && new RegExp(s.affix).test(a.text) && !a.text.includes(','),
+        );
+        assert.equal(new Set(own.map((a) => a.group)).size, 1, s.key);
+        return own[0].group;
+      });
+    assert.equal(new Set(groups).size, groups.length, side);
+  }
+});

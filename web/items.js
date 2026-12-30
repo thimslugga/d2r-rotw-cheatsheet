@@ -222,18 +222,44 @@
         ...s,
         value,
         points: !scored ? 0 : value >= one ? 1 : value >= half ? 0.5 : 0,
-        over: value > s.max,
+        over: value > s.max + (s.extra || 0),
       });
     }
     const leech = rule === 'traderie' && v.ll && v.ml ? (v.ll >= 6 && v.ml >= 6 ? 1 : 0.5) : 0;
     const count = (side) => lines.filter((l) => l.side === side).length;
+    // Attack Rating above the best prefix comes from a suffix that adds a little more.
+    const helped = lines.filter((l) => l.extra && l.value > l.max).length;
     return {
       lines,
       leech,
       total: lines.reduce((n, l) => n + l.points, leech),
       prefixes: count('prefix'),
-      suffixes: count('suffix'),
+      suffixes: count('suffix') + helped,
     };
+  }
+
+  const MOST_PER_SIDE = 3;
+  const tooMany = (score) => score.prefixes > MOST_PER_SIDE || score.suffixes > MOST_PER_SIDE;
+
+  /** Could a rare ring have exactly these stats? */
+  const ringIsPossible = (score) => !tooMany(score) && !score.lines.some((l) => l.over);
+
+  /** The empty stats that cannot be added, because their side of the ring is full. */
+  function ringFullStats(values, stats) {
+    const score = ringScore(values, stats);
+    const best = Math.max(...stats.filter((s) => s.key === 'all').map((s) => s.max));
+    const emptySingles = stats.filter((s) => s.single && !values[s.key]).map((s) => s.key);
+    // All Resistances shows as four equal single ones, but it is one prefix.
+    const sharesResistances = Array.from({ length: best }, (_, i) => i + 1).some(
+      (x) =>
+        ringScore({ ...values, ...Object.fromEntries(emptySingles.map((k) => [k, x])) }, stats)
+          .prefixes <= MOST_PER_SIDE,
+    );
+    const isOpen = (s) =>
+      s.side === 'suffix'
+        ? score.suffixes < MOST_PER_SIDE
+        : score.prefixes < MOST_PER_SIDE || (s.single && sharesResistances);
+    return stats.filter((s) => !values[s.key] && !isOpen(s)).map((s) => s.key);
   }
 
   /** The affix tier behind each scored line, and all tiers at least as good. */
@@ -295,6 +321,8 @@
     requiredLevel,
     ringThresholds,
     ringScore,
+    ringIsPossible,
+    ringFullStats,
     ringAffixes,
     defense,
   };

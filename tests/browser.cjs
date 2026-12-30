@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 51);
+  assert.equal(ids.length, 52);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -134,6 +134,7 @@ const shots = process.argv[3];
     ['crafting', 24],
     ['keep', 16],
     ['mana', 55],
+    ['skills', 30],
   ]) {
     await page.goto(`${url}#${id}`);
     const widths = await page.$$eval('main .art', (all) =>
@@ -376,6 +377,43 @@ const shots = process.argv[3];
   assert.match(await page.innerText('#list .answer'), /^You need 375% Magic Find/);
   await page.fill('[name=wanted]', '250');
   assert.match(await page.innerText('#list'), /No amount is enough/);
+
+  await page.goto(url + '#skills/Bind Demon');
+  const card = page.locator('.skill', { hasText: 'Force an injured demon' });
+  assert.match(await card.innerText(), /Chance to Bind\s+55%\s+19%\s+47%\s+55%\s+59%/);
+  assert.match(await card.innerText(), /Extra Strong from level 5/);
+  await page.fill('[name=level]', '1');
+  assert.match(await card.innerText(), /Chance to Bind\s+19%/);
+  await card.locator('summary').click();
+  await card.locator('details table').waitFor();
+  assert.equal(await card.locator('details tbody tr').count(), 40);
+  for (const c of await page.$$eval('[name=cls] option', (o) => o.map((x) => x.value))) {
+    await page.selectOption('[name=cls]', c);
+    assert.equal(await page.locator('.skill').count(), 30, c);
+    // The first skill of the first tree, which shows that the trees belong to the class.
+    const firstSkills = {
+      ama: 'Magic Arrow',
+      sor: 'Fire Bolt',
+      nec: 'Amplify Damage',
+      pal: 'Sacrifice',
+      bar: 'Bash',
+      dru: 'Raven',
+      ass: 'Fire Blast',
+      war: 'Demonic Mastery',
+    };
+    assert.equal(await page.locator('.skill h3').first().innerText(), firstSkills[c]);
+    assert.doesNotMatch(await page.innerText('#list'), /NaN|undefined|null|%d|%s/, c);
+  }
+  await page.fill('[name=level]', '');
+  assert.doesNotMatch(await page.innerText('#list'), /NaN|undefined/);
+  await page.fill('#search', 'blessed hammer');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.hash === '#skills/Blessed%20Hammer');
+  await page.waitForFunction(() => document.querySelector('[name=cls]')?.value === 'pal');
+  // The page scrolls to the skill of the link.
+  await page.waitForFunction(
+    () => Math.abs(document.getElementById('Blessed Hammer').getBoundingClientRect().top) < 200,
+  );
 
   await page.goto(url + '#mana');
   assert.match(await page.innerText('#list'), /Insight on your mercenary \(Meditation 12\)/);

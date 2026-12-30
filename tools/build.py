@@ -15,6 +15,7 @@ from gamedata import CLASS_NAMES, GAME_TABLES, GameData, read_json, ROOT
 from items import ItemLists
 import odds
 from page import breakpoints, icons, render
+from skills import Skills
 from stats import StatText
 from world import WorldLists
 
@@ -62,6 +63,7 @@ def collect() -> Row:
         "xp": world.experience(),
         "mercs": world.mercenaries(),
         "mercWear": world.mercenary_wear(),
+        "skills": Skills(game).skills(),
         "skillers": world.skillers(),
         "affixes": crafting.affixes(),
         "trinkets": crafting.trinkets(),
@@ -86,7 +88,7 @@ def collect() -> Row:
         "bases": odds.bases(game, wanted),
     }
     art = load()
-    for kind in ("uniques", "bases", "quests", "shrines", "mercs"):
+    for kind in ("uniques", "bases", "quests", "shrines", "mercs", "skills"):
         attach(data[kind], art[kind])
     attach([item for group in data["sets"] for item in group["items"]], art["sets"])
     return data | {"itemArt": art["named"]}

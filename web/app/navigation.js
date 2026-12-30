@@ -40,6 +40,7 @@ import { runewordBasesPage } from './pages/runeword-bases.js';
 import { runesPage } from './pages/runes.js';
 import { runewordsPage } from './pages/runewords.js';
 import { setsPage } from './pages/sets.js';
+import { skillsPage } from './pages/skills.js';
 import { farmingPage, gamblingPage, vendorsPage } from './pages/sources.js';
 import { uniquesPage } from './pages/uniques.js';
 import {
@@ -58,6 +59,7 @@ const NAV = [
     'Character Classes',
     [
       ['classes', 'Classes'],
+      ['skills', 'Skills'],
       ['leveling', 'Leveling'],
       ['xp', 'Experience table', 'XP'],
       ['breakpoints', 'Breakpoints', 'FCR, FHR, FBR'],
@@ -144,6 +146,7 @@ export const PAGE_LINKS = NAV.flatMap(([, pages]) =>
 const PAGES = {
   quick: quickPage,
   classes: classesPage,
+  skills: skillsPage,
   leveling: levelingPage,
   xp: experiencePage,
   breakpoints: breakpointsPage,

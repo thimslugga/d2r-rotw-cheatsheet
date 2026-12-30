@@ -44,6 +44,11 @@ const ENTRIES = [
     kind: 'Item, ' + b.kind,
     target: filteredLink('items', b.name),
   })),
+  ...D2.skills.map((s) => ({
+    label: s.name,
+    kind: D2.classNames[s.cls] + ' skill',
+    target: filteredLink('skills', s.name),
+  })),
   ...D2.areas.map((a) => ({
     label: a.name,
     kind: 'Area, act ' + a.act,

@@ -210,6 +210,7 @@ def test_every_item_picture_has_a_file_and_every_file_is_used(data: Row) -> None
         *data["quests"],
         *data["shrines"],
         *data["mercs"],
+        *data["skills"],
         *items,
     ]
     assert {r["art"] for r in rows} | set(data["itemArt"].values()) == files

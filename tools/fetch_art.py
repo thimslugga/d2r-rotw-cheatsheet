@@ -12,6 +12,7 @@ its picture to data/art.json first. The start of a picture's name says where it 
 - "portrait-rogueicon" is /images/hireables/rogueicon.png on d2r.org.
 - "model-roguehire" is the first frame of /monsters/loops/roguehire.webp on d2runewizard.com.
 - "quest-a1q1" is /images/quests/a1q1.png on d2r.org.
+- "skill-sor-22" is /images/hd/skills/sor/22.webp on d2r.org; the number is IconCel in skilldesc.
 - "shrine-..." was added by hand, from d2r.org (the symbols) and maxroll.gg (health, mana, plain).
 - Everything else, bosses above all, is on diablo2.io.
 """
@@ -51,6 +52,8 @@ def address(name: str) -> str:
         return f"{MODELS}/{name.removeprefix('model-')}.webp"
     if name.startswith("quest-"):
         return f"{GAME_ART}/quests/{name.removeprefix('quest-')}.png"
+    if name.startswith("skill-"):
+        return f"{GAME_ART}/hd/skills/{name.removeprefix('skill-').replace('-', '/')}.webp"
     return f"{OTHER_ART}/{name}_graphic.png"
 
 
@@ -79,7 +82,7 @@ def fetch(name: str, tallest: int, colors: str | None) -> str | None:
 
 def tallest(name: str, icons: set[str]) -> int:
     """Return the longest side a picture may have, in pixels."""
-    if name in icons:
+    if name in icons or name.startswith("skill-"):
         return TALLEST_ICON
     return TALLEST_MODEL if name.startswith("model-") else TALLEST
 

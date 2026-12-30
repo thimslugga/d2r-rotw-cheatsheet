@@ -8,6 +8,7 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 
 - Runes, 99 runewords, uniques, sets, bases with sockets by item level, gems, and every enabled cube recipe
 - Rune counts, "can make" filter, and starred runewords with a shopping list
+- All 240 class skills with their values at every level and the bonuses between them
 - Every quest with its reward, and the permanent rewards added up
 - FCR, FHR and FBR breakpoints, the frame a spell goes off, and calculators for attack speed, chance to hit, block and defense
 - Combat mechanics: damage order, limits, breaking immunities, Crushing Blow, Open Wounds, steal, and what changes in PvP

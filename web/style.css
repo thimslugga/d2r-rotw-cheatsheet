@@ -501,6 +501,44 @@ td > .stats {
 td:has(> .stats) {
   width: 56%;
 }
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+.skill {
+  min-width: 0;
+  padding: 0.8rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  scroll-margin-top: 5rem;
+}
+.skill .head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.skill .head .art {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.skill :is(h3, h4, .head p) {
+  margin: 0;
+}
+.skill h4 {
+  margin-top: 0.7rem;
+  color: var(--dim);
+}
+.skill .now {
+  color: var(--gold);
+}
+.skill summary {
+  margin-top: 0.7rem;
+  color: var(--gold);
+  cursor: pointer;
+}
 /* Magic Find chart. Darker steps of the quality colors, which stay apart for color-blind readers. */
 .chart {
   --line-magic: #6f78f5;

@@ -33,9 +33,11 @@ export function classesPage() {
         ]),
       ),
     )}
-    <h2>Skill trees</h2>${table(
+    <h2>Skill trees</h2><p>Choose a class to see its skills.</p>${table(
       ['Class', 'Trees'],
-      D2.classes.map((c) => row([`<b>${c.name}</b>`, esc(c.tabs.join(', '))])),
+      D2.classes.map((c) =>
+        row([`<a href="#skills/${c.name}">${c.name}</a>`, esc(c.tabs.join(', '))]),
+      ),
     )}
     <h2>Total points</h2><p>110 skill points: 98 from levels, 3 Den of Evil, 3 Radament, 6 Izual. 505 stat points: 490 from levels, 15 Lam Esen's Tome.</p>`;
 }

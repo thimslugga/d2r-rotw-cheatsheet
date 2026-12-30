@@ -41,6 +41,7 @@ const filters = () => {
 
 const searchText = (r) => [
   r.name,
+  r.former || '',
   r.runes.join(' '),
   r.runes.join(''),
   ...r.variants.flatMap((v) => v.stats),

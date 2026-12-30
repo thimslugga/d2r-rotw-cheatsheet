@@ -231,6 +231,7 @@ class ItemLists:
             "types": types,
             "on": [RUNEWORD_BASES[t][0] for t in types],
             "level": max(self._rune_level(c) for c in codes),
+            "former": self.curated["formerNames"].get(name),
             "variants": variants,
             "tag": self.season_tag(row),
             "rotw": row["*Rune Name"] not in lod_names,

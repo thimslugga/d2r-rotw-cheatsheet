@@ -39,6 +39,7 @@ export function classesPage() {
         row([`<a href="#skills/${c.name}">${c.name}</a>`, esc(c.tabs.join(', '))]),
       ),
     )}
+    <h2>Warlock</h2>${bullets(D2.warlock)}<p>See the <a href="#skills/Warlock">Warlock's skills</a>.</p>
     <h2>Total points</h2><p>110 skill points: 98 from levels, 3 Den of Evil, 3 Radament, 6 Izual. 505 stat points: 490 from levels, 15 Lam Esen's Tome.</p>`;
 }
 

@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 OUTPUT = ROOT / "dist" / "index.html"
 # Curated entries that are merged into other lists.
 MERGED = {
+    "formerNames",
     "directions",
     "mercWear",
     "runeChestAct",

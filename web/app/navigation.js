@@ -35,6 +35,7 @@ import { oddsPage } from './pages/odds.js';
 import { questsPage } from './pages/quests.js';
 import { quickPage } from './pages/quick.js';
 import { ringPage } from './pages/ring.js';
+import { rotwPage } from './pages/rotw.js';
 import { runeFarmingPage } from './pages/rune-farming.js';
 import { runewordBasesPage } from './pages/runeword-bases.js';
 import { runesPage } from './pages/runes.js';
@@ -131,6 +132,7 @@ const NAV = [
   [
     'Extra',
     [
+      ['rotw', 'Reign of the Warlock', 'RotW'],
       ['glossary', 'Glossary'],
       ['changelog', 'Changelog'],
       ['tools', 'Third-party tools and services'],
@@ -193,6 +195,7 @@ const PAGES = {
   defense: defensePage,
   battlenet: battlenetPage,
   steam: steamPage,
+  rotw: rotwPage,
   glossary: glossaryPage,
   changelog: changelogPage,
   tools: toolsPage,

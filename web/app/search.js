@@ -33,7 +33,12 @@ const ENTRIES = [
     target: id,
   })),
   ...D2.runewords.map((r) =>
-    itemEntry(r, { page: 'runewords', kind: 'Runeword', tip: 'w:', color: 'runeword' }),
+    itemEntry(r, {
+      page: 'runewords',
+      kind: r.former ? `Runeword, once called ${r.former}` : 'Runeword',
+      tip: 'w:',
+      color: 'runeword',
+    }),
   ),
   ...D2.uniques.map((u) =>
     itemEntry(u, { page: 'uniques', kind: 'Unique ' + u.base, tip: 'u:', color: 'unique' }),

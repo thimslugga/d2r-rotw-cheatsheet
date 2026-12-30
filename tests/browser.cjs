@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 52);
+  assert.equal(ids.length, 53);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -406,6 +406,8 @@ const shots = process.argv[3];
   }
   await page.fill('[name=level]', '');
   assert.doesNotMatch(await page.innerText('#list'), /NaN|undefined/);
+  await page.fill('#search', 'hustle');
+  assert.match(await page.innerText('#results'), /Hysteria[\s\S]*Mania/);
   await page.fill('#search', 'blessed hammer');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.hash === '#skills/Blessed%20Hammer');

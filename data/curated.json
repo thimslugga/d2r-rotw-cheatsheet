@@ -830,7 +830,35 @@
     ["RotW / LoD", "Reign of the Warlock / Lord of Destruction."],
     ["Skiller", "Grand Charm with +1 to a skill tree."],
     ["SSF / HC", "Solo self-found / Hardcore."],
-    ["P1 to P8", "The /players setting offline."]
+    ["P1 to P8", "The /players setting offline."],
+    [
+      "40/15",
+      "A jewel with 40% Enhanced Damage and 15% Increased Attack Speed. Other pairs of numbers work the same way."
+    ],
+    ["3/20/20", "A charm with 3 maximum damage, 20 attack rating and 20 life."],
+    [
+      "ED / DS / CB / OW",
+      "Enhanced Damage or Defense / Deadly Strike / Crushing Blow / Open Wounds."
+    ],
+    ["LL / ML", "Life / mana stolen per hit."],
+    ["SoJ", "The Stone of Jordan, a unique ring."],
+    ["BK", "Bul-Kathos' Wedding Band, a unique ring."],
+    ["Anni / Torch", "Annihilus / Hellfire Torch, the unique charms."],
+    ["Shako", "Harlequin Crest, the unique Shako."],
+    ["HoZ", "Herald of Zakarum, a unique Paladin shield."],
+    ["Arach", "Arachnid Mesh, a unique belt."],
+    ["Tal / IK", "The sets Tal Rasha's Wrappings and Immortal King."],
+    ["BO / CTA", "Battle Orders, and the runeword Call to Arms that gives it to every class."],
+    ["HotO", "Heart of the Oak, a runeword."],
+    ["BotD", "Breath of the Dying, a runeword."],
+    ["CoH / Fort / Nigma", "The armor runewords Chains of Honor, Fortitude and Enigma."],
+    ["Hustle", "The former name of the runewords Hysteria (armor) and Mania (weapon)."],
+    ["HR", "High rune, usually Vex or better."],
+    ["Trav / CS / WSK", "Travincal / Chaos Sanctuary / Worldstone Keep."],
+    ["Pindle / Nihl / DClone", "Pindleskin / Nihlathak / Diablo Clone."],
+    ["Mule", "A character that only stores items."],
+    ["Charsi", "To sell an item to a vendor, because it is worth nothing in trade."],
+    ["LLD / PvP / PvM", "Low level duel / player against player / player against monsters."]
   ],
   "links": [
     [
@@ -1671,6 +1699,64 @@
     [
       "Jewel",
       "Enhanced damage, maximum damage, Strength and resistances together. 15% attack speed is on magic jewels only"
+    ]
+  ],
+  "formerNames": {
+    "Hysteria": "Hustle (armor)",
+    "Mania": "Hustle (weapon)"
+  },
+  "warlock": [
+    "A two-handed weapon fits in one hand, but only with a grimoire in the other. Without a grimoire you hold it in both hands.",
+    "Grimoires take the place of a shield. They can block, and they can add up to three Warlock skills.",
+    "Daggers can also add to Warlock skills. Vendors sell them, but you cannot gamble for them.",
+    "At base level 5 and 10, Demonic Mastery allows a second and a third demon.",
+    "Bind Demon works on champions from base level 10, on uniques from 15 and on super uniques from 20. It takes mana for as long as you hold it.",
+    "Miasma, Hex: Bane, Abyss and Blade Warp deal magic damage. Ring of Fire, Flame Wave and Apocalypse deal fire damage."
+  ],
+  "rotw": [
+    [
+      "Chronicle",
+      [
+        "It lists every unique, set item and runeword in the game, and marks the ones you have found.",
+        "Each entry shows who found the item first, when, and which monster dropped it.",
+        "Uniques and set items count once you identify them. Runewords count once you make them.",
+        "\"Eligible for Chronicle\" on an item means that your list does not have it yet.",
+        "Crafted items, all Sunder Charms except the Latent ones, and Warlord's Glory do not count.",
+        "A full list has a reward: a back light for uniques, footsteps for sets, and a new Town Portal look for runewords.",
+        "Whether items from before the expansion count is not confirmed."
+      ]
+    ],
+    [
+      "Loot filter",
+      [
+        "It decides which items on the ground show their name when you hold Alt.",
+        "You can make your own in the options, or use one from another player. On PC you can share them.",
+        "The game keeps yours in the file Lootfilter.json in your save folder."
+      ]
+    ],
+    [
+      "Stash",
+      [
+        "Gems, runes and materials have their own tabs, where they stack.",
+        "The expansion adds two more tabs and two character slots."
+      ]
+    ],
+    [
+      "Terror zones and events",
+      [
+        "Zones change every 30 minutes instead of every hour.",
+        "Worldstone Shards let you terrorize a whole act.",
+        "Heralds of Terror hunt you in Hell, and each one is stronger than the last.",
+        "Statues from act bosses, one of each kind, open the fight with the Colossal Ancients. Each of them drops one of two Colossal Jewels, and you can use only one jewel at a time."
+      ]
+    ],
+    [
+      "Game versions",
+      [
+        "Classic, Lord of Destruction and Reign of the Warlock keep separate characters.",
+        "You can move a character forward to a newer version, never back.",
+        "Since November 16, 2026 online characters cannot move from Lord of Destruction to Reign of the Warlock. Offline ones still can."
+      ]
     ]
   ]
 }

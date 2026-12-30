@@ -133,5 +133,12 @@ Gheed's
 Zod
 Lutris
 ipconfig
+Zakarum
+Nigma
+Trav
+Pindle
+Pindleskin
+Nihl
+DClone
 (?i)gitleaks
 (?i)prek

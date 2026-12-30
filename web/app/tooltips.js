@@ -16,7 +16,7 @@ export const itemTip = (i, color) =>
 export const basesLink = (r) =>
   `<a href="#items/${r.types.join('+')}:${r.runes.length}">${esc(r.on.join(', '))}</a>`;
 export const wordTip = (r, lack = [], foot = '') =>
-  `<h3 class="name runeword">${esc(r.name)}</h3><div class="base dim bases">${r.runes.length} sockets: ${basesLink(r)}</div><div class="stones">${r.runes.map((x) => rune(x, lack.includes(x), true)).join('')}</div><div class="req">Required Level: ${r.level}</div>${r.variants.map((v) => (r.variants.length > 1 ? `<div class="on">${esc(v.on)}</div>` : '') + stats(v.stats)).join('')}<footer>${foot}${r.rotw ? '<span class="tag">New in RotW</span>' : ''}${tag(r.tag)}</footer>`;
+  `<h3 class="name runeword">${esc(r.name)}</h3>${r.former ? `<div class="base dim">Once called ${esc(r.former)}</div>` : ''}<div class="base dim bases">${r.runes.length} sockets: ${basesLink(r)}</div><div class="stones">${r.runes.map((x) => rune(x, lack.includes(x), true)).join('')}</div><div class="req">Required Level: ${r.level}</div>${r.variants.map((v) => (r.variants.length > 1 ? `<div class="on">${esc(v.on)}</div>` : '') + stats(v.stats)).join('')}<footer>${foot}${r.rotw ? '<span class="tag">New in RotW</span>' : ''}${tag(r.tag)}</footer>`;
 const runeTip = (r) =>
   `<h3 class="rune">${r.name} Rune</h3><div class="req">Required Level: ${r.level}</div>${[
     ['Weapon', r.weapon],

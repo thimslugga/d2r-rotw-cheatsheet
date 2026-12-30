@@ -1463,5 +1463,177 @@
       "best": ["w:Grief"]
     }
   ],
-  "setClasses": { "Sander's Folly": "nec", "McAuley's Folly": "nec", "Warlord's Glory": null }
+  "setClasses": { "Sander's Folly": "nec", "McAuley's Folly": "nec", "Warlord's Glory": null },
+  "mercWear": {
+    "1": ["Great Bow", "Hydra Bow", "Grand Matron Bow", "Archon Plate", "Demonhead"],
+    "2": [
+      "Partizan",
+      "Thresher",
+      "Cryptic Axe",
+      "Great Poleaxe",
+      "Giant Thresher",
+      "Colossus Voulge",
+      "Archon Plate",
+      "Dusk Shroud",
+      "Sacred Armor",
+      "Demonhead",
+      "Winged Helm"
+    ],
+    "3": ["Phase Blade", "Crystal Sword", "Monarch", "Archon Plate", "Demonhead"],
+    "5": [
+      "Phase Blade",
+      "Balrog Blade",
+      "Colossus Blade",
+      "Archon Plate",
+      "Sacred Armor",
+      "Demonhead"
+    ]
+  },
+  "popularDrops": [
+    "Harlequin Crest",
+    "The Stone of Jordan",
+    "Mara's Kaleidoscope",
+    "Arachnid Mesh",
+    "Griffon's Eye",
+    "Death's Fathom",
+    "Death's Web",
+    "Andariel's Visage",
+    "Crown of Ages",
+    "Tyrael's Might",
+    "Skin of the Vipermagi",
+    "The Oculus",
+    "Herald of Zakarum",
+    "Stormshield",
+    "Homunculus",
+    "War Traveler",
+    "Chance Guards",
+    "Highlord's Wrath",
+    "Bul-Kathos' Wedding Band",
+    "Raven Frost",
+    "Thundergod's Vigor",
+    "Titan's Revenge",
+    "Windforce",
+    "Tomb Reaver",
+    "Nightwing's Veil",
+    "Tal Rasha's Guardianship",
+    "Tal Rasha's Adjudication"
+  ],
+  "crafts": [
+    {
+      "recipe": "Caster Amulet",
+      "base": "Amulet",
+      "affixes": ["Arch-Angel's", "of the Apprentice"],
+      "why": "+2 to a class and up to 20% Faster Cast Rate. The other classes have the same prefix under another name."
+    },
+    {
+      "recipe": "Caster Ring",
+      "base": "Ring",
+      "affixes": ["of the Apprentice", "of the Titan"],
+      "why": "Faster Cast Rate with mana from the recipe."
+    },
+    {
+      "recipe": "Caster Belt",
+      "base": "Light Belt",
+      "affixes": ["of Atlas", "of Stability"],
+      "why": "One of the few belts with Faster Cast Rate."
+    },
+    {
+      "recipe": "Caster Boots",
+      "base": "Boots",
+      "affixes": ["Dragon's", "of Speed"],
+      "why": "Mana and run speed for casters."
+    },
+    {
+      "recipe": "Blood Gloves",
+      "base": "Heavy Gloves",
+      "affixes": ["of Alacrity", "of the Giant"],
+      "why": "Crushing Blow and life steal for melee builds."
+    },
+    {
+      "recipe": "Blood Ring",
+      "base": "Ring",
+      "affixes": ["of the Lamprey", "of the Titan"],
+      "why": "Up to 11% life steal on one ring."
+    },
+    {
+      "recipe": "Blood Belt",
+      "base": "Belt",
+      "affixes": ["of the Colossus", "of Stability"],
+      "why": "Life and Open Wounds."
+    },
+    {
+      "recipe": "Hit Power Gloves",
+      "base": "Chain Gloves",
+      "affixes": ["Spearmaiden's", "of Alacrity"],
+      "why": "Monsters fly back when hit, and attack speed for bow and javelin builds."
+    }
+  ],
+  "keepers": [
+    {
+      "base": "Monarch",
+      "affixes": ["Jeweler's", "of Deflecting"],
+      "why": "4 sockets, 30% Faster Block Rate and 20% block, for four facets."
+    },
+    {
+      "base": "Archon Plate",
+      "affixes": ["Jeweler's", "of the Whale"],
+      "why": "4 sockets and life. Dusk Shroud needs less Strength and a higher item level."
+    },
+    {
+      "base": "Archon Plate",
+      "affixes": ["Jeweler's", "of Stability"],
+      "why": "4 sockets and 24% Faster Hit Recovery."
+    },
+    {
+      "base": "Diadem",
+      "affixes": ["Artisan's", "of the Magus"],
+      "why": "3 sockets and 20% Faster Cast Rate."
+    },
+    {
+      "base": "Diadem",
+      "affixes": ["Artisan's", "of Speed"],
+      "why": "3 sockets and 30% Faster Run/Walk."
+    },
+    {
+      "base": "Diadem",
+      "affixes": ["Artisan's", "of the Whale"],
+      "why": "3 sockets and life."
+    },
+    {
+      "base": "Vampirebone Gloves",
+      "affixes": ["Lancer's", "of Alacrity"],
+      "why": "+3 to Javelin and Spear Skills and 20% attack speed."
+    },
+    {
+      "base": "Jewel",
+      "affixes": ["Ruby", "of Fervor"],
+      "why": "Enhanced damage and attack speed for weapons and helms."
+    },
+    {
+      "base": "Jewel",
+      "affixes": ["Scintillating", "of Fervor"],
+      "why": "All resistances and attack speed."
+    }
+  ],
+  "rareWants": [
+    ["Amulet", "+2 to a class, 10% Faster Cast Rate, all resistances 16-20, Strength, life"],
+    ["Ring", "See the points on the Rare ring calculator"],
+    [
+      "Diadem",
+      "+2 to a class, 20% Faster Cast Rate, 2 sockets, 30% Faster Run/Walk, all resistances"
+    ],
+    [
+      "Vampirebone Gloves",
+      "20% Increased Attack Speed with +2 Javelin Skills, Strength, Dexterity or resistances"
+    ],
+    [
+      "Myrmidon Greaves",
+      "30% Faster Run/Walk, 10% Faster Hit Recovery, two or three resistances up to 40, Magic Find"
+    ],
+    ["Vampirefang Belt", "24% Faster Hit Recovery, Strength 21-30, life 41-60, resistances"],
+    [
+      "Jewel",
+      "Enhanced damage, maximum damage, Strength and resistances together. 15% attack speed is on magic jewels only"
+    ]
+  ]
 }

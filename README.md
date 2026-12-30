@@ -12,6 +12,8 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 - FCR, FHR and FBR breakpoints, the frame a spell goes off, and calculators for attack speed, chance to hit, block and defense
 - Combat mechanics: damage order, limits, breaking immunities, Crushing Blow, Open Wounds, steal, and what changes in PvP
 - Shrines, and a notice while a Blizzard event runs
+- Magic Find: a calculator, the gear that has it, and the odds of any unique or set item from 13 kinds of Hell monster
+- Crafting guide, and magic and rare items players keep, with the levels they need
 - Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
 - Rare ring value by the community 6-point system
 - Area levels, map directions, Hell immunities, terror zone groups, Heralds, Colossal Ancients, ubers, and a speedrun route
@@ -51,6 +53,8 @@ Item, area and recipe data comes from the extracted game tables in [d2data](http
 - The Amazon one-handed block row is copied from the original sheet. It is the only breakpoint row that the engine formula did not reproduce.
 - Immunities come from each area's monster list. Bosses and random modifiers can add more.
 - Affix odds leave out one tiny engine quirk (one extra point of weight on the last eligible affix) and do not cover staff mods. The affix count of crafted items comes from community tables, not game data.
+- Drop odds leave out terror zones, Heralds and the once per game limit on uniques.
+- Super chest odds come from the code of patch 1.10. No source confirms them for the current version.
 - Ring points are community opinion. Under the Traderie rule, the thresholds for Dexterity, Life, Replenish Life, Minimum Damage and All Resistances follow the guides' one-third rule, because the full table was not available.
 - Map directions, shopping levels and leveling advice are community knowledge from the original sheets, not game data.
 

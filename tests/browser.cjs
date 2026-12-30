@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 45);
+  assert.equal(ids.length, 50);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -129,6 +129,10 @@ const shots = process.argv[3];
     ['items', 508],
     ['quests', 27],
     ['mechanics', 12],
+    ['mfgear', 63],
+    ['odds', 28],
+    ['crafting', 8],
+    ['keep', 16],
   ]) {
     await page.goto(`${url}#${id}`);
     const widths = await page.$$eval('main .art', (all) =>
@@ -343,6 +347,39 @@ const shots = process.argv[3];
       assert.doesNotMatch(await page.innerText('#list'), /undefined|NaN|Infinity/, `${c} ${s}`);
     }
   }
+  await page.goto(url + '#mf');
+  assert.match(await page.innerText('#list .answer'), /^300% Magic Find: uniques drop 2\.36x/);
+  await page.fill('[name=merc]', '100');
+  assert.match(await page.innerText('#list .answer'), /^400% Magic Find/);
+  await page.fill('[name=merc]', '0');
+  await page.selectOption('[name=mode]', 'gear');
+  for (const [slot, name] of [
+    ['helm', "s:Tal Rasha's Horadric Crest"],
+    ['armor', "s:Tal Rasha's Guardianship"],
+    ['belt', "s:Tal Rasha's Fine-Spun Cloth"],
+    ['boots', 'u:War Traveler'],
+  ])
+    await page.selectOption(`[name=${slot}]`, name);
+  await page.fill('[name=topaz]', '2');
+  // 88 + 15 + 50 from the items, 65 for three pieces, 2 x 24 for the gems.
+  assert.match(await page.innerText('#list .answer'), /^266% Magic Find/);
+  await page.selectOption('[name=rolls]', '0');
+  assert.match(await page.innerText('#list .answer'), /^241% Magic Find/);
+  await page.selectOption('[name=mode]', 'target');
+  assert.match(await page.innerText('#list .answer'), /^You need 375% Magic Find/);
+  await page.fill('[name=wanted]', '250');
+  assert.match(await page.innerText('#list'), /No amount is enough/);
+
+  await page.goto(url + "#odds/Horazon's Countenance");
+  await page.fill('[name=mf]', '0');
+  assert.match(await page.innerText('#list'), /Diablo\s+94\s+1 in 769/);
+  for (const o of await page.$$eval('[name=item] option', (all) =>
+    all.map((x) => x.value).filter((_, i) => i % 9 === 0),
+  )) {
+    await page.selectOption('[name=item]', o);
+    assert.doesNotMatch(await page.innerText('#list'), /NaN|undefined|Infinity/, o);
+  }
+
   await page.goto(url + '#affixes');
   await page.fill('.bar [name=q]', '10% faster cast');
   await page.check('#list [data-affix]');

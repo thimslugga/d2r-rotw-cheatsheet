@@ -13,6 +13,7 @@ import {
   withPicture,
 } from '../html.js';
 import { hint } from '../tooltips.js';
+import { mercRules, mercWear } from './mercenary-rules.js';
 
 export function classesPage() {
   main.innerHTML = `<h1>Classes</h1>
@@ -112,5 +113,7 @@ export function mercsPage() {
   const acts = Object.values(Object.groupBy(D2.mercs, (m) => m.act));
   main.innerHTML = `<h1>Mercenaries</h1><p>RotW rules. In Reign of the Warlock Act 2 offers all six auras from Nightmare on. In LoD, Thorns, Holy Freeze and Might are Nightmare only, and Nightmare has only those three.</p>
     ${acts.map(mercSection).join('')}
-    ${mercGear()}`;
+    ${mercGear()}
+    ${mercWear()}
+    ${mercRules()}`;
 }

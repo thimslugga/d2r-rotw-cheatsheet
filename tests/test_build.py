@@ -17,6 +17,7 @@ from crafting import CraftingLists
 from drops import Drops
 from gamedata import GAME_TABLES, GameData, ROOT
 from items import ItemLists
+from odds import ItemOdds
 from page import render
 from stats import span, StatText
 
@@ -256,7 +257,7 @@ def test_ranges() -> None:
 def test_page_is_self_contained(data: Row) -> None:
     text = render(data)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=[\"']https?:", text)
-    assert text.count("</script>") == 5
+    assert text.count("</script>") == 6
     assert text.isascii()
 
 
@@ -330,7 +331,7 @@ def test_empty_picks_follow_the_drop_specification(data: Row) -> None:
 
 def test_counted_monsters_add_up_to_the_total_of_each_area() -> None:
     drops = Drops(GameData())
-    for area in filter(None, drops._levels.values()):
+    for area in filter(None, drops.levels.values()):
         packs = sum(count for *_, count in drops._groups(area))
         bosses = sum(boss["total"] for boss in area.get("superuniques", {}).values())
         assert packs + bosses == pytest.approx(area.get("total", 0), abs=0.01)
@@ -377,3 +378,32 @@ def test_shopping_pictures_and_mercenary_examples_exist(data: Row) -> None:
     known = {b["name"] for b in data["bases"]} | set(data["itemArt"])
     assert {x["picture"] for x in data["shopping"]} <= known
     assert {g["example"] for g in data["mercGear"]} <= known
+
+
+def test_mercenaries_wear_gear_from_these_levels(data: Row) -> None:
+    levels = {(m["act"], m["code"]): m["levels"] for m in data["mercWear"]}
+    # By hand from hireling.json, with 1.75 Strength per level: Partizan 113 from 57 at level 9,
+    # Thresher 152 from 117 at level 43, Colossus Voulge 210 from 173 at level 75.
+    assert [levels[2, code][0] for code in ("9pa", "7s8", "7vo")] == [41, 63, 97]
+    assert levels[2, "uar"] == [None, None]
+    for normal, ethereal in levels.values():
+        assert normal is None or ethereal <= normal
+
+
+def test_every_popular_item_drops_somewhere(data: Row) -> None:
+    items = {u["name"]: u for u in data["uniques"]}
+    items |= {i["name"]: i for group in data["sets"] for i in group["items"]}
+    for name in data["popularDrops"]:
+        item = items[name]
+        assert any(
+            source["level"] >= item["qlvl"] and any(d[0] == item["code"] for d in source["drops"])
+            for source in data["odds"]["sources"]
+        ), name
+
+
+def test_a_kill_never_drops_more_than_six_items() -> None:
+    game = GameData()
+    drops = Drops(game)
+    for players in (1, 4):
+        counts = ItemOdds(game, drops, players).counts("Baal (H)")
+        assert 5 < sum(counts.values()) <= 6

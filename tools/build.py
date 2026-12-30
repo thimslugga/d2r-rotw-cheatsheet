@@ -13,6 +13,7 @@ from crafting import CraftingLists
 from drops import Drops
 from gamedata import CLASS_NAMES, GAME_TABLES, GameData, read_json, ROOT
 from items import ItemLists
+import odds
 from page import breakpoints, icons, render
 from stats import StatText
 from world import WorldLists
@@ -24,7 +25,15 @@ if TYPE_CHECKING:
 
 OUTPUT = ROOT / "dist" / "index.html"
 # Curated entries that are merged into other lists.
-MERGED = {"directions", "runeChestAct", "setClasses", "shrines", "topRunewords", "skillerTiers"}
+MERGED = {
+    "directions",
+    "mercWear",
+    "runeChestAct",
+    "setClasses",
+    "shrines",
+    "topRunewords",
+    "skillerTiers",
+}
 COUNTED = ("runewords", "uniques", "sets", "bases", "cube", "areas", "zones")
 
 
@@ -51,6 +60,7 @@ def collect() -> Row:
         "classes": world.classes(),
         "xp": world.experience(),
         "mercs": world.mercenaries(),
+        "mercWear": world.mercenary_wear(),
         "skillers": world.skillers(),
         "affixes": crafting.affixes(),
         "trinkets": crafting.trinkets(),
@@ -66,6 +76,13 @@ def collect() -> Row:
         "keyChances": drops.key_chances(),
         "emptyPicks": drops.empty_picks(),
         "icons": icons(),
+    }
+    named = [*data["uniques"], *(item for group in data["sets"] for item in group["items"])]
+    wanted = {item["code"] for item in named if item["weight"]}
+    data["odds"] = {
+        "sources": odds.sources(game, drops, wanted),
+        "ratios": odds.ratios(game),
+        "bases": odds.bases(game, wanted),
     }
     art = load()
     for kind in ("uniques", "bases", "quests", "shrines", "mercs"):

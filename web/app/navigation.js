@@ -11,6 +11,7 @@ import { blockPage } from './pages/block.js';
 import { breakpointsPage } from './pages/breakpoints.js';
 import { classesPage, experiencePage, levelingPage, mercsPage } from './pages/characters.js';
 import { battlenetPage, steamPage } from './pages/clients.js';
+import { craftingPage } from './pages/crafting.js';
 import { cubePage } from './pages/cube.js';
 import { defensePage } from './pages/defense.js';
 import { dropsPage } from './pages/drops.js';
@@ -24,8 +25,12 @@ import {
   statuesPage,
   tokensPage,
 } from './pages/materials.js';
+import { keepersPage } from './pages/keepers.js';
 import { looksPage } from './pages/looks.js';
 import { mechanicsPage } from './pages/mechanics.js';
+import { magicFindGearPage } from './pages/magic-find-gear.js';
+import { magicFindPage } from './pages/magic-find.js';
+import { oddsPage } from './pages/odds.js';
 import { questsPage } from './pages/quests.js';
 import { quickPage } from './pages/quick.js';
 import { ringPage } from './pages/ring.js';
@@ -88,8 +93,11 @@ const NAV = [
       ['runewords', 'Runewords'],
       ['runebases', 'Runeword bases'],
       ['cube', 'Cube recipes and crafting'],
+      ['crafting', 'Crafting guide'],
+      ['keep', 'Magic and rare items to keep'],
       ['belts', 'Belts and potion slots'],
       ['drops', 'Magic Find and drops', 'MF'],
+      ['mfgear', 'Magic Find gear'],
       ['farming', 'Item farming'],
       ['runefarming', 'Rune farming'],
       ['vendors', 'Vendor shopping'],
@@ -99,6 +107,8 @@ const NAV = [
   [
     'Calculators',
     [
+      ['mf', 'Magic Find calculator', 'MF'],
+      ['odds', 'Drop odds'],
       ['ias', 'Attack speed calculator', 'IAS, EIAS'],
       ['hit', 'Chance to hit calculator', 'AR'],
       ['block', 'Chance to block calculator'],
@@ -158,12 +168,17 @@ const PAGES = {
   runewords: runewordsPage,
   runebases: runewordBasesPage,
   cube: cubePage,
+  crafting: craftingPage,
+  keep: keepersPage,
   belts: beltsPage,
   drops: dropsPage,
+  mfgear: magicFindGearPage,
   farming: farmingPage,
   runefarming: runeFarmingPage,
   vendors: vendorsPage,
   gambling: gamblingPage,
+  mf: magicFindPage,
+  odds: oddsPage,
   ias: attackSpeedPage,
   hit: hitPage,
   block: blockPage,

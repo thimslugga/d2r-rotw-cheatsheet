@@ -501,6 +501,13 @@ td > .stats {
 td:has(> .stats) {
   width: 56%;
 }
+/* Two columns of stats side by side, unlike the other tables. */
+.crafts td:has(> .stats) {
+  width: 27%;
+}
+.crafts td > .stats {
+  columns: auto;
+}
 .cols {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
@@ -1122,6 +1129,10 @@ span[data-tip]:hover {
   .wide-wrap:has(.stats) td:has(.stats) {
     flex-basis: 100%;
     width: auto;
+  }
+  .crafts td:has(> .stats)::before {
+    content: attr(data-h);
+    color: var(--dim);
   }
 }
 @media (prefers-reduced-motion: reduce) {

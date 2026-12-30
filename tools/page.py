@@ -112,6 +112,7 @@ def render(data: Row) -> str:
         "/*DATA*/": f"const D2={payload};",
         "/*IAS*/": source("ias.js"),
         "/*ITEMS*/": source("items.js"),
+        "/*LOOT*/": source("loot.js"),
         "/*COMBAT*/": source("combat.js"),
         "/*APP*/": bundle(WEB / "app" / "main.js"),
     }

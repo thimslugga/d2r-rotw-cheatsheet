@@ -36,6 +36,10 @@ DIFFICULTIES = ("Normal", "Nightmare", "Hell")
 # hireling.txt rows for Lord of Destruction and later. Older rows describe classic games.
 EXPANSION = 100
 MAX_LEVEL = 99
+# The hireling table counts gains per level in eighths.
+PER_LEVEL_PARTS = 8
+# Ethereal items need this much less Strength and Dexterity.
+ETHEREAL_LESS = 10
 FRAMES_PER_SECOND = 25
 # The game waits this many seconds per unit of the "reset time in minutes" column.
 SHRINE_RESET_UNIT = 48
@@ -229,6 +233,38 @@ class WorldLists:
             name = DIFFICULTIES[row["Difficulty"] - 1]
             levels[name] = min(row["Level"], levels.get(name, MAX_LEVEL))
         return list(merged.values())
+
+    def mercenary_wear(self) -> list[Row]:
+        """Return the level at which a mercenary has the attributes for each picked base.
+
+        A level is None when the attributes are never enough. Every kind of one act has the same.
+        """
+        codes = {self.game.item_name(code): code for code in self.game.items}
+        out = []
+        for act, names in self.curated["mercWear"].items():
+            for row in (self.game.items[codes[name]] for name in names):
+                levels = [self._wear_level(int(act), row, less) for less in (0, ETHEREAL_LESS)]
+                out.append({"act": int(act), "code": row["code"], "levels": levels})
+        return out
+
+    def _wear_level(self, act: int, item: Row, less: int) -> int | None:
+        """Return the first level at which the mercenary of an act can wear an item."""
+        brackets = [
+            r
+            for r in self.game.table("hireling")
+            if r.get("Version") == EXPANSION and r["Act"] == act
+        ]
+        first = max(min(r["Level"] for r in brackets), item.get("levelreq") or 0)
+        for level in range(first, MAX_LEVEL):
+            row = max((r for r in brackets if r["Level"] <= level), key=lambda r: r["Level"])
+            gained = level - row["Level"]
+            if all(
+                row[name] + gained * row[f"{name}/Lvl"] // PER_LEVEL_PARTS
+                >= (item.get(column) or 0) - less
+                for name, column in (("Str", "reqstr"), ("Dex", "reqdex"))
+            ):
+                return level
+        return None
 
     def skillers(self) -> list[Row]:
         """List the grand charms that add to one skill tree."""

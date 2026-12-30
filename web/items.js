@@ -37,10 +37,10 @@
     return null;
   }
 
-  /** The highest tier of a named affix that a magic item on this base can get. */
-  function bestAffix(affixes, name, base) {
+  /** The highest tier of a named affix that an item of this quality on this base can get. */
+  function bestAffix(affixes, name, base, quality = 'magic') {
     return affixes
-      .filter((a) => a.name === name && fits(a, base, 'magic') && lowestItemLevel(a, base))
+      .filter((a) => a.name === name && fits(a, base, quality) && lowestItemLevel(a, base))
       .toSorted((a, b) => b.level - a.level)[0];
   }
 

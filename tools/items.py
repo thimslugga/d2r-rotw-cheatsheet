@@ -63,6 +63,8 @@ CHINA_ONLY_SOURCE = "the Chinese edition only"
 ORIGINAL_SUNDER_SOURCE = (
     "terrorized Hell champions, uniques and bosses, without Reign of the Warlock"
 )
+# Only Hell Bovines drop this set, so it never competes with other set items.
+COW_SET = "Cow King's Leathers"
 # setitems.txt "add func": bonuses depend on how many set items are worn.
 BONUS_BY_COUNT = 2
 
@@ -115,6 +117,11 @@ def unique_source(row: Row) -> str | None:
     if str(row.get("prop1")).startswith("pierce-immunity-"):
         return ORIGINAL_SUNDER_SOURCE
     return None
+
+
+def drop_weight(row: Row) -> int:
+    """Return the weight of a unique or set item among those of the same base, 0 for no drop."""
+    return max(row.get("rarity") or 0, 1) if row.get("spawnable") else 0
 
 
 class ItemLists:
@@ -329,7 +336,8 @@ class ItemLists:
             if not code or not (row.get("spawnable") == 1 or source) or not row.get("lvl"):
                 continue
             stats = self.text.expand_all(numbered(row, "prop{}|par{}|min{}|max{}", 12))
-            details = {"kind": self.game.item_kind(code), "source": source}
+            weight = drop_weight(row)
+            details = {"kind": self.game.item_kind(code), "source": source, "weight": weight}
             out.append(self._item(row, code, stats) | details)
         names = [u["name"] for u in out]
         for unique, name in zip(out, names, strict=True):
@@ -355,7 +363,11 @@ class ItemLists:
             for step, lines in bonuses.items()
         ]
         source = None if row.get("spawnable") else CHINA_ONLY_SOURCE
-        return self._item(row, row["item"], stats) | {"partial": partial, "source": source}
+        return self._item(row, row["item"], stats) | {
+            "partial": partial,
+            "source": source,
+            "weight": 0 if row["set"] == COW_SET else drop_weight(row),
+        }
 
     def sets(self) -> list[Row]:
         """List the sets with their items and bonuses."""

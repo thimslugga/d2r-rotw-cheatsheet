@@ -26,8 +26,10 @@
         "D2": "readonly",
         "IAS": "readonly",
         "ITEMS": "readonly",
+        "LOOT": "readonly",
         "COMBAT": "readonly",
-        "module": "writable"
+        "module": "writable",
+        "require": "readonly"
       }
     },
     {

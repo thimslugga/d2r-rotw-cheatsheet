@@ -90,18 +90,19 @@ export function charmsPage() {
     ${sunderCharms()}`;
 }
 
-const bossPictures = (bosses) =>
-  bosses
-    .split(' or ')
-    .map((boss, i) => withPicture(itemArt(boss), (i ? 'or ' : '') + esc(boss)))
-    .join('');
+/** N of "1 in N kills", without a digit after the point once it says nothing. */
+const oneIn = (n) => numberCell(`1 in ${n < 10 ? n : Math.round(n)}`);
 
 export function tokensPage() {
-  main.innerHTML = `<h1>Token of Absolution</h1>${picture(D2.itemArt['Token of Absolution'])}<p>Resets your skill and stat points. Cube all four essences to make one. Essences drop in Hell.</p>
-    <h2>Essences</h2>${table(
-      ['Boss', 'Essence'],
-      D2.farming.essences.map(([bosses, essence]) =>
-        row([bossPictures(bosses), withPicture(itemArt(essence), esc(essence))]),
+  main.innerHTML = `<h1>Token of Absolution</h1>${picture(D2.itemArt['Token of Absolution'])}<p>Resets your skill and stat points. Cube one of each of the four essences to make it. Essences drop in Hell.</p>
+    <h2>Essences</h2><p>Kills per essence, for one player and for /players 8.</p>${table(
+      ['Boss', 'Essence', '/players 1', '/players 8'],
+      D2.bossItems.map(({ boss, essence, essenceIn }) =>
+        row([
+          withPicture(itemArt(boss), esc(boss)),
+          withPicture(itemArt(essence), esc(essence)),
+          ...essenceIn.map(oneIn),
+        ]),
       ),
     )}`;
 }
@@ -127,7 +128,23 @@ export function keysPage() {
 }
 
 export function statuesPage() {
-  main.innerHTML = `<h1>Ancient statues</h1><p>Cube all five to open the fight with the <a href="#ancients">Colossal Ancients</a>. ${D2.notes.statues}</p>${itemTable(D2.farming.statues, ['Boss', 'Statue'])}`;
+  main.innerHTML = `<h1>Ancient statues</h1><p>Cube all five to open the fight with the <a href="#ancients">Colossal Ancients</a>. ${D2.notes.statues}</p><h2>How often they drop</h2><p>Kills in Hell for the statue of that boss.</p>${table(
+    [
+      'Boss',
+      'Statue',
+      '/players 1',
+      '/players 8',
+      'Terrorized, /players 1',
+      'Terrorized, /players 8',
+    ],
+    D2.bossItems.map(({ boss, statue, statueIn, terrorIn }) =>
+      row([
+        withPicture(itemArt(boss), esc(boss)),
+        withPicture(itemArt(statue), esc(statue)),
+        ...[...statueIn, ...terrorIn].map(oneIn),
+      ]),
+    ),
+  )}<p>The first kill of a boss, for the quest, gives no statue. Andariel is the exception.</p>`;
 }
 
 export function shardsPage() {

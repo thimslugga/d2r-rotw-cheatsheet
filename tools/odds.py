@@ -38,6 +38,15 @@ BOSSES = {
     "Diablo": "diablo",
     "Baal": "baalcrab",
 }
+TERROR = "TreasureClassDesecrated(H)"
+# The essence and the statue of each act boss.
+ACT_BOSS_ITEMS = {
+    "Andariel": ("tes", "ua1"),
+    "Duriel": ("tes", "ua2"),
+    "Mephisto": ("ceh", "ua3"),
+    "Diablo": ("bet", "ua4"),
+    "Baal": ("fed", "ua5"),
+}
 # Named monsters, by their row in superuniques and the area they live in.
 NAMED = {
     "The Countess": (6, 25),
@@ -60,6 +69,7 @@ class ItemOdds:
     def __init__(self, game: GameData, drops: Drops, players: int) -> None:
         """Use the drop classes that are already read."""
         self._game, self._drops, self._players = game, drops, players
+        self._last: frozenset[str] = frozenset()
         self._bands = self._automatic_classes()
         self._single = cache(self._one_pick)
 
@@ -118,8 +128,10 @@ class ItemOdds:
             for drop, chance in chances.items():
                 counts[drop] += chance * sum(fallen)
             hit = sum(chances.values())
+            # A kill that ends the count goes no further, so it is left out of what falls next.
+            onward = sum(n for drop, n in chances.items() if drop[0] not in self._last)
             return [
-                n * (1 - hit) + before * hit
+                n * (1 - hit) + before * onward
                 for n, before in zip(fallen, [0.0, *fallen[:-1]], strict=True)
             ]
         row, modifiers = self._drops.classes[name], self._modifiers(name, above)
@@ -145,6 +157,13 @@ class ItemOdds:
         counts: dict[Drop, float] = defaultdict(float)
         self._resolve(name, (0, 0), [1.0] + [0.0] * (MOST_ITEMS - 1), counts=counts)
         return counts
+
+    def chance(self, name: str, wanted: frozenset[str]) -> float:
+        """Return the chance that one kill drops at least one of the wanted items."""
+        self._last = wanted
+        counts = self.counts(name)
+        self._last = frozenset()
+        return sum(n for drop, n in counts.items() if drop[0] in wanted)
 
 
 def _places(game: GameData, drops: Drops) -> Iterator[tuple[str, str, int]]:
@@ -177,6 +196,33 @@ def sources(game: GameData, drops: Drops, wanted: set[str]) -> list[Row]:
         found = sorted(drop for drop in counts[0] if drop[0] in wanted)
         drops_of = [[*d, [float(f"{c[d]:.{DIGITS}g}") for c in counts]] for d in found]
         out.append({"name": name, "level": level, "drops": drops_of})
+    return out
+
+
+def boss_items(game: GameData, drops: Drops) -> list[Row]:
+    """Return N of "1 in N kills" in Hell for the essence and the statue of each act boss.
+
+    Each is for one player and for /players 8. A statue also has the pair for a terrorized boss.
+    """
+    monsters = {r["Id"]: r for r in game.table("monstats") if r.get("Id")}
+    kills = [ItemOdds(game, drops, players) for players in (1, PLAYERS_8)]
+
+    def one_in(name: str, code: str) -> list[float]:
+        return [round(1 / kill.chance(name, frozenset([code])), 1) for kill in kills]
+
+    out = []
+    for name, (essence, statue) in ACT_BOSS_ITEMS.items():
+        row = monsters[BOSSES[name]]
+        out.append(
+            {
+                "boss": name,
+                "essence": game.item_name(essence),
+                "statue": game.item_name(statue),
+                "essenceIn": one_in(row[HELL], essence),
+                "statueIn": one_in(row[HELL], statue),
+                "terrorIn": one_in(row[TERROR], statue),
+            }
+        )
     return out
 
 

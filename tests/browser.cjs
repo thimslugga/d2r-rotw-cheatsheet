@@ -124,7 +124,7 @@ check('pages show their pictures', async ({ page, url }) => {
     ['affixes', 1],
     ['tokens', 10],
     ['keys', 6],
-    ['statues', 5],
+    ['statues', 10],
     ['shards', 5],
     ['pandemonium', 7],
     ['ancients', 25],

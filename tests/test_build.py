@@ -410,6 +410,16 @@ def test_a_kill_never_drops_more_than_six_items() -> None:
         assert 5 < sum(counts.values()) <= 6
 
 
+def test_a_chance_stops_at_the_first_find() -> None:
+    """Simulating 200,000 kills of Duriel gave 1 in 27.8 for his statue, 1 in 3.97 for essences."""
+    game = GameData()
+    duriel = ItemOdds(game, Drops(game), 1)
+    assert 1 / duriel.chance("Duriel (H)", frozenset(["ua2"])) == pytest.approx(27.8, rel=0.03)
+    assert 1 / duriel.chance("Duriel (H)", frozenset(["tes"])) == pytest.approx(3.97, rel=0.03)
+    # Counting goes on as before after a question about one item.
+    assert 5 < sum(duriel.counts("Duriel (H)").values()) <= 6
+
+
 def test_experience_covers_every_monster_of_an_area(data: Row) -> None:
     for area_id, monsters in data["xpAreas"]["hell"].items():
         counted = sum(count for *_, count in monsters)

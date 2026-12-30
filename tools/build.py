@@ -81,6 +81,7 @@ def collect() -> Row:
         "belts": world.belts(),
         "population": drops.population(),
         "keyChances": drops.key_chances(),
+        "bossItems": odds.boss_items(game, drops),
         "emptyPicks": drops.empty_picks(),
         "icons": icons(),
     }

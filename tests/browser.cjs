@@ -12,7 +12,7 @@ const CHECKS = [];
 const check = (name, run) => CHECKS.push({ name, run });
 
 check('every page fits every window and shows no raw values', async ({ page, url, ids }) => {
-  assert.equal(ids.length, 54);
+  assert.equal(ids.length, 55);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -525,6 +525,20 @@ check('experience calculator', async ({ page, url }) => {
     }
   await page.goto(url + '#xp');
   assert.match(await page.innerText('main'), /8\s+43%\s+36%/);
+});
+
+check('staff mod calculator', async ({ page, url }) => {
+  await page.goto(url + '#staffmods');
+  const choose = (name, label) => page.selectOption(`[name=${name}]`, { label });
+  await choose('skill1', 'Bone Spear');
+  assert.match(await page.innerText('#list .answer'), /^1 in \d/);
+  await choose('skill2', 'Bone Spirit');
+  await page.fill('[name=ilvl]', '20');
+  assert.equal(await page.innerText('#list .answer'), 'never');
+  for (const type of await page.$$eval('[name=type] option', (all) => all.map((o) => o.value))) {
+    await page.selectOption('[name=type]', type);
+    assert.doesNotMatch(await page.innerText('main'), /NaN|undefined|Infinity/, type);
+  }
 });
 
 check('drop odds', async ({ page, url }) => {

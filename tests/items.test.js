@@ -370,3 +370,101 @@ test('the ring stats of one side never exclude each other', () => {
     assert.equal(new Set(groups).size, groups.length, side);
   }
 });
+
+// Follow item-drop-spec.md section 11.8 literally and count.
+function simulateStaffMods({ fitting, ilvl, wanted }, rounds) {
+  let seed = 99;
+  const roll = (n) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
+    return Math.floor(((seed >>> 8) / 0x800000) * n);
+  };
+  const firstOver = (value, steps) => steps.find(([from]) => value >= from)[1];
+  const middle = firstOver(ilvl, [
+    [37, 5],
+    [25, 4],
+    [19, 3],
+    [12, 2],
+    [0, 1],
+  ]);
+  const draw = (known) => {
+    const steps = [
+      [81, 1],
+      [31, 0],
+      [11, -1],
+      [0, -2],
+    ];
+    const tier = Math.max(1, middle + firstOver(roll(100), steps));
+    let skill;
+    for (let i = 0; i < 6; i++) {
+      skill = 5 * (tier - 1) + roll(5);
+      if (fitting[skill] && !known.includes(skill)) return [skill, true];
+    }
+    return [skill, false];
+  };
+  const bonuses = [
+    [90, 3],
+    [60, 2],
+    [0, 1],
+  ];
+  let hits = 0;
+  for (let n = 0; n < rounds; n++) {
+    const count = firstOver(roll(100), [
+      [91, 3],
+      [71, 2],
+      [31, 1],
+      [0, 0],
+    ]);
+    const known = [];
+    const item = new Map();
+    for (let i = 0; i < count; i++) {
+      const [skill, counted] = draw(known);
+      if (counted) known.push(skill);
+      item.set(skill, firstOver(roll(100), bonuses));
+    }
+    if (wanted.every(([skill, least]) => (item.get(skill) || 0) >= least)) hits++;
+  }
+  return hits / rounds;
+}
+
+for (const [type, ilvl, wanted] of [
+  ['wand', 85, [['Bone Spear', 1]]],
+  [
+    'wand',
+    85,
+    [
+      ['Bone Spear', 1],
+      ['Bone Spirit', 1],
+    ],
+  ],
+  ['phlm', 85, [['Battle Orders', 2]]],
+  ['orb', 20, [['Fire Ball', 1]]],
+])
+  test(`staff mods follow the rule: ${type}, level ${ilvl}, ${wanted.join(' and ')}`, () => {
+    const { skills } = D2.staffMods.find((t) => t.type === type);
+    const place = (name) => skills.findIndex(([known]) => known === name);
+    const setup = {
+      fitting: skills.map(([, fits]) => Boolean(fits)),
+      ilvl,
+      wanted: wanted.map(([name, least]) => [place(name), least]),
+    };
+    const exact = ITEMS.staffChance(setup);
+    const rounds = 400000;
+    const spread = Math.sqrt((exact * (1 - exact)) / rounds);
+    assert.ok(exact > 0);
+    assert.ok(Math.abs(simulateStaffMods(setup, rounds) - exact) < 4 * spread, `${exact}`);
+  });
+
+test('level 30 skills need item level 37, and some skills never fit', () => {
+  const chance = (type, name, ilvl) => {
+    const { skills } = D2.staffMods.find((t) => t.type === type);
+    const fitting = skills.map(([, fits]) => Boolean(fits));
+    return ITEMS.staffChance({
+      fitting,
+      ilvl,
+      wanted: [[skills.findIndex(([n]) => n === name), 1]],
+    });
+  };
+  assert.equal(chance('orb', 'Frozen Orb', 36), 0);
+  assert.ok(chance('orb', 'Frozen Orb', 37) > 0);
+  assert.ok(!D2.staffMods.find((t) => t.type === 'scep').skills.find(([n]) => n === 'Smite')[1]);
+});

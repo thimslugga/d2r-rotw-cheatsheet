@@ -189,6 +189,89 @@
     );
   }
 
+  // ---- staff mods -------------------------------------------------------------
+
+  // The chance of 1, 2 and 3 skills, and of at least +1, +2 and +3.
+  const STAFF_COUNTS = [
+    [1, 0.4],
+    [2, 0.2],
+    [3, 0.09],
+  ];
+  const STAFF_LEVELS = [1, 0.4, 0.1];
+  const SKILLS_PER_TIER = 5;
+  const STAFF_TRIES = 6;
+
+  /** The skill tiers an item level can give, as [tier, chance]. Tier 1 is the first five skills. */
+  function staffTiers(ilvl) {
+    const middle = [12, 19, 25, 37].filter((level) => ilvl >= level).length + 1;
+    return [
+      [middle + 1, 0.19],
+      [middle, 0.5],
+      [Math.max(1, middle - 1), 0.2],
+      [Math.max(1, middle - 2), 0.11],
+    ];
+  }
+
+  /**
+   * The chance of each skill in one draw, as [skill, chance, counted]. The game draws again up to six
+   * times when a skill does not fit the item or is on it. Then it takes the last one anyway, and does
+   * not remember it.
+   */
+  function staffDraw(fitting, tiers, used) {
+    return tiers.flatMap(([tier, odds]) => {
+      const first = (tier - 1) * SKILLS_PER_TIER;
+      const five = Array.from({ length: SKILLS_PER_TIER }, (_, i) => first + i);
+      const good = five.filter((skill) => fitting[skill] && !used.includes(skill));
+      const allBad = (1 - good.length / SKILLS_PER_TIER) ** STAFF_TRIES;
+      return five.map((skill) =>
+        good.includes(skill)
+          ? [skill, (odds * (1 - allBad)) / good.length, true]
+          : [skill, (odds * allBad) / (SKILLS_PER_TIER - good.length), false],
+      );
+    });
+  }
+
+  /**
+   * Chance that an item has every wanted staff mod.
+   * fitting: for each skill of the class, in the game's order, whether it can be on this kind of item.
+   * wanted: [[skill, lowest bonus]], with each skill once.
+   */
+  function staffChance({ fitting, ilvl, wanted }) {
+    const tiers = staffTiers(ilvl);
+    const memo = new Map();
+    const walk = (left, used, have) => {
+      if (!left) return have.every(Boolean) ? 1 : 0;
+      const key = `${left}|${used.toSorted((a, b) => a - b)}|${have}`;
+      if (memo.has(key)) return memo.get(key);
+      let sum = 0;
+      for (const [skill, odds, counted] of staffDraw(fitting, tiers, used)) {
+        if (!odds) continue;
+        const after = counted ? [...used, skill] : used;
+        const i = wanted.findIndex(([w]) => w === skill);
+        if (i < 0) {
+          sum += odds * walk(left - 1, after, have);
+          continue;
+        }
+        const enough = STAFF_LEVELS[wanted[i][1] - 1];
+        sum += odds * enough * walk(left - 1, after, have.with(i, true));
+        sum += odds * (1 - enough) * walk(left - 1, after, have.with(i, false));
+      }
+      memo.set(key, sum);
+      return sum;
+    };
+    return STAFF_COUNTS.reduce(
+      (sum, [count, odds]) =>
+        sum +
+        odds *
+          walk(
+            count,
+            [],
+            wanted.map(() => false),
+          ),
+      0,
+    );
+  }
+
   function requiredLevel(base, quality, chosen) {
     const level = Math.max(base.level || 0, ...chosen.map((a) => a.req));
     return Math.min(98, quality === 'crafted' ? level + 10 + 3 * chosen.length : level);
@@ -328,6 +411,7 @@
   return {
     affixLevel,
     craftedLevel,
+    staffChance,
     fits,
     inRange,
     lowestItemLevel,

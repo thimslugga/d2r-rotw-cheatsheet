@@ -44,6 +44,7 @@ import { runewordsPage } from './pages/runewords.js';
 import { setsPage } from './pages/sets.js';
 import { skillsPage } from './pages/skills.js';
 import { farmingPage, gamblingPage, vendorsPage } from './pages/sources.js';
+import { staffModsPage } from './pages/staff-mods.js';
 import { uniquesPage } from './pages/uniques.js';
 import {
   ancientsPage,
@@ -120,6 +121,7 @@ const NAV = [
       ['hit', 'Chance to hit calculator', 'AR'],
       ['block', 'Chance to block calculator'],
       ['affixes', 'Affix calculator', 'magic, rare, crafted'],
+      ['staffmods', 'Staff mod calculator'],
       ['ring', 'Rare ring calculator'],
       ['defense', 'Item defense calculator'],
     ],
@@ -194,6 +196,7 @@ const PAGES = {
   hit: hitPage,
   block: blockPage,
   affixes: affixesPage,
+  staffmods: staffModsPage,
   ring: ringPage,
   defense: defensePage,
   battlenet: battlenetPage,

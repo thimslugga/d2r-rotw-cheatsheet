@@ -157,7 +157,7 @@ export function affixesPage() {
   main.innerHTML = `<h1>Affix calculator</h1><p>See what a magic, rare or crafted item can roll, and tick what you want to get the odds. If you tick several tiers of one stat, any of them counts.</p>
     <div class="form"></div><div id="odds" aria-live="polite"></div>
     <div class="bar"><input name="q" type="search" placeholder="Filter by name or stat" aria-label="Filter affixes" value="${esc(inputs.q)}"><label><input name="locked" type="checkbox"${inputs.locked ? ' checked' : ''}> Show affixes this item level cannot roll</label><button id="clear">Clear ticks</button></div><div id="list"></div>
-    <p class="dim">One roll = the chance when the game picks one prefix or one suffix. Ethereal, sockets and staff mods are separate rolls. Staff mods: 31% none, 40% one, 20% two, 9% three skills; each is +1 (60%), +2 (30%) or +3 (10%).</p>`;
+    <p class="dim">One roll = the chance when the game picks one prefix or one suffix. Ethereal, sockets and staff mods are separate rolls. Staff mods have their own <a href="#staffmods">calculator</a>.</p>`;
   const form = $('.form');
   const draw = () => drawResults(inputs);
   const drawForm = () => {

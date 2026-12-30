@@ -17,6 +17,7 @@ from items import ItemLists
 import odds
 from page import breakpoints, icons, render
 from skills import Skills
+from staffmods import staff_mods
 from stats import StatText
 from world import WorldLists
 
@@ -70,6 +71,7 @@ def collect() -> Row:
         "skills": Skills(game).skills(),
         "skillers": world.skillers(),
         "affixes": crafting.affixes(),
+        "staffMods": staff_mods(game),
         "trinkets": crafting.trinkets(),
         "areas": world.areas(),
         "zones": world.zones(),

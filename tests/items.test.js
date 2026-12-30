@@ -371,6 +371,31 @@ test('the ring stats of one side never exclude each other', () => {
   }
 });
 
+test('a minimum value counts only the rolls that reach it', () => {
+  const setup = { base: base('rin'), quality: 'rare', ilvl: 90, prefixes, suffixes };
+  const life = suffixes.find(
+    (a) => a.text === '+[31-40] to Life' && ITEMS.fits(a, setup.base, 'rare'),
+  );
+  assert.ok(life);
+  const chosen = new Set([life.id]);
+  const at = (value) =>
+    ITEMS.chance({ ...setup, chosen, least: { [ITEMS.groupKey(life)]: value } });
+  const any = ITEMS.chance({ ...setup, chosen });
+  assert.equal(at(31), any);
+  // 36 to 40 is half of the ten values, and 40 is one of them.
+  assert.ok(Math.abs(at(36) / any - 0.5) < 1e-9);
+  assert.ok(Math.abs(at(40) / any - 0.1) < 1e-9);
+  assert.equal(at(41), 0);
+});
+
+test('only affixes with one number have a range', () => {
+  const range = (text) => ITEMS.rollRange({ text });
+  assert.deepEqual(range('Cold Resist +[21-30]%'), [21, 30]);
+  assert.deepEqual(range('+10% Faster Cast Rate'), [10, 10]);
+  assert.equal(range('Adds 1-[27-58] Lightning Damage'), null);
+  assert.equal(range('Hit Blinds Target'), null);
+});
+
 // Follow item-drop-spec.md section 11.8 literally and count.
 function simulateStaffMods({ fitting, ilvl, wanted }, rounds) {
   let seed = 99;

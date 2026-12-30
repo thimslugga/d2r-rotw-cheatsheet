@@ -23,6 +23,7 @@ const DEFAULTS = {
   chosen: [],
   q: '',
   locked: false,
+  least: {},
 };
 // Below this chance a percentage says less than "1 in N".
 const TINY = 0.0001;
@@ -104,11 +105,48 @@ function strictestPerGroup(affixes) {
   return [...strictest.values()];
 }
 
-function oddsText({ base, quality, ilvl, picked }) {
+/** The picked affixes of one stat that roll a single number, as one entry with the whole range. */
+function rolledStats(picked) {
+  const stats = new Map();
+  for (const affix of picked) {
+    const range = ITEMS.rollRange(affix);
+    const text = affix.text.replace(/\[?\d+(?:-\d+\])?/, 'X');
+    const key = ITEMS.groupKey(affix);
+    const known = stats.get(key);
+    if (!known) stats.set(key, { key, text, range });
+    else if (known.range && range && known.text === text)
+      known.range = [Math.min(known.range[0], range[0]), Math.max(known.range[1], range[1])];
+    else known.range = null;
+  }
+  return [...stats.values()].filter(({ range }) => range && range[0] < range[1]);
+}
+
+const leastFields = (picked, least) =>
+  rolledStats(picked)
+    .map(({ key, text, range: [low, high] }) =>
+      numberField(key, `Lowest X for ${esc(text)}`, {
+        value: least[key] || low,
+        min: low,
+        max: high,
+      }),
+    )
+    .join('');
+
+/** The lowest value wanted for each stat that has a field. */
+const leastWanted = (picked, least) =>
+  Object.fromEntries(
+    rolledStats(picked).map(({ key, range: [low, high] }) => [
+      key,
+      wholeNumber(least[key] || low, low, high),
+    ]),
+  );
+
+function oddsText({ base, quality, ilvl, picked }, saved) {
   if (!picked.length) return '<p>Tick one or more affixes for the odds.</p>';
   const { prefixes, suffixes } = D2.affixes;
   const wanted = new Set(picked.map((a) => a.id));
-  const chance = ITEMS.chance({ base, quality, ilvl, prefixes, suffixes, chosen: wanted });
+  const least = leastWanted(picked, saved);
+  const chance = ITEMS.chance({ base, quality, ilvl, prefixes, suffixes, chosen: wanted, least });
   if (chance === 0)
     return '<p class="answer">These cannot be on one item.</p><p>An item holds at most one affix from each stat group, three prefixes and three suffixes (one of each if magic).</p>';
   const percent = chance < TINY ? '' : ` (${(100 * chance).toPrecision(3)}%)`;
@@ -125,7 +163,10 @@ function drawResults(inputs) {
   const { prefixes, suffixes } = D2.affixes;
   $('#list').innerHTML =
     `<div class="cols two">${affixSection('Prefixes', prefixes, setup, filter)}${affixSection('Suffixes', suffixes, setup, filter)}</div>${automaticAffixes(setup)}`;
-  $('#odds').innerHTML = withPicture(itemArt(setup.base.name), levelText(setup) + oddsText(setup));
+  $('#odds').innerHTML = withPicture(
+    itemArt(setup.base.name),
+    levelText(setup) + oddsText(setup, inputs.least),
+  );
   save();
 }
 
@@ -154,23 +195,32 @@ function formFields(inputs) {
 
 export function affixesPage() {
   const inputs = savedInputs('affix', DEFAULTS);
-  main.innerHTML = `<h1>Affix calculator</h1><p>See what a magic, rare or crafted item can roll, and tick what you want to get the odds. If you tick several tiers of one stat, any of them counts.</p>
+  main.innerHTML = `<h1>Affix calculator</h1><p>See what a magic, rare or crafted item can roll, and tick what you want to get the odds. If you tick several tiers of one stat, any of them counts. Then set the lowest value you would accept.</p>
     <div class="form"></div><div id="odds" aria-live="polite"></div>
+    <div class="form" id="least"></div>
     <div class="bar"><input name="q" type="search" placeholder="Filter by name or stat" aria-label="Filter affixes" value="${esc(inputs.q)}"><label><input name="locked" type="checkbox"${inputs.locked ? ' checked' : ''}> Show affixes this item level cannot roll</label><button id="clear">Clear ticks</button></div><div id="list"></div>
     <p class="dim">One roll = the chance when the game picks one prefix or one suffix. Ethereal, sockets and staff mods are separate rolls. Staff mods have their own <a href="#staffmods">calculator</a>.</p>`;
   const form = $('.form');
-  const draw = () => drawResults(inputs);
+  const draw = () => {
+    $('#least').innerHTML = leastFields(rollSetup(inputs).picked, inputs.least);
+    drawResults(inputs);
+  };
   const drawForm = () => {
     form.innerHTML = formFields(inputs);
     draw();
   };
   onFormInput(form, inputs, { drawForm, drawResults: draw });
+  $('#least').addEventListener('input', (e) => {
+    inputs.least[e.target.name] = e.target.value;
+    drawResults(inputs);
+  });
   $('.bar').addEventListener('input', (e) => {
     inputs[e.target.name] = fieldValue(e.target);
     draw();
   });
   $('#clear').addEventListener('click', () => {
     inputs.chosen = [];
+    inputs.least = {};
     draw();
   });
   $('#list').addEventListener('change', (e) => {

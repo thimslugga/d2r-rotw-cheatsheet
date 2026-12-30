@@ -564,6 +564,19 @@ check('affix calculator', async ({ page, url }) => {
   }
   await page.fill('[name=clvl]', '');
   assert.doesNotMatch(await page.innerText('main'), /NaN|undefined|Infinity/);
+  // A higher minimum makes the affix rarer, and clearing the ticks removes the field.
+  await page.click('#clear');
+  await page.selectOption('[name=quality]', 'rare');
+  await page.fill('.bar [name=q]', 'cold resist');
+  await page.check('#list [data-affix]');
+  const odds = async () =>
+    Number((await page.innerText('#odds .answer')).match(/1 in ([\d,]+)/)[1].replaceAll(',', ''));
+  const any = await odds();
+  const least = page.locator('#least input');
+  await least.fill(await least.getAttribute('max'));
+  assert.ok((await odds()) > any);
+  await page.click('#clear');
+  assert.equal(await least.count(), 0);
   for (const c of await page.$$eval('[name=code] option', (o) =>
     o.map((x) => x.value).filter((_, i) => i % 7 === 0),
   )) {

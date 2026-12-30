@@ -1905,6 +1905,17 @@ span[data-tip]:hover {
 
   const inRange = (affix, alvl) => affix.level <= alvl && (!affix.max || alvl <= affix.max);
 
+  /** The values an affix rolls, as [lowest, highest], or null when its text has more than one number. */
+  function rollRange(affix) {
+    const numbers = affix.text.match(/\[\d+-\d+\]|\d+/g) || [];
+    if (numbers.length !== 1) return null;
+    const [low, high = low] = numbers[0].match(/\d+/g).map(Number);
+    return [low, high];
+  }
+
+  /** One name for the affixes of which an item has at most one. Both tables number their groups. */
+  const groupKey = (affix) => affix.id[0] + affix.group;
+
   /** Lowest item level that gives this affix on this base, or null when its level window can never be met. */
   function lowestItemLevel(affix, base) {
     for (let i = 1; i <= 99; i++) if (inRange(affix, affixLevel(base, i))) return i;
@@ -2030,12 +2041,20 @@ span[data-tip]:hover {
     );
   }
 
-  function grouped(pool, base, chosen) {
+  /** How often an affix rolls at least the wanted value. Every value of its range is equally likely. */
+  function shareAtLeast(affix, least) {
+    const range = rollRange(affix);
+    if (!range || !least) return 1;
+    const [low, high] = range;
+    return Math.max(0, high - Math.max(low, least) + 1) / (high - low + 1);
+  }
+
+  function grouped(pool, base, { chosen, least }) {
     const groups = new Map();
     for (const a of pool) {
       const g = groups.get(a.group) || [0, 0];
       g[0] += weight(a, base);
-      if (chosen.has(a.id)) g[1] += weight(a, base);
+      if (chosen.has(a.id)) g[1] += weight(a, base) * shareAtLeast(a, least[groupKey(a)]);
       groups.set(a.group, g);
     }
     return [...groups.values()];
@@ -2043,18 +2062,22 @@ span[data-tip]:hover {
 
   /**
    * Chance that one item of this quality has every chosen affix. Several choices in one group count as "any of these".
+   * least: { group key: lowest value that counts }, for the affixes with a single range.
    * The game gives the last eligible row one extra point of weight; that is left out, and is far below 1%.
    */
-  function chance({ base, quality, ilvl, prefixes, suffixes, chosen }) {
+  function chance({ base, quality, ilvl, prefixes, suffixes, chosen, least = {} }) {
     const alvl = affixLevel(base, ilvl);
     const open = (list) =>
       grouped(
         list.filter((a) => fits(a, base, quality) && inRange(a, alvl)),
         base,
-        chosen,
+        { chosen, least },
       );
     const p = open(prefixes),
       s = open(suffixes);
+    const wanted = [...prefixes, ...suffixes].filter((a) => chosen.has(a.id)).map(groupKey);
+    // A wanted value that no chosen affix can reach.
+    if ([...p, ...s].filter(([, want]) => want).length < new Set(wanted).size) return 0;
     const memo = { p: {}, s: {} };
     const side = (key, groups, n) => (memo[key][n] ??= hitAll(groups, n));
     return splits({ quality, base, ilvl, prefixGroups: p.length, suffixGroups: s.length }).reduce(
@@ -2285,6 +2308,8 @@ span[data-tip]:hover {
   return {
     affixLevel,
     craftedLevel,
+    groupKey,
+    rollRange,
     staffChance,
     fits,
     inRange,
@@ -3075,6 +3100,7 @@ const DEFAULTS = {
   chosen: [],
   q: '',
   locked: false,
+  least: {},
 };
 // Below this chance a percentage says less than "1 in N".
 const TINY = 0.0001;
@@ -3156,11 +3182,48 @@ function strictestPerGroup(affixes) {
   return [...strictest.values()];
 }
 
-function oddsText({ base, quality, ilvl, picked }) {
+/** The picked affixes of one stat that roll a single number, as one entry with the whole range. */
+function rolledStats(picked) {
+  const stats = new Map();
+  for (const affix of picked) {
+    const range = ITEMS.rollRange(affix);
+    const text = affix.text.replace(/\[?\d+(?:-\d+\])?/, 'X');
+    const key = ITEMS.groupKey(affix);
+    const known = stats.get(key);
+    if (!known) stats.set(key, { key, text, range });
+    else if (known.range && range && known.text === text)
+      known.range = [Math.min(known.range[0], range[0]), Math.max(known.range[1], range[1])];
+    else known.range = null;
+  }
+  return [...stats.values()].filter(({ range }) => range && range[0] < range[1]);
+}
+
+const leastFields = (picked, least) =>
+  rolledStats(picked)
+    .map(({ key, text, range: [low, high] }) =>
+      numberField(key, `Lowest X for ${esc(text)}`, {
+        value: least[key] || low,
+        min: low,
+        max: high,
+      }),
+    )
+    .join('');
+
+/** The lowest value wanted for each stat that has a field. */
+const leastWanted = (picked, least) =>
+  Object.fromEntries(
+    rolledStats(picked).map(({ key, range: [low, high] }) => [
+      key,
+      wholeNumber(least[key] || low, low, high),
+    ]),
+  );
+
+function oddsText({ base, quality, ilvl, picked }, saved) {
   if (!picked.length) return '<p>Tick one or more affixes for the odds.</p>';
   const { prefixes, suffixes } = D2.affixes;
   const wanted = new Set(picked.map((a) => a.id));
-  const chance = ITEMS.chance({ base, quality, ilvl, prefixes, suffixes, chosen: wanted });
+  const least = leastWanted(picked, saved);
+  const chance = ITEMS.chance({ base, quality, ilvl, prefixes, suffixes, chosen: wanted, least });
   if (chance === 0)
     return '<p class="answer">These cannot be on one item.</p><p>An item holds at most one affix from each stat group, three prefixes and three suffixes (one of each if magic).</p>';
   const percent = chance < TINY ? '' : ` (${(100 * chance).toPrecision(3)}%)`;
@@ -3177,7 +3240,10 @@ function drawResults(inputs) {
   const { prefixes, suffixes } = D2.affixes;
   $('#list').innerHTML =
     `<div class="cols two">${affixSection('Prefixes', prefixes, setup, filter)}${affixSection('Suffixes', suffixes, setup, filter)}</div>${automaticAffixes(setup)}`;
-  $('#odds').innerHTML = withPicture(itemArt(setup.base.name), levelText(setup) + oddsText(setup));
+  $('#odds').innerHTML = withPicture(
+    itemArt(setup.base.name),
+    levelText(setup) + oddsText(setup, inputs.least),
+  );
   save();
 }
 
@@ -3206,23 +3272,32 @@ function formFields(inputs) {
 
 function affixesPage() {
   const inputs = savedInputs('affix', DEFAULTS);
-  main.innerHTML = `<h1>Affix calculator</h1><p>See what a magic, rare or crafted item can roll, and tick what you want to get the odds. If you tick several tiers of one stat, any of them counts.</p>
+  main.innerHTML = `<h1>Affix calculator</h1><p>See what a magic, rare or crafted item can roll, and tick what you want to get the odds. If you tick several tiers of one stat, any of them counts. Then set the lowest value you would accept.</p>
     <div class="form"></div><div id="odds" aria-live="polite"></div>
+    <div class="form" id="least"></div>
     <div class="bar"><input name="q" type="search" placeholder="Filter by name or stat" aria-label="Filter affixes" value="${esc(inputs.q)}"><label><input name="locked" type="checkbox"${inputs.locked ? ' checked' : ''}> Show affixes this item level cannot roll</label><button id="clear">Clear ticks</button></div><div id="list"></div>
     <p class="dim">One roll = the chance when the game picks one prefix or one suffix. Ethereal, sockets and staff mods are separate rolls. Staff mods have their own <a href="#staffmods">calculator</a>.</p>`;
   const form = $('.form');
-  const draw = () => drawResults(inputs);
+  const draw = () => {
+    $('#least').innerHTML = leastFields(rollSetup(inputs).picked, inputs.least);
+    drawResults(inputs);
+  };
   const drawForm = () => {
     form.innerHTML = formFields(inputs);
     draw();
   };
   onFormInput(form, inputs, { drawForm, drawResults: draw });
+  $('#least').addEventListener('input', (e) => {
+    inputs.least[e.target.name] = e.target.value;
+    drawResults(inputs);
+  });
   $('.bar').addEventListener('input', (e) => {
     inputs[e.target.name] = fieldValue(e.target);
     draw();
   });
   $('#clear').addEventListener('click', () => {
     inputs.chosen = [];
+    inputs.least = {};
     draw();
   });
   $('#list').addEventListener('change', (e) => {

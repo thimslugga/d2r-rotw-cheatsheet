@@ -17,7 +17,7 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 - Mana regeneration: a calculator, and the gear that brings mana back
 - Experience: a calculator for a full clear of every area, terror zones included, and the level penalties
 - Crafting guide, and magic and rare items players keep, with the levels they need
-- Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
+- Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes and values you want
 - Staff mod calculator: the odds of bonuses to single skills on wands, orbs, claws and the rest
 - Rare ring value by the original 6-point table, with two other rules to choose from
 - Area levels, map directions, Hell immunities, terror zone groups, Heralds, Colossal Ancients, ubers, and a speedrun route

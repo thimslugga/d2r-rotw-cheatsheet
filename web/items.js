@@ -31,6 +31,17 @@
 
   const inRange = (affix, alvl) => affix.level <= alvl && (!affix.max || alvl <= affix.max);
 
+  /** The values an affix rolls, as [lowest, highest], or null when its text has more than one number. */
+  function rollRange(affix) {
+    const numbers = affix.text.match(/\[\d+-\d+\]|\d+/g) || [];
+    if (numbers.length !== 1) return null;
+    const [low, high = low] = numbers[0].match(/\d+/g).map(Number);
+    return [low, high];
+  }
+
+  /** One name for the affixes of which an item has at most one. Both tables number their groups. */
+  const groupKey = (affix) => affix.id[0] + affix.group;
+
   /** Lowest item level that gives this affix on this base, or null when its level window can never be met. */
   function lowestItemLevel(affix, base) {
     for (let i = 1; i <= 99; i++) if (inRange(affix, affixLevel(base, i))) return i;
@@ -156,12 +167,20 @@
     );
   }
 
-  function grouped(pool, base, chosen) {
+  /** How often an affix rolls at least the wanted value. Every value of its range is equally likely. */
+  function shareAtLeast(affix, least) {
+    const range = rollRange(affix);
+    if (!range || !least) return 1;
+    const [low, high] = range;
+    return Math.max(0, high - Math.max(low, least) + 1) / (high - low + 1);
+  }
+
+  function grouped(pool, base, { chosen, least }) {
     const groups = new Map();
     for (const a of pool) {
       const g = groups.get(a.group) || [0, 0];
       g[0] += weight(a, base);
-      if (chosen.has(a.id)) g[1] += weight(a, base);
+      if (chosen.has(a.id)) g[1] += weight(a, base) * shareAtLeast(a, least[groupKey(a)]);
       groups.set(a.group, g);
     }
     return [...groups.values()];
@@ -169,18 +188,22 @@
 
   /**
    * Chance that one item of this quality has every chosen affix. Several choices in one group count as "any of these".
+   * least: { group key: lowest value that counts }, for the affixes with a single range.
    * The game gives the last eligible row one extra point of weight; that is left out, and is far below 1%.
    */
-  function chance({ base, quality, ilvl, prefixes, suffixes, chosen }) {
+  function chance({ base, quality, ilvl, prefixes, suffixes, chosen, least = {} }) {
     const alvl = affixLevel(base, ilvl);
     const open = (list) =>
       grouped(
         list.filter((a) => fits(a, base, quality) && inRange(a, alvl)),
         base,
-        chosen,
+        { chosen, least },
       );
     const p = open(prefixes),
       s = open(suffixes);
+    const wanted = [...prefixes, ...suffixes].filter((a) => chosen.has(a.id)).map(groupKey);
+    // A wanted value that no chosen affix can reach.
+    if ([...p, ...s].filter(([, want]) => want).length < new Set(wanted).size) return 0;
     const memo = { p: {}, s: {} };
     const side = (key, groups, n) => (memo[key][n] ??= hitAll(groups, n));
     return splits({ quality, base, ilvl, prefixGroups: p.length, suffixGroups: s.length }).reduce(
@@ -411,6 +434,8 @@
   return {
     affixLevel,
     craftedLevel,
+    groupKey,
+    rollRange,
     staffChance,
     fits,
     inRange,

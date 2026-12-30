@@ -657,14 +657,15 @@ tr.off td {
 }
 
 /* Quality and damage colors, as in the game */
-.unique {
+.unique,
+.runeword {
   color: var(--unique);
 }
 .set {
   color: var(--set);
 }
 .rune,
-.runeword {
+.crafted {
   color: var(--rune);
 }
 .magic {

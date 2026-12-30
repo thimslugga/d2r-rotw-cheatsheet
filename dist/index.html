@@ -665,14 +665,15 @@ tr.off td {
 }
 
 /* Quality and damage colors, as in the game */
-.unique {
+.unique,
+.runeword {
   color: var(--unique);
 }
 .set {
   color: var(--set);
 }
 .rune,
-.runeword {
+.crafted {
   color: var(--rune);
 }
 .magic {
@@ -2516,6 +2517,9 @@ const icon = (key, alt = '') =>
   D2.icons[key] ? `<img class="icon" src="${D2.icons[key]}" alt="${esc(alt)}">` : '';
 const rune = (name, dimmed, plain) =>
   `<span class="r rune${dimmed ? ' no' : ''}"${plain ? '' : ` data-tip="r:${name}"`}>${icon('rune-' + name.toLowerCase())} ${name}</span>`;
+/** Text with the names of its runes in their color. */
+const runeNames = (text) =>
+  esc(text).replaceAll(/\b[A-Z][a-z]+ Runes?\b/g, '<span class="rune">$&</span>');
 const stats = (lines) =>
   `<ul class="stats">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
 const tag = (t) =>
@@ -2594,7 +2598,7 @@ const immune = (types) => types.map((t) => `<span class="${t}">${t}</span>`).joi
 
 /** The same text as value and label, for a list of select options. */
 const sameLabels = (list) => list.map((x) => [x, x]);
-return { TIER, className, icon, rune, stats, tag, colorDamage, table, row, numberCell, options, textTable, blobUrl, picture, withPicture, framed, itemArt, itemTable, link, bullets, section, labelCells, immune, sameLabels };
+return { TIER, className, icon, rune, runeNames, stats, tag, colorDamage, table, row, numberCell, options, textTable, blobUrl, picture, withPicture, framed, itemArt, itemTable, link, bullets, section, labelCells, immune, sameLabels };
 })();
 const module2 = (() => {
 // What this browser remembers: owned runes, starred runewords and calculator inputs.
@@ -3913,7 +3917,7 @@ return { itemPicture, ingredientPictures };
 const module19 = (() => {
 const { affixGoal } = module17;
 const { esc, main } = module0;
-const { labelCells, numberCell, row, stats, table, textTable } = module1;
+const { labelCells, numberCell, row, runeNames, stats, table, textTable } = module1;
 const { ingredientPictures } = module18;
 // Crafting guide: how it works, the levels it needs, and what to craft.
 
@@ -3957,7 +3961,7 @@ function craftRow(craft) {
   const goal = affixGoal(craft, 'crafted');
   const recipe = D2.cube.find((c) => c.out === craft.recipe);
   return row([
-    `<b>${esc(craft.recipe)}</b><br><span class="dim">${esc(craft.why)}</span>${ingredientPictures(recipe.in)}${esc(recipe.in)}`,
+    `<b class="crafted">${esc(craft.recipe)}</b><br><span class="dim">${esc(craft.why)}</span>${ingredientPictures(recipe.in)}${runeNames(recipe.in)}`,
     stats(recipe.mods),
     stats(goal.affixes.map((a) => `${a.text} (${a.name})`)),
     numberCell(goal.itemLevel),
@@ -3981,11 +3985,13 @@ return { craftingPage };
 })();
 const module20 = (() => {
 const { esc } = module0;
-const { framed, options, row, table } = module1;
+const { framed, options, row, runeNames, table } = module1;
 const { ingredientPictures, itemPicture } = module18;
 const { SEARCH_FIELD, filteredList, listShell, matches } = module4;
 // Horadric Cube recipes.
 
+
+const isCraft = (group) => group.startsWith('Crafting');
 
 /** One group of recipes. The last column is there only when a recipe adds something. */
 function recipeTable(recipes) {
@@ -3994,10 +4000,10 @@ function recipeTable(recipes) {
     ['Put in', 'Get', ...(adds ? ['Adds'] : [])],
     recipes.map((r) =>
       row([
-        ingredientPictures(r.in) + esc(r.in),
+        ingredientPictures(r.in) + runeNames(r.in),
         framed(
           itemPicture(r.out),
-          `<b>${esc(r.out)}</b>${r.note ? ` <span class="tag">${r.note}</span>` : ''}`,
+          `<b${isCraft(r.group) ? ' class="crafted"' : ''}>${runeNames(r.out)}</b>${r.note ? ` <span class="tag">${r.note}</span>` : ''}`,
         ),
         ...(adds ? [r.mods.map(esc).join('<br>')] : []),
       ]),
@@ -4020,7 +4026,7 @@ function cubePage(query) {
       );
       const by = groups.filter((g) => rows.some((r) => r.group === g));
       const note = (g) =>
-        g.startsWith('Crafting')
+        isCraft(g)
           ? '<p class="dim">Works with the exceptional and elite versions of the base too. Crafted item level = half your level + half the item\'s level. Affixes at item level 1-30: 1 to 4, 31-50: 2 to 4, 51-70: 3 or 4, 71+: always 4.</p>'
           : '';
       return [

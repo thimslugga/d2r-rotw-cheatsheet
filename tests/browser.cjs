@@ -167,6 +167,26 @@ check('every monster on the odds page has a picture', async ({ page, url }) => {
   assert.equal(await rows.locator('.art').count(), names.length);
 });
 
+check('runewords are gold, crafted items and runes orange', async ({ page, url }) => {
+  const color = (selector) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).color);
+  await page.goto(url + '#uniques');
+  const gold = await color('main .unique');
+  await page.goto(url + '#runes');
+  const orange = await color('main .rune');
+  assert.notEqual(gold, orange);
+  await page.goto(url + '#runebases');
+  assert.equal(await color('main .runeword'), gold);
+  for (const id of ['cube/Crafting', 'crafting']) {
+    await page.goto(`${url}#${id}`);
+    assert.equal(await color('main .crafted'), orange, id);
+    assert.equal(await color('main td .rune'), orange, id);
+  }
+});
+
 check('valuable charms', async ({ page, url }) => {
   await page.goto(url + '#charms');
   const charms = await page.innerText('main');

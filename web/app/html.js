@@ -9,6 +9,9 @@ export const icon = (key, alt = '') =>
   D2.icons[key] ? `<img class="icon" src="${D2.icons[key]}" alt="${esc(alt)}">` : '';
 export const rune = (name, dimmed, plain) =>
   `<span class="r rune${dimmed ? ' no' : ''}"${plain ? '' : ` data-tip="r:${name}"`}>${icon('rune-' + name.toLowerCase())} ${name}</span>`;
+/** Text with the names of its runes in their color. */
+export const runeNames = (text) =>
+  esc(text).replaceAll(/\b[A-Z][a-z]+ Runes?\b/g, '<span class="rune">$&</span>');
 export const stats = (lines) =>
   `<ul class="stats">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
 export const tag = (t) =>

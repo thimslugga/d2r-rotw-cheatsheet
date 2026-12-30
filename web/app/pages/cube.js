@@ -1,9 +1,11 @@
 // Horadric Cube recipes.
 
 import { esc } from '../dom.js';
-import { framed, options, row, table } from '../html.js';
+import { framed, options, row, runeNames, table } from '../html.js';
 import { ingredientPictures, itemPicture } from '../ingredients.js';
 import { SEARCH_FIELD, filteredList, listShell, matches } from '../lists.js';
+
+const isCraft = (group) => group.startsWith('Crafting');
 
 /** One group of recipes. The last column is there only when a recipe adds something. */
 function recipeTable(recipes) {
@@ -12,10 +14,10 @@ function recipeTable(recipes) {
     ['Put in', 'Get', ...(adds ? ['Adds'] : [])],
     recipes.map((r) =>
       row([
-        ingredientPictures(r.in) + esc(r.in),
+        ingredientPictures(r.in) + runeNames(r.in),
         framed(
           itemPicture(r.out),
-          `<b>${esc(r.out)}</b>${r.note ? ` <span class="tag">${r.note}</span>` : ''}`,
+          `<b${isCraft(r.group) ? ' class="crafted"' : ''}>${runeNames(r.out)}</b>${r.note ? ` <span class="tag">${r.note}</span>` : ''}`,
         ),
         ...(adds ? [r.mods.map(esc).join('<br>')] : []),
       ]),
@@ -38,7 +40,7 @@ export function cubePage(query) {
       );
       const by = groups.filter((g) => rows.some((r) => r.group === g));
       const note = (g) =>
-        g.startsWith('Crafting')
+        isCraft(g)
           ? '<p class="dim">Works with the exceptional and elite versions of the base too. Crafted item level = half your level + half the item\'s level. Affixes at item level 1-30: 1 to 4, 31-50: 2 to 4, 51-70: 3 or 4, 71+: always 4.</p>'
           : '';
       return [

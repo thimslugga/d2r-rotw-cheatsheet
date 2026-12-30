@@ -2,7 +2,7 @@
 
 import { affixGoal } from '../affix-goals.js';
 import { esc, main } from '../dom.js';
-import { labelCells, numberCell, row, stats, table, textTable } from '../html.js';
+import { labelCells, numberCell, row, runeNames, stats, table, textTable } from '../html.js';
 import { ingredientPictures } from '../ingredients.js';
 
 // From this item level a crafted item always has four affixes.
@@ -44,7 +44,7 @@ function craftRow(craft) {
   const goal = affixGoal(craft, 'crafted');
   const recipe = D2.cube.find((c) => c.out === craft.recipe);
   return row([
-    `<b>${esc(craft.recipe)}</b><br><span class="dim">${esc(craft.why)}</span>${ingredientPictures(recipe.in)}${esc(recipe.in)}`,
+    `<b class="crafted">${esc(craft.recipe)}</b><br><span class="dim">${esc(craft.why)}</span>${ingredientPictures(recipe.in)}${runeNames(recipe.in)}`,
     stats(recipe.mods),
     stats(goal.affixes.map((a) => `${a.text} (${a.name})`)),
     numberCell(goal.itemLevel),

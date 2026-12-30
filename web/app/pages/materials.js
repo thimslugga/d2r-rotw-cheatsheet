@@ -85,7 +85,7 @@ export function charmsPage() {
     <h2>Original unique charms</h2><p>These three are older than Diablo II: Resurrected. You can carry one of each.</p><ul>
       <li><b>Gheed's Fortune:</b> added in patch 1.10 (October 2003). It is an ordinary drop from any monster that drops item level 70 or higher.</li>
       <li><b>Annihilus:</b> added in patch 1.10 (October 2003). Kill the <a href="#clone">Diablo Clone</a> in Hell.</li>
-      <li><b>Hellfire Torch:</b> added in patch 1.11 (August 2005). Finish the <a href="#pandemonium">Pandemonium event</a> in Hell. The class it gives skills to is random.</li>
+      <li><b>Hellfire Torch:</b> added in patch 1.11 (August 2005). Finish the <a href="#pandemonium">Pandemonium Event</a> in Hell. The class it gives skills to is random.</li>
     </ul>${uniqueCards((u) => ['Annihilus', 'Hellfire Torch', "Gheed's Fortune"].includes(u.name))}
     ${sunderCharms()}`;
 }
@@ -121,7 +121,7 @@ const keyTable = (keys) =>
 
 export function keysPage() {
   const { keys, organs } = D2.farming.pandemonium;
-  main.innerHTML = `<h1>Keys and organs</h1><p>They lead to the end of the <a href="#pandemonium">Pandemonium event</a>, which drops the Hellfire Torch. All of them drop in Hell.</p><div class="cols two">
+  main.innerHTML = `<h1>Keys and organs</h1><p>They lead to the end of the <a href="#pandemonium">Pandemonium Event</a>, which drops the Hellfire Torch. All of them drop in Hell.</p><div class="cols two">
     ${section('Keys', '<p>Cube three different keys in Harrogath to open one random portal.</p>' + keyTable(keys))}
     ${section('Organs', '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>' + itemTable(organs, ['Portal', 'Boss', 'Get']))}</div>`;
 }

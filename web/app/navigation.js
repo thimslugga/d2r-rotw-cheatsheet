@@ -75,9 +75,9 @@ const NAV = [
       ['quests', 'Quests and rewards'],
       ['shrines', 'Shrines'],
       ['terror', 'Terror zones', 'TZs'],
-      ['clone', 'Diablo Clone'],
-      ['pandemonium', 'Pandemonium event'],
-      ['ancients', 'Colossal Ancients'],
+      ['clone', 'Diablo Clone Event'],
+      ['pandemonium', 'Pandemonium Event'],
+      ['ancients', 'Colossal Ancients Event'],
     ],
   ],
   [

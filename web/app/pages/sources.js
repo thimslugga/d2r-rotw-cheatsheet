@@ -77,12 +77,13 @@ export function gamblingPage() {
   )}${section(
     'Worth gambling for',
     table(
-      SHOPPING_HEAD.slice(0, -1),
+      ['Item', 'Look for', 'Item level', 'Your level'],
       D2.shopping
         .filter((x) => x.group === GAMBLE)
         .map((x) =>
           row([
             withPicture(itemArt(x.picture), esc(x.item)),
+            esc(x.want),
             numberCell(x.ilvl),
             numberCell(x.level),
           ]),

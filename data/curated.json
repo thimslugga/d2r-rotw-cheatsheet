@@ -589,7 +589,8 @@
       "where": "Nightmare and Hell"
     },
     {
-      "item": "Amulet, +2 class skills",
+      "item": "Amulet",
+      "want": "+2 class skills",
       "group": "Gamble",
       "picture": "Amulet",
       "ilvl": "90",
@@ -597,7 +598,8 @@
       "where": ""
     },
     {
-      "item": "Circlet, +2 class skills",
+      "item": "Circlet",
+      "want": "+2 class skills",
       "group": "Gamble",
       "picture": "Circlet",
       "ilvl": "87",
@@ -605,7 +607,8 @@
       "where": ""
     },
     {
-      "item": "Coronet, +2 class skills",
+      "item": "Coronet",
+      "want": "+2 class skills",
       "group": "Gamble",
       "picture": "Coronet",
       "ilvl": "82",

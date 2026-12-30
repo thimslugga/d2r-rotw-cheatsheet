@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 43);
+  assert.equal(ids.length, 45);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -229,6 +229,22 @@ const shots = process.argv[3];
   await page.waitForSelector('.parts .icon');
   const fits = await page.$$eval('.icon', (all) => all.map((i) => getComputedStyle(i).objectFit));
   assert.deepEqual([...new Set(fits)], ['contain']);
+
+  await page.goto(url + '#battlenet');
+  await page.waitForSelector("h1:text('Battle.net')");
+  assert.match(await page.innerText('main'), /TCP\s+1119\s+UDP\s+1119, 6120/);
+
+  // The Steam page shows folders with their backslashes, and long ones fit a phone.
+  await page.goto(url + '#steam');
+  await page.waitForSelector("h1:text('Steam')");
+  assert.ok(
+    (await page.innerText('main')).includes(
+      'C:\\Users\\username\\Saved Games\\Diablo II Resurrected',
+    ),
+  );
+  await page.setViewportSize({ width: 390, height: 900 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await page.setViewportSize({ width: 1440, height: 1000 });
 
   // Gem and rune stats are plain text, without a color per element.
   for (const [id, title] of [

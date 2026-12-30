@@ -678,6 +678,16 @@ tr.off td {
 .merc > .scroll {
   min-width: 0;
 }
+/* File names and folders. Long ones wrap, so they fit a phone. */
+code {
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+  color: var(--gold);
+  background: #060505;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 /* Belts with the same number of slots. */
 .gallery {
   display: grid;
@@ -3328,6 +3338,93 @@ function mercsPage() {
 return { classesPage, levelingPage, experiencePage, mercsPage };
 })();
 const module15 = (() => {
+const { esc, main } = module0;
+const { link, row, section, table } = module1;
+// The programs that run the game: Battle.net ports, and moving characters to Steam.
+
+
+const WINDOWS_FOLDER = 'C:\\Users\\username\\Saved Games\\Diablo II Resurrected';
+const PROTON_FOLDER =
+  'steamapps/compatdata/2536520/pfx/drive_c/users/steamuser/Saved Games/Diablo II Resurrected/';
+
+const FOLDERS = [
+  ['Windows, Battle.net and Steam', WINDOWS_FOLDER],
+  ['Steam Deck and Linux, Steam', '~/.local/share/Steam/' + PROTON_FOLDER],
+  ['Linux, Steam from a Debian or Ubuntu package', '~/.steam/debian-installation/' + PROTON_FOLDER],
+];
+const FILES = [
+  ['Name.d2s', 'The character: stats, items and quests. You need this one.'],
+  ['SharedStashSoftCoreV2.d2i', 'The shared stash. Hardcore characters have their own.'],
+  ['Name.key', 'Key bindings of the character.'],
+  ['Name.ctl', 'Controller layout of the character.'],
+  ['Name.map, Name.ma0', 'The parts of the map you have explored.'],
+  ['Custom.key', 'Your own key bindings.'],
+  ['Lootfilter.json', 'Your loot filters.'],
+];
+
+const code = (text) => `<code>${esc(text)}</code>`;
+
+const SAME_PC = `<p>There is nothing to copy. On Windows both versions use the same save folder, wherever the game is installed. Install the Steam version and start it, and your offline characters are there.</p>`;
+
+const OTHER_PC = `<ol>
+  <li>Close the game on both computers.</li>
+  <li>Open the save folder of the Battle.net version.</li>
+  <li>Copy the files of your characters and the shared stash.</li>
+  <li>Start the Steam version once, so that it makes its save folder, and close it again.</li>
+  <li>Paste the files into that folder. If it already has characters or a stash, make a copy of it first, because files with the same name are replaced.</li>
+  <li>Start the game and look under the Offline tab on the right.</li>
+</ol>`;
+
+const ONLINE = `<p>Online characters are on Blizzard's servers, so no files need to move. Sign in to the same Battle.net account when the Steam version asks for it, and they show up under the Online tab.</p>`;
+
+const LINUX = `<p>Steam keeps the Windows folders of each game in a place of its own. The Battle.net version is not in there, so its saves do not show up by themselves. They are in the folder of the program you run it with, such as Heroic or Lutris.</p>`;
+
+const PORTS = [
+  ['TCP', '1119'],
+  ['UDP', '1119, 6120'],
+];
+
+function battlenetPage() {
+  main.innerHTML = `<h1>Battle.net</h1><p>The ports Diablo II: Resurrected uses on PC, and how to forward them on your router. Try this when you cannot connect, or lose the connection often.</p>
+    <h2>Ports</h2>${table(
+      ['Protocol', 'Ports'],
+      PORTS.map(([protocol, ports]) => row([protocol, code(ports)])),
+    )}
+    <h2>Set it up</h2><ol>
+      <li><b>Give your PC a fixed local IP address.</b> Reserve one in the DHCP settings of your router, or set it in the network settings of Windows. Otherwise the address can change, and the rules then point to the wrong device.</li>
+      <li><b>Open the page of your router.</b> Its address is your default gateway. In Windows, run <code>ipconfig</code> in a terminal to see it. Look for Port Forwarding, Virtual Servers or NAT.</li>
+      <li><b>Add the rules.</b> Point each port to the local IP address of your PC, with the protocol from the table. Port 1119 needs both TCP and UDP.</li>
+      <li><b>Check the firewall.</b> In Windows, allow <code>D2R.exe</code> on the networks you use, and the loader if you start the game with one for mods.</li>
+    </ol>
+    <p>To use your characters in the Steam version, see <a href="#steam">Steam</a>.</p>`;
+}
+
+function steamPage() {
+  main.innerHTML = `<h1>Steam</h1><p>How to use your Battle.net characters in the Steam version of Diablo II: Resurrected. This also works for the Infernal Edition.</p>
+    <div class="cols two">
+      ${section('Offline, on the same PC', SAME_PC)}
+      ${section('Online characters', ONLINE)}
+      ${section('Offline, to another computer', OTHER_PC)}
+      ${section('Steam Deck and Linux', LINUX)}
+    </div>
+    <h2>Save folders</h2>${table(
+      ['System', 'Folder'],
+      FOLDERS.map(([system, folder]) => row([esc(system), code(folder)])),
+      true,
+    )}<p>Replace <code>username</code> with your Windows user name. You can paste <code>%USERPROFILE%\\Saved Games\\Diablo II Resurrected</code> into the address bar of File Explorer to open the folder.</p>
+    <h2>Files</h2><p>Name stands for the name of your character.</p>${table(
+      ['File', 'What it holds'],
+      FILES.map(([file, holds]) => row([code(file), esc(holds)])),
+    )}
+    <h2>Before you play</h2><ul>
+      <li>Steam does not keep offline characters in its cloud, according to players. Back up the save folder yourself.</li>
+      <li>A character from before Reign of the Warlock stays a Lord of Destruction character until you convert it with the button on the character screen. Move what you want from the old shared stash into its inventory first, because the stash does not come along.</li>
+    </ul>
+    <p class="dim">Based on ${link('https://steamcommunity.com/sharedfiles/filedetails/?id=3671937234', "Von Gunter Severloh's Steam guide")} and its comments, and on ${link('https://diablo2.io/post4110531.html', 'reports by players on diablo2.io')}.</p>`;
+}
+return { battlenetPage, steamPage };
+})();
+const module16 = (() => {
 const { icon, itemArt, picture } = module1;
 // Pictures of what goes into a cube recipe.
 
@@ -3377,10 +3474,10 @@ function ingredientPictures(recipe) {
 }
 return { itemPicture, ingredientPictures };
 })();
-const module16 = (() => {
+const module17 = (() => {
 const { esc } = module0;
 const { framed, options, row, table } = module1;
-const { ingredientPictures, itemPicture } = module15;
+const { ingredientPictures, itemPicture } = module16;
 const { SEARCH_FIELD, filteredList, listShell, matches } = module4;
 // Horadric Cube recipes.
 
@@ -3435,7 +3532,7 @@ function cubePage(query) {
 }
 return { cubePage };
 })();
-const module17 = (() => {
+const module18 = (() => {
 const { $, esc, main, num } = module0;
 const { groupedOptions, numberField, onFormInput, savedInputs, selectField } = module7;
 const { numberCell, options, row, table, tag, withPicture } = module1;
@@ -3630,7 +3727,7 @@ function defensePage() {
 }
 return { defensePage };
 })();
-const module18 = (() => {
+const module19 = (() => {
 const { main } = module0;
 const { numberCell, row, section, table } = module1;
 // How Magic Find works and how many items drop.
@@ -3680,7 +3777,7 @@ function dropsPage() {
 }
 return { dropsPage };
 })();
-const module19 = (() => {
+const module20 = (() => {
 const { $, main, num } = module0;
 const { checkField, numberField, onFormInput, savedInputs, selectField, wholeNumber } = module7;
 const { numberCell, options, row, table, withPicture } = module1;
@@ -3841,7 +3938,7 @@ function hitPage() {
 }
 return { hitPage };
 })();
-const module20 = (() => {
+const module21 = (() => {
 const { esc } = module0;
 const { numberCell, row, stats, tag, withPicture } = module1;
 const { itemTip } = module10;
@@ -3877,10 +3974,10 @@ const uniqueCards = (test) =>
     .join('')}</div>`;
 return { itemRow, itemCard, cardLegend, ITEM_HEAD, uniqueCards };
 })();
-const module21 = (() => {
+const module22 = (() => {
 const { esc, main } = module0;
 const { className, icon, numberCell, picture, row, section, table, itemArt, itemTable, stats, withPicture } = module1;
-const { uniqueCards } = module20;
+const { uniqueCards } = module21;
 const { hint } = module10;
 // Charms, tokens and other event items, belts and gems.
 
@@ -4028,7 +4125,7 @@ function gemsPage() {
 }
 return { charmsPage, tokensPage, keysPage, statuesPage, shardsPage, beltsPage, gemsPage };
 })();
-const module22 = (() => {
+const module23 = (() => {
 const { $, esc, main } = module0;
 const { savedInputs } = module7;
 const { blobUrl, itemArt, options, picture } = module1;
@@ -4151,7 +4248,7 @@ function looksPage() {
 }
 return { looksPage };
 })();
-const module23 = (() => {
+const module24 = (() => {
 const { esc, main, num } = module0;
 const { numberCell, row, table, textTable, withPicture } = module1;
 // Combat mechanics: the curated rules, Open Wounds by level, and steal by boss.
@@ -4197,7 +4294,7 @@ function mechanicsPage() {
 }
 return { mechanicsPage };
 })();
-const module24 = (() => {
+const module25 = (() => {
 const { esc } = module0;
 const { numberCell, row, table, withPicture } = module1;
 const { SEARCH_FIELD, actFilter, byAct, filteredList, listShell, matches, nameFirst } = module4;
@@ -4263,7 +4360,7 @@ function questsPage(query) {
 }
 return { questsPage };
 })();
-const module25 = (() => {
+const module26 = (() => {
 // Blizzard's timed events. Each shows only while it runs.
 
 const isRunning = (event) =>
@@ -4272,11 +4369,11 @@ const isRunning = (event) =>
 const runningEvents = () => D2.events.filter(isRunning);
 return { runningEvents };
 })();
-const module26 = (() => {
+const module27 = (() => {
 const { $, $$, esc, main } = module0;
-const { runningEvents } = module25;
+const { runningEvents } = module26;
 const { icon, itemTable, link, row, rune, section, table, textTable } = module1;
-const { itemPicture } = module15;
+const { itemPicture } = module16;
 const { save, state } = module2;
 // The front page: breakpoints of one class, runes and the most used short tables.
 
@@ -4388,7 +4485,7 @@ function quickPage() {
 }
 return { quickPage };
 })();
-const module27 = (() => {
+const module28 = (() => {
 const { AFFIX_BASES } = module6;
 const { $, $$, esc, main, num } = module0;
 const { fieldValue, numberField } = module7;
@@ -4571,7 +4668,7 @@ function ringPage() {
 }
 return { ringPage };
 })();
-const module28 = (() => {
+const module29 = (() => {
 const { esc, main } = module0;
 const { immune, itemArt, numberCell, row, rune, section, table, withPicture } = module1;
 // Where runes come from.
@@ -4637,7 +4734,7 @@ function runeFarmingPage() {
 }
 return { runeFarmingPage };
 })();
-const module29 = (() => {
+const module30 = (() => {
 const { esc, main } = module0;
 const { itemArt, numberCell, row, table, withPicture } = module1;
 const { hint } = module10;
@@ -4669,7 +4766,7 @@ function runewordBasesPage() {
 }
 return { runewordBasesPage };
 })();
-const module30 = (() => {
+const module31 = (() => {
 const { state } = module2;
 // The runes the player owns, and what their runewords still need.
 
@@ -4696,10 +4793,10 @@ const missingRunes = (runeword) =>
     .map(([name]) => name);
 return { owned, setOwned, ownsAnyRune, runesFor, missingRunes };
 })();
-const module31 = (() => {
+const module32 = (() => {
 const { $, esc, main } = module0;
 const { icon, numberCell, row, rune, table } = module1;
-const { owned, setOwned } = module30;
+const { owned, setOwned } = module31;
 const { save, state } = module2;
 // Runes: how many the player owns, and what each one does in a socket.
 
@@ -4764,11 +4861,11 @@ function runesPage() {
 }
 return { runesPage };
 })();
-const module32 = (() => {
+const module33 = (() => {
 const { $, esc } = module0;
 const { numberCell, options, row, rune, sameLabels, stats, table, tag } = module1;
 const { SEARCH_FIELD, cardGrid, filteredList, listShell, matches, nameFirst, onViewChange, showsCards, viewSwitch } = module4;
-const { missingRunes, owned, ownsAnyRune, runesFor } = module30;
+const { missingRunes, owned, ownsAnyRune, runesFor } = module31;
 const { state, toggle } = module2;
 const { basesLink, wordTip } = module10;
 // Runewords: filters, "can make" from the owned runes, and the shopping list of starred ones.
@@ -4885,10 +4982,10 @@ function runewordsPage(query) {
 }
 return { runewordsPage };
 })();
-const module33 = (() => {
+const module34 = (() => {
 const { esc } = module0;
 const { className, stats, table } = module1;
-const { ITEM_HEAD, cardLegend, itemCard, itemRow } = module20;
+const { ITEM_HEAD, cardLegend, itemCard, itemRow } = module21;
 const { SEARCH_FIELD, filteredList, listShell, matches, nameFirst, onViewChange, showsCards, viewSwitch } = module4;
 const { setBonus } = module10;
 // Set items.
@@ -4938,7 +5035,7 @@ function setsPage(query) {
 }
 return { setsPage };
 })();
-const module34 = (() => {
+const module35 = (() => {
 const { esc, main } = module0;
 const { immune, itemArt, numberCell, row, section, table, textTable, withPicture } = module1;
 // Where items come from: level 85 areas, vendors and gambling.
@@ -5024,9 +5121,9 @@ function gamblingPage() {
 }
 return { farmingPage, vendorsPage, gamblingPage };
 })();
-const module35 = (() => {
+const module36 = (() => {
 const { TIER, options, table } = module1;
-const { ITEM_HEAD, cardLegend, itemCard, itemRow } = module20;
+const { ITEM_HEAD, cardLegend, itemCard, itemRow } = module21;
 const { SEARCH_FIELD, filteredList, listShell, matches, nameFirst, onViewChange, showsCards, viewSwitch } = module4;
 // Unique items.
 
@@ -5068,11 +5165,11 @@ function uniquesPage(query) {
 }
 return { uniquesPage };
 })();
-const module36 = (() => {
+const module37 = (() => {
 const { esc, main } = module0;
-const { runningEvents } = module25;
+const { runningEvents } = module26;
 const { immune, itemTable, numberCell, row, section, table, picture, withPicture } = module1;
-const { uniqueCards } = module20;
+const { uniqueCards } = module21;
 // Shrines, terror zones and the event bosses.
 
 
@@ -5191,7 +5288,7 @@ function ancientsPage() {
 }
 return { shrinesPage, terrorPage, clonePage, pandemoniumPage, ancientsPage };
 })();
-const module37 = (() => {
+const module38 = (() => {
 const { $, $$ } = module0;
 const { icon, options } = module1;
 const { changelogPage, glossaryPage, toolsPage } = module3;
@@ -5202,24 +5299,25 @@ const { basesPage } = module11;
 const { blockPage } = module12;
 const { breakpointsPage } = module13;
 const { classesPage, experiencePage, levelingPage, mercsPage } = module14;
-const { cubePage } = module16;
-const { defensePage } = module17;
-const { dropsPage } = module18;
-const { hitPage } = module19;
-const { beltsPage, charmsPage, gemsPage, keysPage, shardsPage, statuesPage, tokensPage } = module21;
-const { looksPage } = module22;
-const { mechanicsPage } = module23;
-const { questsPage } = module24;
-const { quickPage } = module26;
-const { ringPage } = module27;
-const { runeFarmingPage } = module28;
-const { runewordBasesPage } = module29;
-const { runesPage } = module31;
-const { runewordsPage } = module32;
-const { setsPage } = module33;
-const { farmingPage, gamblingPage, vendorsPage } = module34;
-const { uniquesPage } = module35;
-const { ancientsPage, clonePage, pandemoniumPage, shrinesPage, terrorPage } = module36;
+const { battlenetPage, steamPage } = module15;
+const { cubePage } = module17;
+const { defensePage } = module18;
+const { dropsPage } = module19;
+const { hitPage } = module20;
+const { beltsPage, charmsPage, gemsPage, keysPage, shardsPage, statuesPage, tokensPage } = module22;
+const { looksPage } = module23;
+const { mechanicsPage } = module24;
+const { questsPage } = module25;
+const { quickPage } = module27;
+const { ringPage } = module28;
+const { runeFarmingPage } = module29;
+const { runewordBasesPage } = module30;
+const { runesPage } = module32;
+const { runewordsPage } = module33;
+const { setsPage } = module34;
+const { farmingPage, gamblingPage, vendorsPage } = module35;
+const { uniquesPage } = module36;
+const { ancientsPage, clonePage, pandemoniumPage, shrinesPage, terrorPage } = module37;
 const { hideTip } = module10;
 // The sidebar, and the page behind each address.
 
@@ -5287,6 +5385,13 @@ const NAV = [
     ],
   ],
   [
+    'Clients',
+    [
+      ['battlenet', 'Battle.net'],
+      ['steam', 'Steam'],
+    ],
+  ],
+  [
     'Extra',
     [
       ['glossary', 'Glossary'],
@@ -5342,6 +5447,8 @@ const PAGES = {
   affixes: affixesPage,
   ring: ringPage,
   defense: defensePage,
+  battlenet: battlenetPage,
+  steam: steamPage,
   glossary: glossaryPage,
   changelog: changelogPage,
   tools: toolsPage,
@@ -5418,9 +5525,9 @@ function initNavigation() {
 }
 return { PAGE_LINKS, initNavigation };
 })();
-const module38 = (() => {
+const module39 = (() => {
 const { $, $$, esc, searchable } = module0;
-const { PAGE_LINKS } = module37;
+const { PAGE_LINKS } = module38;
 const { hideTip, showTip } = module10;
 // The search box over pages, items, areas, quests and recipes.
 
@@ -5578,9 +5685,9 @@ function initSearch() {
 }
 return { initSearch };
 })();
-const module39 = (() => {
-const { initNavigation } = module37;
-const { initSearch } = module38;
+const module40 = (() => {
+const { initNavigation } = module38;
+const { initSearch } = module39;
 const { initTooltips } = module10;
 // Start the page.
 

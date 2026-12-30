@@ -10,6 +10,7 @@ import { basesPage } from './pages/bases.js';
 import { blockPage } from './pages/block.js';
 import { breakpointsPage } from './pages/breakpoints.js';
 import { classesPage, experiencePage, levelingPage, mercsPage } from './pages/characters.js';
+import { battlenetPage, steamPage } from './pages/clients.js';
 import { cubePage } from './pages/cube.js';
 import { defensePage } from './pages/defense.js';
 import { dropsPage } from './pages/drops.js';
@@ -107,6 +108,13 @@ const NAV = [
     ],
   ],
   [
+    'Clients',
+    [
+      ['battlenet', 'Battle.net'],
+      ['steam', 'Steam'],
+    ],
+  ],
+  [
     'Extra',
     [
       ['glossary', 'Glossary'],
@@ -162,6 +170,8 @@ const PAGES = {
   affixes: affixesPage,
   ring: ringPage,
   defense: defensePage,
+  battlenet: battlenetPage,
+  steam: steamPage,
   glossary: glossaryPage,
   changelog: changelogPage,
   tools: toolsPage,

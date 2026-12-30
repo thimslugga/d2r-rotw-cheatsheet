@@ -670,6 +670,16 @@ tr.off td {
 .merc > .scroll {
   min-width: 0;
 }
+/* File names and folders. Long ones wrap, so they fit a phone. */
+code {
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+  color: var(--gold);
+  background: #060505;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 /* Belts with the same number of slots. */
 .gallery {
   display: grid;

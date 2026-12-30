@@ -1,8 +1,18 @@
 // Shrines, terror zones and the event bosses.
 
 import { esc, main } from '../dom.js';
-import { runningEvents } from '../events.js';
-import { immune, itemTable, numberCell, row, table, picture, withPicture } from '../html.js';
+import { eventStatus, eventTime, runningEvents } from '../events.js';
+import {
+  bullets,
+  immune,
+  itemTable,
+  link,
+  numberCell,
+  row,
+  table,
+  picture,
+  withPicture,
+} from '../html.js';
 import { uniqueCards } from '../item-lists.js';
 
 const eventAreaRow = (id) => {
@@ -15,12 +25,20 @@ const eventAreaRow = (id) => {
 };
 
 /** The areas an event keeps terrorized all day. */
-const eventAreas = (event) =>
-  `<h2>${esc(event.name)}: active all day</h2><p>${esc(event.text)}</p>${table(
+const eventAreas = ({ areas }) =>
+  `<h3>Terror zones that stay active</h3>${table(
     ['Area', 'Hell level', 'Immune in Hell'],
-    event.areas.map(eventAreaRow),
+    areas.map(eventAreaRow),
     true,
   )}<p class="dim">Blizzard does not name the areas. This list follows community trackers. Immunities are from the normal monster list. Bosses, their minions and the waves in the Throne of Destruction can add more.</p>`;
+
+const holiday = (event) =>
+  `<h2>${esc(event.name)}</h2><p><b>${eventStatus(event)}.</b> From ${eventTime(event.start)} to ${eventTime(event.end)}.</p>
+    <h3>What it adds</h3>${bullets(event.adds)}<p>${link(event.url, "Blizzard's announcement")}</p>${eventAreas(event)}`;
+
+export function holidaysPage() {
+  main.innerHTML = `<h1>Holiday Events</h1><p>Blizzard turns these on for a few weeks. They run by themselves in online games, so you do not have to start anything.</p>${D2.events.map(holiday).join('')}`;
+}
 
 const zoneTotal = (ids, what) => ids.reduce((sum, id) => sum + (D2.population[id]?.[what] || 0), 0);
 
@@ -65,7 +83,12 @@ export function terrorPage() {
   )
     .map(([d, b]) => `${cap(d)} ${b.join('-')}`)
     .join(', ')}.</p>
-    ${runningEvents().map(eventAreas).join('')}
+    ${runningEvents()
+      .map(
+        (e) =>
+          `<p id="event"><b>${esc(e.name)}</b> is running, and ${e.areas.length} areas are terror zones all day. See <a href="#holidays">Holiday Events</a>.</p>`,
+      )
+      .join('')}
     <h2>Groups</h2><p>Monsters and packs are averages for Hell, counted without the terror zone. Packs are champions, uniques and super uniques.</p>${table(
       ['Act', 'Areas', 'Hell level', 'Monsters', 'Packs', 'Immune in Hell'],
       D2.zones.map(zoneRow),

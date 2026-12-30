@@ -12,7 +12,7 @@ const CHECKS = [];
 const check = (name, run) => CHECKS.push({ name, run });
 
 check('every page fits every window and shows no raw values', async ({ page, url, ids }) => {
-  assert.equal(ids.length, 56);
+  assert.equal(ids.length, 57);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -103,7 +103,14 @@ check('the event notice shows only while the event runs', async ({ page, url }) 
     assert.equal(await page.locator('#event').count(), shown, now);
     await page.goto(url + '#terror');
     await page.waitForSelector("h1:text('Terror zones')");
-    assert.equal(await page.locator('h2:text("active all day")').count(), shown, now);
+    assert.equal(await page.locator('#event').count(), shown, now);
+    // The event keeps its page after it ends.
+    await page.goto(url + '#holidays');
+    await page.waitForSelector("h1:text('Holiday Events')");
+    const text = await page.innerText('main');
+    assert.match(text, shown ? /Running now/ : /Over\./);
+    assert.match(text, /January 6, 2027 at 11 AM PST/);
+    assert.equal(await page.locator('main tbody tr').count(), 19);
   }
 });
 

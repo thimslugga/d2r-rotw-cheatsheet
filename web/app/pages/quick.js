@@ -1,7 +1,7 @@
 // The front page: breakpoints of one class, runes and the most used short tables.
 
 import { $, $$, esc, main } from '../dom.js';
-import { runningEvents } from '../events.js';
+import { eventTime, runningEvents } from '../events.js';
 import { icon, itemTable, link, row, rune, section, table, textTable } from '../html.js';
 import { itemPicture } from '../ingredients.js';
 import { save, state } from '../state.js';
@@ -12,7 +12,7 @@ const eventNotices = () =>
   runningEvents()
     .map(
       (e) =>
-        `<p id="event"><b>${esc(e.name)}.</b> ${esc(e.text)} <a href="#terror">The areas</a>. ${link(e.url, 'Blizzard')}</p>`,
+        `<p id="event"><b>${esc(e.name)}.</b> Until ${eventTime(e.end)}: ${esc(e.text)} <a href="#holidays">The areas</a>. ${link(e.url, 'Blizzard')}</p>`,
     )
     .join('');
 

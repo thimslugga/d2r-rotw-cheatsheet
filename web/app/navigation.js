@@ -50,6 +50,7 @@ import { uniquesPage } from './pages/uniques.js';
 import {
   ancientsPage,
   clonePage,
+  holidaysPage,
   pandemoniumPage,
   shrinesPage,
   terrorPage,
@@ -81,6 +82,7 @@ const NAV = [
       ['clone', 'Diablo Clone Event'],
       ['pandemonium', 'Pandemonium Event'],
       ['ancients', 'Colossal Ancients Event'],
+      ['holidays', 'Holiday Events'],
     ],
   ],
   [
@@ -167,6 +169,7 @@ const PAGES = {
   clone: clonePage,
   pandemonium: pandemoniumPage,
   ancients: ancientsPage,
+  holidays: holidaysPage,
   items: basesPage,
   looks: looksPage,
   uniques: uniquesPage,

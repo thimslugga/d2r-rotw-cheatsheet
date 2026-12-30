@@ -44,6 +44,7 @@ FRAMES_PER_SECOND = 25
 # The game waits this many seconds per unit of the "reset time in minutes" column.
 SHRINE_RESET_UNIT = 48
 GRAND_CHARM = "lcha"
+MANA_POTIONS = ("mp1", "mp2", "mp3", "mp4", "mp5")
 # monstats ids of the bosses in the chance to hit calculator. The game calls some by other names.
 BOSSES = {
     "andariel": "Andariel",
@@ -206,6 +207,23 @@ class WorldLists:
             "perPoint": quarters("LifePerVitality", "ManaPerMagic", "StaminaPerVitality"),
             "block": row["BlockFactor"],
             "tabs": self.game.trees[first : first + TREES_PER_CLASS],
+        }
+
+    def mana_recovery(self) -> Row:
+        """Return what raises mana regeneration, and what each mana potion gives a Barbarian.
+
+        Skills are [percent at level 1, percent per further level].
+        """
+        skills = {r["skill"]: r for r in self.game.table("skills") if r.get("skill")}
+        shrines = {r["Name"]: r for r in self.game.table("shrines") if r.get("Name")}
+        warmth, meditation = skills["Warmth"], skills["Meditation"]
+        return {
+            "warmth": [warmth["Param1"], warmth["Param2"]],
+            "meditation": [meditation["Param3"], meditation["Param4"]],
+            "shrine": shrines["Mana Recharge Shrine"]["Arg0"],
+            "potions": [
+                [self.game.item_name(code), self.game.items[code]["calc1"]] for code in MANA_POTIONS
+            ],
         }
 
     def experience(self) -> list[list[int]]:

@@ -27,6 +27,7 @@
         "IAS": "readonly",
         "ITEMS": "readonly",
         "LOOT": "readonly",
+        "MANA": "readonly",
         "COMBAT": "readonly",
         "module": "writable",
         "require": "readonly"

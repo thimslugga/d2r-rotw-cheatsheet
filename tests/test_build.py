@@ -257,7 +257,7 @@ def test_ranges() -> None:
 def test_page_is_self_contained(data: Row) -> None:
     text = render(data)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=[\"']https?:", text)
-    assert text.count("</script>") == 6
+    assert text.count("</script>") == 7
     assert text.isascii()
 
 

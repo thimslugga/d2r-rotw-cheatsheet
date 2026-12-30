@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 50);
+  assert.equal(ids.length, 51);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -133,6 +133,7 @@ const shots = process.argv[3];
     ['odds', 28],
     ['crafting', 24],
     ['keep', 16],
+    ['mana', 55],
   ]) {
     await page.goto(`${url}#${id}`);
     const widths = await page.$$eval('main .art', (all) =>
@@ -375,6 +376,27 @@ const shots = process.argv[3];
   assert.match(await page.innerText('#list .answer'), /^You need 375% Magic Find/);
   await page.fill('[name=wanted]', '250');
   assert.match(await page.innerText('#list'), /No amount is enough/);
+
+  await page.goto(url + '#mana');
+  assert.match(await page.innerText('#list'), /Insight on your mercenary \(Meditation 12\)/);
+  assert.equal(await page.locator('main td .icon').count(), 3);
+  await page.fill('[name=mana]', '2000');
+  await page.fill('[name=warmth]', '0');
+  await page.fill('[name=gear]', '100');
+  assert.match(await page.innerText('#list .answer'), /^33\.2 mana per second/);
+  await page.check('[name=shrine]');
+  assert.match(await page.innerText('#list'), /Regenerate Mana in total\s+500%/);
+  await page.uncheck('[name=shrine]');
+  await page.fill('[name=perKill]', '10');
+  await page.fill('[name=kills]', '60');
+  // 33.2 from regeneration and 10 from one kill a second.
+  assert.match(await page.innerText('#list .answer'), /^43\.2 mana per second/);
+  assert.match(await page.innerText('#list'), /more than regeneration from 200 kills/);
+  await page.fill('[name=mana]', '');
+  await page.fill('[name=perKill]', '');
+  await page.fill('[name=cost]', '');
+  assert.match(await page.innerText('#list .answer'), /^0\.0 mana per second/);
+  assert.doesNotMatch(await page.innerText('main'), /NaN|undefined|Infinity/);
 
   await page.goto(url + "#odds/Horazon's Countenance");
   await page.fill('[name=mf]', '0');

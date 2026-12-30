@@ -26,6 +26,7 @@ import {
   tokensPage,
 } from './pages/materials.js';
 import { keepersPage } from './pages/keepers.js';
+import { manaPage } from './pages/mana.js';
 import { looksPage } from './pages/looks.js';
 import { mechanicsPage } from './pages/mechanics.js';
 import { magicFindGearPage } from './pages/magic-find-gear.js';
@@ -109,6 +110,7 @@ const NAV = [
     [
       ['mf', 'Magic Find calculator', 'MF'],
       ['odds', 'Drop odds'],
+      ['mana', 'Mana regeneration calculator', 'MPS'],
       ['ias', 'Attack speed calculator', 'IAS, EIAS'],
       ['hit', 'Chance to hit calculator', 'AR'],
       ['block', 'Chance to block calculator'],
@@ -179,6 +181,7 @@ const PAGES = {
   gambling: gamblingPage,
   mf: magicFindPage,
   odds: oddsPage,
+  mana: manaPage,
   ias: attackSpeedPage,
   hit: hitPage,
   block: blockPage,

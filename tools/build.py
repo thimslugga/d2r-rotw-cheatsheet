@@ -58,6 +58,7 @@ def collect() -> Row:
         "sets": items.sets(),
         "cube": crafting.cube(),
         "classes": world.classes(),
+        "manaRecovery": world.mana_recovery(),
         "xp": world.experience(),
         "mercs": world.mercenaries(),
         "mercWear": world.mercenary_wear(),

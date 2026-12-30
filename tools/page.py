@@ -113,6 +113,7 @@ def render(data: Row) -> str:
         "/*IAS*/": source("ias.js"),
         "/*ITEMS*/": source("items.js"),
         "/*LOOT*/": source("loot.js"),
+        "/*MANA*/": source("mana.js"),
         "/*COMBAT*/": source("combat.js"),
         "/*APP*/": bundle(WEB / "app" / "main.js"),
     }

@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add an expansion page, Warlock rules and player slang
 - Add pictures of the missing monsters
 - Call the Diablo Clone, Pandemonium and Ancients pages events
+- Add an experience calculator and the level penalties
+- Show how often act bosses drop statues and essences
+- Add a staff mod calculator
+- Accept a lowest value in the affix calculator
 
 ### Changed
 

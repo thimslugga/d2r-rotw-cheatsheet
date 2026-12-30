@@ -15,6 +15,7 @@ readonly SOURCES="${ROOT}/sources"
 # Downloads land here first and move into place when they are complete.
 STAGING=""
 
+# Print the help text to stdout. Takes no arguments.
 usage() {
   cat <<USAGE
 Usage: ${PROG} [-h]
@@ -25,11 +26,14 @@ Download the pinned sources into sources/. Existing ones are left alone.
 USAGE
 }
 
+# Print a message to stderr and exit with status 1.
+#   $@: the message
 die() {
-  echo "${PROG}: $*" >&2
+  printf '%s: %s\n' "${PROG}" "$*" >&2
   exit 1
 }
 
+# Remove the unfinished downloads. Runs on exit and takes no arguments.
 cleanup() {
   if [[ -n "${STAGING}" && -d "${STAGING}" ]]; then
     rm -rf -- "${STAGING}"
@@ -39,12 +43,13 @@ cleanup() {
 # Check out one commit of a GitHub repository.
 #   $1: folder below sources/   $2: owner/name   $3: commit
 #   rest (optional): only these paths, as sparse-checkout patterns
+# Prints what it did. A failed git command ends the script.
 fetch_repo() {
   local name=$1 repo=$2 commit=$3
   shift 3
   local target="${SOURCES}/${name}" work="${STAGING}/${name}"
   if [[ -e "${target}" ]]; then
-    echo "sources/${name} exists, skipped"
+    printf 'sources/%s exists, skipped\n' "${name}"
     return
   fi
   git init -q -- "${work}"
@@ -55,26 +60,30 @@ fetch_repo() {
   git -C "${work}" fetch -q --depth 1 --filter=blob:none origin "${commit}"
   git -C "${work}" checkout -q FETCH_HEAD
   mv -- "${work}" "${target}"
-  echo "sources/${name} at ${commit}"
+  printf 'sources/%s at %s\n' "${name}" "${commit}"
 }
 
 # Save one web page. The build does not need these, so a failure only warns.
 #   $1: URL   $2: file below sources/web/
+# Prints what it did, or a warning to stderr. Always returns 0, unless the file cannot be stored.
 fetch_page() {
-  local url=$1 target="${SOURCES}/web/$2" work="${STAGING}/page"
+  local url=$1 file=$2
+  local target="${SOURCES}/web/${file}" work="${STAGING}/page"
   if [[ -e "${target}" ]]; then
-    echo "sources/web/$2 exists, skipped"
+    printf 'sources/web/%s exists, skipped\n' "${file}"
     return
   fi
   if ! curl -fsSL --retry 2 --max-time 60 -o "${work}" -- "${url}"; then
-    echo "${PROG}: could not download ${url} (reference only)" >&2
+    printf '%s: could not download %s (reference only)\n' "${PROG}" "${url}" >&2
     return
   fi
   mkdir -p -- "${target%/*}"
   mv -- "${work}" "${target}"
-  echo "sources/web/$2"
+  printf 'sources/web/%s\n' "${file}"
 }
 
+# Read the options, check the tools and fetch everything that is missing.
+#   $@: the command line. Exits with 2 when it is wrong.
 main() {
   local opt tool
   while getopts ':h' opt; do

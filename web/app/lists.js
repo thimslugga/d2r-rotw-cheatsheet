@@ -58,7 +58,8 @@ export const nameFirst = (rows, q) => {
   if (!q) return rows;
   const rank = (r) => {
     const n = searchable(r.name);
-    return n === q ? 0 : n.includes(q) ? 1 : 2;
+    if (n === q) return 0;
+    return n.includes(q) ? 1 : 2;
   };
   return rows
     .map((r, i) => [rank(r), i, r])

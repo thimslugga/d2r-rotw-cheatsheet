@@ -13,8 +13,8 @@
   function affixLevel(base, ilvl) {
     const i = Math.min(99, Math.max(ilvl, base.qlvl));
     const half = Math.floor(base.qlvl / 2);
-    const level = base.magic ? i + base.magic : i < 99 - half ? i - half : 2 * i - 99;
-    return Math.min(99, Math.max(1, level));
+    const plain = i < 99 - half ? i - half : 2 * i - 99;
+    return Math.min(99, Math.max(1, base.magic ? i + base.magic : plain));
   }
 
   /** Crafting averages your level and the ingredient's item level, each half rounded down. */
@@ -96,8 +96,13 @@
     ];
   }
 
+  function affixCounts(quality, base, ilvl) {
+    if (quality === 'crafted') return craftedCounts(ilvl);
+    return base.is.includes('jewl') ? JEWEL : RARE;
+  }
+
   /** Probability of each [prefixes, suffixes] split. A coin picks the side of every slot until a side is full. */
-  function splits(quality, base, ilvl, prefixGroups, suffixGroups) {
+  function splits({ quality, base, ilvl, prefixGroups, suffixGroups }) {
     if (quality === 'magic') {
       if (!prefixGroups || !suffixGroups) return [[prefixGroups ? 1 : 0, suffixGroups ? 1 : 0, 1]];
       return [
@@ -108,8 +113,6 @@
     }
     const maxP = Math.min(3, prefixGroups),
       maxS = Math.min(3, suffixGroups);
-    const counts =
-      quality === 'crafted' ? craftedCounts(ilvl) : base.is.includes('jewl') ? JEWEL : RARE;
     const out = new Map();
     const walk = (left, p, s, odds) => {
       if (!left || (p === maxP && s === maxS)) {
@@ -122,7 +125,7 @@
       walk(left - 1, p + 1, s, odds / 2);
       walk(left - 1, p, s + 1, odds / 2);
     };
-    counts.forEach(([n, odds]) => walk(n, 0, 0, odds));
+    affixCounts(quality, base, ilvl).forEach(([n, odds]) => walk(n, 0, 0, odds));
     return [...out].map(([k, odds]) => [...k.split(',').map(Number), odds]);
   }
 
@@ -180,7 +183,7 @@
       s = open(suffixes);
     const memo = { p: {}, s: {} };
     const side = (key, groups, n) => (memo[key][n] ??= hitAll(groups, n));
-    return splits(quality, base, ilvl, p.length, s.length).reduce(
+    return splits({ quality, base, ilvl, prefixGroups: p.length, suffixGroups: s.length }).reduce(
       (sum, [np, ns, c]) => sum + c * side('p', p, np) * side('s', s, ns),
       0,
     );
@@ -206,28 +209,43 @@
     return { one: Math.ceil(0.66 * stat.max - 1e-9), half: Math.ceil(0.33 * stat.max - 1e-9) };
   }
 
-  function ringScore(values, stats, { rule = 'original', skipPoison = false } = {}) {
-    const v = {};
-    for (const s of stats) v[s.key] = Math.max(0, Number(values[s.key]) || 0);
+  /** The rolls behind what the ring shows, with All Resistances taken out of the single ones. */
+  function ringRolls(values, stats) {
+    const rolls = {};
+    for (const s of stats) rolls[s.key] = Math.max(0, Number(values[s.key]) || 0);
     const singles = stats.filter((s) => s.single);
-    const shared = Math.min(...singles.map((s) => v[s.key]));
-    for (const s of singles)
-      v[s.key] -= shared || (v[s.key] > s.max ? Math.min(v.all, v[s.key]) : 0);
-    v.all += shared;
-    const lines = [];
-    for (const s of stats) {
-      const value = v[s.key];
-      if (!value) continue;
-      const { one, half } = ringThresholds(s, rule);
-      const scored = one !== undefined && !(skipPoison && s.key === 'poison');
-      lines.push({
-        ...s,
-        value,
-        points: !scored ? 0 : value >= one ? 1 : value >= half ? 0.5 : 0,
-        over: value > s.max + (s.extra || 0),
-      });
+    const shared = Math.min(...singles.map((s) => rolls[s.key]));
+    for (const s of singles) {
+      const tooHigh = rolls[s.key] > s.max;
+      rolls[s.key] -= shared || (tooHigh ? Math.min(rolls.all, rolls[s.key]) : 0);
     }
-    const leech = rule === 'traderie' && v.ll && v.ml ? (v.ll >= 6 && v.ml >= 6 ? 1 : 0.5) : 0;
+    rolls.all += shared;
+    return rolls;
+  }
+
+  function ringPoints(stat, value, rule) {
+    const { one, half } = ringThresholds(stat, rule);
+    if (one === undefined || value < half) return 0;
+    return value >= one ? 1 : 0.5;
+  }
+
+  /** Points for life and mana steal together, which only one rule counts. */
+  function leechPoints({ ll, ml }, rule) {
+    if (rule !== 'traderie' || !ll || !ml) return 0;
+    return ll >= 6 && ml >= 6 ? 1 : 0.5;
+  }
+
+  function ringScore(values, stats, { rule = 'original', skipPoison = false } = {}) {
+    const rolls = ringRolls(values, stats);
+    const lines = stats
+      .filter((s) => rolls[s.key])
+      .map((s) => ({
+        ...s,
+        value: rolls[s.key],
+        points: skipPoison && s.key === 'poison' ? 0 : ringPoints(s, rolls[s.key], rule),
+        over: rolls[s.key] > s.max + (s.extra || 0),
+      }));
+    const leech = leechPoints(rolls, rule);
     const count = (side) => lines.filter((l) => l.side === side).length;
     // Attack Rating above the best prefix comes from a suffix that adds a little more.
     const helped = lines.filter((l) => l.extra && l.value > l.max).length;

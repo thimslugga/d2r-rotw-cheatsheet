@@ -31,7 +31,7 @@ LENGTH_STEPS = (1, 8, 16)
 # The formats of the lines, by their number in the table.
 LIFE, HEADING, NAMED, PET_DAMAGE = 13, 40, 78, 34
 DECIMAL = (31, 36)
-SYNERGY_DIVIDED, SYNERGY_TWO = 79, 77
+SYNERGY_DIVIDED = 79
 PLACEHOLDER = re.compile(r"%(\+?)d")
 VALUE = re.compile(r"[+-]?%\+?d(?:\.%d)?(?:-%\+?d)?(?:%%)?")
 # A line that starts like this is a sentence of its own. Every other line continues the one before.
@@ -95,13 +95,14 @@ class _Context:
     """The values of one skill or missile at one level."""
 
     def __init__(self, skills: Skills, row: Row, level: int) -> None:
-        self._skills, self._row, self._level = skills, row, level
+        self._skills, self.row, self.level = skills, row, level
 
-    def _column(self, name: str) -> int:
-        return evaluate(self._row.get(name), self)
+    def column(self, name: str) -> int:
+        """Return the value of a table cell."""
+        return evaluate(self.row.get(name), self)
 
     def _parameter(self, number: int) -> int:
-        return self._column(f"Param{number}")
+        return self.column(f"Param{number}")
 
     def _pair(self, code: str) -> tuple[int, int]:
         """Return the two parameters behind a code such as ln34, dm91 or ln21."""
@@ -114,43 +115,44 @@ class _Context:
 
     def _scaled(self, code: str) -> int:
         """Return a value that grows evenly (ln12) or towards a limit (dm12). It needs a point."""
-        if not self._level:
+        if not self.level:
             return 0
         first, second = self._pair(code)
         if code.startswith("dm"):
-            return spread(first, second, self._level)
-        return first + (self._level - 1) * second
+            return spread(first, second, self.level)
+        return first + (self.level - 1) * second
 
-    def _damage(self, name: str) -> int:
+    def damage(self, name: str) -> int:
         """Return damage in 256ths. name: "EMin", "EMax", "MinDam" or "MaxDam"."""
-        row = self._row
+        row = self.row
         lev = {"MinDam": "MinLevDam", "MaxDam": "MaxLevDam"}.get(name, f"{name}Lev")
         if f"{lev}1" not in row:
             lev = {"EMin": "MinELev", "EMax": "MaxELev"}.get(name, lev)
         gains = [row.get(f"{lev}{i}") or 0 for i in range(1, len(DAMAGE_STEPS) + 1)]
-        value = growth(row.get(name) or 0, gains, DAMAGE_STEPS, level=self._level)
-        return value << (row.get("HitShift") or 0) if self._level else 0
+        value = growth(row.get(name) or 0, gains, DAMAGE_STEPS, level=self.level)
+        return value << (row.get("HitShift") or 0) if self.level else 0
 
-    def _length(self) -> int:
-        gains = [self._row.get(f"ELevLen{i}") or 0 for i in range(1, len(LENGTH_STEPS) + 1)]
-        return growth(self._row.get("ELen") or 0, gains, LENGTH_STEPS, level=self._level)
+    def length(self) -> int:
+        """Return how long elemental damage lasts, in frames."""
+        gains = [self.row.get(f"ELevLen{i}") or 0 for i in range(1, len(LENGTH_STEPS) + 1)]
+        return growth(self.row.get("ELen") or 0, gains, LENGTH_STEPS, level=self.level)
 
-    def _mana(self) -> int:
+    def mana(self) -> int:
         """Return the mana cost in 256ths."""
-        row = self._row
-        cost = (row.get("mana") or 0) + (row.get("lvlmana") or 0) * (self._level - 1)
+        row = self.row
+        cost = (row.get("mana") or 0) + (row.get("lvlmana") or 0) * (self.level - 1)
         return max(cost << (row.get("manashift") or 0), (row.get("minmana") or 0) * PARTS)
 
     def _mastery(self, code: str) -> int:
         for i in range(1, 15):
-            if re.fullmatch(MASTERIES[code], str(self._row.get(f"passivestat{i}"))):
-                return self._column(f"passivecalc{i}")
+            if re.fullmatch(MASTERIES[code], str(self.row.get(f"passivestat{i}"))):
+                return self.column(f"passivecalc{i}")
         return 0
 
     def _missile(self, code: str) -> int:
         """Return a code of the tooltip's own missiles, such as m1en."""
-        missile = self._skills.shown_missile(self._row, int(code[1]))
-        return self._skills.missile(missile, self._level, MISSILE_CODES[code[2:]])
+        missile = self._skills.shown_missile(self.row, int(code[1]))
+        return self._skills.missile(missile, self.level, MISSILE_CODES[code[2:]])
 
     def code(self, name: str) -> int:
         """Return the value of a code from skillcalc.txt or misscalc.txt."""
@@ -166,45 +168,45 @@ class _Context:
             return self._missile(name)
         if match := re.fullmatch(r"(clc|pst|ast|ps)(\d+)", name):
             column = COLUMNS[match[1]].format(int(match[2]) or 10)
-            return self._column(column)
-        msg = f"unknown code {name!r} in a formula of {self._row}"
+            return self.column(column)
+        msg = f"unknown code {name!r} in a formula of {self.row}"
         raise ValueError(msg)
 
     def other(self, kind: str, name: str, codes: list[str]) -> int:
         """Return a value of another skill, which has no points, or of a missile."""
         if kind == "miss":
-            return self._skills.missile(name, self._level, codes[0])
+            return self._skills.missile(name, self.level, codes[0])
         if kind == "stat":
             return 0
         row = self._skills.row(name)
-        level = self._level if row is self._row else 0
+        level = self.level if row is self.row else 0
         if kind == "sklvl":
             level = self.code(codes[0])
         return _Context(self._skills, row, level).code(codes[-1])
 
 
 PLAIN_CODES: dict[str, Callable[[_Context], int]] = {
-    "lvl": lambda c: c._level,
-    "blvl": lambda c: c._level,
-    "usmc": lambda c: c._mana(),
+    "lvl": lambda c: c.level,
+    "blvl": lambda c: c.level,
+    "usmc": lambda c: c.mana(),
     # A channelled skill takes its cost over two frames.
-    "mps": lambda c: divide(c._mana() * FRAMES, 2 * PARTS),
-    "toht": lambda c: (c._row.get("ToHit") or 0) + (c._row.get("LevToHit") or 0) * (c._level - 1),
-    "len": lambda c: c._column("auralencalc"),
-    "rng": lambda c: c._column("aurarangecalc"),
-    "rang": lambda c: c._column("Range"),
-    "rad": lambda c: c._column("Radius"),
-    "edln": lambda c: c._length(),
-    "edns": lambda c: c._damage("EMin"),
-    "edxs": lambda c: c._damage("EMax"),
-    "enms": lambda c: c._damage("EMin"),
-    "exms": lambda c: c._damage("EMax"),
-    "edmn": lambda c: c._damage("EMin") // PARTS,
-    "edmx": lambda c: c._damage("EMax") // PARTS,
-    "enma": lambda c: c._damage("EMin") // PARTS,
-    "exma": lambda c: c._damage("EMax") // PARTS,
-    "pnma": lambda c: c._damage("MinDam") // PARTS,
-    "pxma": lambda c: c._damage("MaxDam") // PARTS,
+    "mps": lambda c: divide(c.mana() * FRAMES, 2 * PARTS),
+    "toht": lambda c: (c.row.get("ToHit") or 0) + (c.row.get("LevToHit") or 0) * (c.level - 1),
+    "len": lambda c: c.column("auralencalc"),
+    "rng": lambda c: c.column("aurarangecalc"),
+    "rang": lambda c: c.column("Range"),
+    "rad": lambda c: c.column("Radius"),
+    "edln": lambda c: c.length(),
+    "edns": lambda c: c.damage("EMin"),
+    "edxs": lambda c: c.damage("EMax"),
+    "enms": lambda c: c.damage("EMin"),
+    "exms": lambda c: c.damage("EMax"),
+    "edmn": lambda c: c.damage("EMin") // PARTS,
+    "edmx": lambda c: c.damage("EMax") // PARTS,
+    "enma": lambda c: c.damage("EMin") // PARTS,
+    "exma": lambda c: c.damage("EMax") // PARTS,
+    "pnma": lambda c: c.damage("MinDam") // PARTS,
+    "pxma": lambda c: c.damage("MaxDam") // PARTS,
     # The bonus of fire, cold and lightning masteries.
     "mael": lambda _: 0,
 }

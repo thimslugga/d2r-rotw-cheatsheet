@@ -159,7 +159,13 @@ test('splits add up to 1', () => {
     for (const ilvl of [10, 40, 60, 80])
       assert.ok(
         Math.abs(
-          ITEMS.splits(quality, base('amu'), ilvl, 20, 20).reduce((n, s) => n + s[2], 0) - 1,
+          ITEMS.splits({
+            quality,
+            base: base('amu'),
+            ilvl,
+            prefixGroups: 20,
+            suffixGroups: 20,
+          }).reduce((n, s) => n + s[2], 0) - 1,
         ) < 1e-12,
       );
 });

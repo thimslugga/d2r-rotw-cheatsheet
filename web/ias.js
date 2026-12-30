@@ -204,33 +204,49 @@
   const oneHandCapable = (w) => w.wc === '1hs' || w.wc === '1ht' || w.wc === '2hs';
   const throwable = (w) => w.thrown === true;
 
+  const isMelee = (w) => !isRanged(w);
+  const isClaw = (w) => w.wc === 'ht1';
+  const isSpearOrJavelin = (w) => w.type === 'jave' || w.type === 'spea';
+
+  // What each mercenary can hold.
+  const MERCENARY_WEAPONS = {
+    a1: (w) => w.wc === 'bow',
+    a2: (w) => ['pole', 'spea', 'jave'].includes(w.type),
+    a5b: (w) => w.type === 'swor',
+    a5f: (w) => w.type === 'swor' && w.wc === '1hs',
+  };
+  // The weapons a skill works with. Skills that are not here work with all of them.
+  const SKILL_WEAPONS = {
+    Throw: throwable,
+    'Double Throw': throwable,
+    Strafe: isRanged,
+    Jab: isSpearOrJavelin,
+    Impale: isSpearOrJavelin,
+    Fend: isSpearOrJavelin,
+    'Dragon Claw': isClaw,
+    ...Object.fromEntries(MARTIAL_CHARGE.map((skill) => [skill, isClaw])),
+    Frenzy: oneHandCapable,
+    'Double Swing': oneHandCapable,
+    'Tiger Strike': isMelee,
+    'Cobra Strike': isMelee,
+    'Phoenix Strike': isMelee,
+    Cleave: (w) => w.wc !== 'hth' && isMelee(w),
+    'Mirrored Blades': (w) => w.wc !== 'hth',
+    Zeal: isMelee,
+    Sacrifice: isMelee,
+  };
+
+  function canUseOffhand(cls, skill, w) {
+    if (cls === 'ass') return isClaw(w);
+    return cls === 'bar' && oneHandCapable(w) && (skill !== 'Double Throw' || throwable(w));
+  }
+
   function canUse(cls, skill, w, offhand) {
-    const armed = w.wc !== 'hth';
     if (w.cls && w.cls !== cls && !(cls === 'a1' && w.cls === 'ama')) return false;
-    if (cls === 'a1') return w.wc === 'bow';
-    if (cls === 'a2') return ['pole', 'spea', 'jave'].includes(w.type);
-    if (cls === 'a5b') return w.type === 'swor';
-    if (cls === 'a5f') return w.type === 'swor' && w.wc === '1hs';
-    if (offhand) {
-      if (cls === 'ass') return w.wc === 'ht1';
-      if (cls === 'bar') return oneHandCapable(w) && (skill !== 'Double Throw' || throwable(w));
-      return false;
-    }
-    if (skill === 'Throw' || skill === 'Double Throw') return throwable(w);
-    if (skill === 'Strafe') return isRanged(w);
-    if (['Jab', 'Impale', 'Fend'].includes(skill)) return w.type === 'jave' || w.type === 'spea';
-    if (
-      skill === 'Dragon Claw' ||
-      MARTIAL_CHARGE.includes(skill) ||
-      (cls === 'ass' && skill === 'Whirlwind')
-    )
-      return w.wc === 'ht1';
-    if (skill === 'Frenzy' || skill === 'Double Swing') return oneHandCapable(w);
-    if (['Tiger Strike', 'Cobra Strike', 'Phoenix Strike'].includes(skill)) return !isRanged(w);
-    if (skill === 'Cleave') return armed && !isRanged(w);
-    if (skill === 'Mirrored Blades') return armed;
-    if (['Zeal', 'Sacrifice'].includes(skill)) return !isRanged(w);
-    return true;
+    if (MERCENARY_WEAPONS[cls]) return MERCENARY_WEAPONS[cls](w);
+    if (offhand) return canUseOffhand(cls, skill, w);
+    if (cls === 'ass' && skill === 'Whirlwind') return isClaw(w);
+    return SKILL_WEAPONS[skill] ? SKILL_WEAPONS[skill](w) : true;
   }
 
   const needsOffhand = (skill) =>
@@ -266,7 +282,8 @@
 
   function sequenceFrames(cfg, wc) {
     const { skill, cls, offhand } = cfg;
-    if (skill === 'Jab') return cls === 'a2' ? 14 : wc === '1ht' ? 18 : 21;
+    if (skill === 'Jab' && cls === 'a2') return 14;
+    if (skill === 'Jab') return wc === '1ht' ? 18 : 21;
     if (skill === 'Impale') return wc === '1ht' ? 21 : 24;
     if (skill === 'Frenzy' || skill === 'Double Swing') return 17;
     if (skill === 'Double Throw') return 12;
@@ -326,31 +343,38 @@
 
   // ---- speed modifiers -------------------------------------------------------
 
+  /** Attack speed from the form, the class and the attack itself. Dodging ignores all of it. */
+  function attackBuffs(cfg, b) {
+    const applies = {
+      werewolf: cfg.form === 'wolf',
+      maul: cfg.form === 'bear',
+      frenzy: cfg.cls === 'bar' || cfg.cls === 'a5f',
+      purge: cfg.cls === 'war',
+      cleave: cfg.skill === 'Cleave',
+      mirrored: cfg.skill === 'Mirrored Blades',
+    };
+    let s = 0;
+    for (const buff in applies) if (applies[buff]) s += SKILL_SPEED[buff](b[buff] || 0);
+    if (b.decrepify) s -= 50;
+    if (b.lethargy) s -= 50;
+    return s;
+  }
+
+  const slowedBy = (b) =>
+    SKILL_SPEED.holyFreeze(b.holyFreeze || 0) + Math.min(50, b.slow || 0) + (b.chilled ? 50 : 0);
+
+  // Fixed attack speed of some skills.
+  const OWN_SPEED = { 'Double Swing': 50, 'Dragon Tail': -40, Impale: 30 };
+
   function skillSpeed(cfg) {
     const b = cfg.buffs || {};
-    const dodge = cfg.skill === 'Dodge/Avoid/Evade';
     let s = SKILL_SPEED.fanaticism(b.fanaticism || 0) + SKILL_SPEED.burst(b.burst || 0);
-    if (!dodge) {
-      if (cfg.form === 'wolf') s += SKILL_SPEED.werewolf(b.werewolf || 0);
-      if (cfg.form === 'bear') s += SKILL_SPEED.maul(b.maul || 0);
-      if (cfg.cls === 'bar' || cfg.cls === 'a5f') s += SKILL_SPEED.frenzy(b.frenzy || 0);
-      if (cfg.cls === 'war') s += SKILL_SPEED.purge(b.purge || 0);
-      if (cfg.skill === 'Cleave') s += SKILL_SPEED.cleave(b.cleave || 0);
-      if (cfg.skill === 'Mirrored Blades') s += SKILL_SPEED.mirrored(b.mirrored || 0);
-      if (b.decrepify) s -= 50;
-      if (b.lethargy) s -= 50;
-    }
-    if (b.markOfBear && isPlayer(cfg.cls)) s += 25;
-    s -= SKILL_SPEED.holyFreeze(b.holyFreeze || 0);
-    s -= Math.min(50, b.slow || 0);
-    if (b.chilled) s -= 50;
-    if (isPlayer(cfg.cls)) {
-      if (sequenceFrames(cfg, '1ht')) s -= 30;
-      if (cfg.skill === 'Double Swing') s += 50;
-      if (cfg.skill === 'Dragon Tail') s -= 40;
-      if (cfg.skill === 'Impale') s += 30;
-    }
-    return s;
+    if (cfg.skill !== 'Dodge/Avoid/Evade') s += attackBuffs(cfg, b);
+    s -= slowedBy(b);
+    if (!isPlayer(cfg.cls)) return s;
+    if (b.markOfBear) s += 25;
+    if (sequenceFrames(cfg, '1ht')) s -= 30;
+    return s + (OWN_SPEED[cfg.skill] || 0);
   }
 
   const sharesWeaponStats = (cfg) =>
@@ -381,7 +405,7 @@
 
   // ---- hit lengths --------------------------------------------------------------
 
-  function rollbackHits(first, full, start, inc, rule, middle) {
+  function rollbackHits({ first, full, start, inc, rule, middle }) {
     const hits = [Math.ceil((256 * (first - start)) / inc) - (rule.firstLoops || 0)];
     let at = start;
     for (let i = 0; i < middle; i++) {
@@ -401,7 +425,7 @@
       const were = cfg.form !== 'human';
       const first = were ? 7 : actionFrame(cfg, w);
       const full = were ? 13 : fullFrames(cfg, w);
-      return rollbackHits(first, full, start, inc, rule, middle);
+      return rollbackHits({ first, full, start, inc, rule, middle });
     }
     if (cfg.skill === 'Whirlwind') return [Math.trunc((256 * (actionFrame(cfg, w) - start)) / inc)];
     let frames;
@@ -483,7 +507,7 @@
   function format(hits) {
     const runs = [];
     for (const h of hits) {
-      const lastRun = runs[runs.length - 1];
+      const lastRun = runs.at(-1);
       if (lastRun && lastRun[0] === h) lastRun[1]++;
       else runs.push([h, 1]);
     }

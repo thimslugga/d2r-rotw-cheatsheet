@@ -49,8 +49,10 @@ const zoneRow = (ids) => {
 };
 
 export function shrinesPage() {
-  const time = (s) =>
-    s ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`) : '-';
+  const time = (s) => {
+    if (!s) return '-';
+    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
+  };
   main.innerHTML = `<h1>Shrines</h1><p>You can have one timed shrine at a time. Another shrine or a curse replaces it. Touching a shrine also removes a curse from you. The pictures show the symbol that floats above a shrine. Those shown as a plain rock have no symbol and look alike. The stone below differs from act to act.</p><div class="shrines">${table(
     ['Shrine', 'Effect', 'Lasts', 'Works again after'],
     D2.shrines.map((s) =>

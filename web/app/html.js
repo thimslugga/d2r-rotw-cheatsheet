@@ -16,7 +16,7 @@ export const tag = (t) =>
     ? ` <span class="tag now" title="Changed in patch 3.4. Online non-ladder and LoD have the older version.">3.4 ladder/offline</span>`
     : '';
 export const colorDamage = (text) =>
-  esc(text).replace(
+  esc(text).replaceAll(
     /\b(Fire|Cold|Lightning|Poison|Magic|Physical)\b(?! Items)/g,
     '<span class="$1">$1</span>',
   );

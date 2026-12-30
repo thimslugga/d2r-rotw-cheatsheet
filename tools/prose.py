@@ -11,6 +11,7 @@ import argparse
 import html
 from pathlib import Path
 import re
+import sys
 from typing import TYPE_CHECKING
 
 from gamedata import read_json, ROOT
@@ -74,8 +75,8 @@ def collect() -> dict[str, list[str]]:
     return {name: texts for name, texts in prose.items() if texts}
 
 
-def main(argv: Sequence[str] | None = None) -> None:
-    """Run the command line."""
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command line and return the exit status."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "folder", type=Path, help="folder for the Markdown files; created if missing"
@@ -86,7 +87,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         old.unlink()
     for name, texts in collect().items():
         (folder / name).write_text("\n\n".join(texts) + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

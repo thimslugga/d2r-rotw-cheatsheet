@@ -689,6 +689,18 @@ tr.off td {
   width: 64px;
   height: 64px;
 }
+.with-art .icon {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: auto;
+}
+.with-art h3 {
+  margin: 0;
+}
+.with-art:has(h3) {
+  margin: 1.2rem 0 0.4rem;
+}
 tr:has(.with-art) td {
   vertical-align: middle;
 }

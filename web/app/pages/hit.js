@@ -9,7 +9,7 @@ import {
   selectField,
   wholeNumber,
 } from '../forms.js';
-import { numberCell, options, row, table } from '../html.js';
+import { numberCell, options, row, table, withPicture } from '../html.js';
 import { save } from '../state.js';
 
 const DEFAULTS = {
@@ -145,7 +145,7 @@ function drawResults(inputs) {
   };
   const text = notes(inputs, result);
   $('#list').innerHTML =
-    `<p class="answer">${result.chance}% chance to hit</p>${text ? `<p>${text}</p>` : ''}${nextSteps(result)}`;
+    `${withPicture(D2.itemArt[inputs.target.split(':')[0]], `<p class="answer">${result.chance}% chance to hit</p>`)}${text ? `<p>${text}</p>` : ''}${nextSteps(result)}`;
   save();
 }
 

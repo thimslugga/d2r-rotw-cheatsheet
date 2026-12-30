@@ -452,38 +452,222 @@
     "swordBases": "4-socket Crystal, Broad or Long Sword for Spirit: use Larzuk or the cube on item level 26-40. They drop in Normal Act 5, Normal Cows and Nightmare Act 1."
   },
   "shopping": [
-    ["+3 Warcries weapon", "55+", "", "Nightmare and Hell"],
-    ["+3 Javelin, 20 IAS gloves", "55+", "", "Nightmare and Hell"],
-    [
-      "+6 Trap claws",
-      "80",
-      "75",
-      "Nightmare and Hell. Upgrade tier needed for +1-3 staff mods; wait until level 85"
-    ],
-    ["2-socket staff (Leaf)", "1-13", "", "Act 1, Act 2"],
-    ["3-socket bow (Edge)", "1", "", "Act 1"],
-    ["3-socket flail or mace (Black, Steel)", "1", "", "Act 2, Fara"],
-    ["3-socket Mask", "42", "37", "Act 5 and later"],
-    ["3-socket Great Helm", "44", "39", "Act 5 and later"],
-    ["3-socket Crown", "47", "42", "Act 5 and later"],
-    ["3-socket Mask, top life", "77", "72", "Hell"],
-    ["3-socket Great Helm, top life", "79", "74", "Hell"],
-    ["3-socket Crown, top life", "82", "77", "Hell"],
-    ["4-socket Gothic Plate, 100 life", "71", "66", "Hell"],
-    ["4-socket Full Plate Mail, 100 life", "73", "68", "Nightmare and Hell"],
-    ["4-socket Ancient Armor, 100 life", "75", "70", "Hell"],
-    ["4-socket armor, 24 FHR", "50+", "", "Nightmare and Hell"],
-    ["Amulet, +2 class skills", "90", "93 (gamble)", "Gamble"],
-    ["Circlet, +2 class skills", "87", "92 (gamble)", "Gamble"],
-    ["Coronet, +2 class skills", "82", "87 (gamble)", "Gamble"],
-    ["20 FCR wand", "23+", "", "Act 3 and later"],
-    ["Leather Gloves, 25 MF", "17", "12", "Act 2"],
-    ["Life Tap wand", "18+", "13", "Act 3 and later"],
-    ["Lower Resist wand", "30+", "25", "Act 4 and later"],
-    ["Teleport staff", "18+", "13", "Act 3 and later"],
-    ["Plated Belt, 41-60 life", "43", "38", ""],
-    ["Plated Belt, 61-80 life", "53", "48", ""],
-    ["Plated Belt, 81-100 life", "63", "58", ""]
+    {
+      "item": "+3 Warcries weapon",
+      "group": "Skills and charges",
+      "picture": "Throwing Axe",
+      "ilvl": "55+",
+      "level": "",
+      "where": "Nightmare and Hell"
+    },
+    {
+      "item": "+3 Javelin, 20 IAS gloves",
+      "group": "Gloves and belts",
+      "picture": "Heavy Gloves",
+      "ilvl": "55+",
+      "level": "",
+      "where": "Nightmare and Hell"
+    },
+    {
+      "item": "+6 Trap claws",
+      "group": "Skills and charges",
+      "picture": "Greater Talons",
+      "ilvl": "80",
+      "level": "75",
+      "where": "Nightmare and Hell. Upgrade tier needed for +1-3 staff mods; wait until level 85"
+    },
+    {
+      "item": "2-socket staff (Leaf)",
+      "group": "Bases for runewords",
+      "picture": "Short Staff",
+      "ilvl": "1-13",
+      "level": "",
+      "where": "Act 1, Act 2"
+    },
+    {
+      "item": "3-socket bow (Edge)",
+      "group": "Bases for runewords",
+      "picture": "Short Bow",
+      "ilvl": "1",
+      "level": "",
+      "where": "Act 1"
+    },
+    {
+      "item": "3-socket flail or mace (Black, Steel)",
+      "group": "Bases for runewords",
+      "picture": "Flail",
+      "ilvl": "1",
+      "level": "",
+      "where": "Act 2, Fara"
+    },
+    {
+      "item": "3-socket Mask",
+      "group": "Helms and armor",
+      "picture": "Mask",
+      "ilvl": "42",
+      "level": "37",
+      "where": "Act 5 and later"
+    },
+    {
+      "item": "3-socket Great Helm",
+      "group": "Helms and armor",
+      "picture": "Great Helm",
+      "ilvl": "44",
+      "level": "39",
+      "where": "Act 5 and later"
+    },
+    {
+      "item": "3-socket Crown",
+      "group": "Helms and armor",
+      "picture": "Crown",
+      "ilvl": "47",
+      "level": "42",
+      "where": "Act 5 and later"
+    },
+    {
+      "item": "3-socket Mask, top life",
+      "group": "Helms and armor",
+      "picture": "Mask",
+      "ilvl": "77",
+      "level": "72",
+      "where": "Hell"
+    },
+    {
+      "item": "3-socket Great Helm, top life",
+      "group": "Helms and armor",
+      "picture": "Great Helm",
+      "ilvl": "79",
+      "level": "74",
+      "where": "Hell"
+    },
+    {
+      "item": "3-socket Crown, top life",
+      "group": "Helms and armor",
+      "picture": "Crown",
+      "ilvl": "82",
+      "level": "77",
+      "where": "Hell"
+    },
+    {
+      "item": "4-socket Gothic Plate, 100 life",
+      "group": "Helms and armor",
+      "picture": "Gothic Plate",
+      "ilvl": "71",
+      "level": "66",
+      "where": "Hell"
+    },
+    {
+      "item": "4-socket Full Plate Mail, 100 life",
+      "group": "Helms and armor",
+      "picture": "Full Plate Mail",
+      "ilvl": "73",
+      "level": "68",
+      "where": "Nightmare and Hell"
+    },
+    {
+      "item": "4-socket Ancient Armor, 100 life",
+      "group": "Helms and armor",
+      "picture": "Ancient Armor",
+      "ilvl": "75",
+      "level": "70",
+      "where": "Hell"
+    },
+    {
+      "item": "4-socket armor, 24 FHR",
+      "group": "Helms and armor",
+      "picture": "Gothic Plate",
+      "ilvl": "50+",
+      "level": "",
+      "where": "Nightmare and Hell"
+    },
+    {
+      "item": "Amulet, +2 class skills",
+      "group": "Gamble",
+      "picture": "Amulet",
+      "ilvl": "90",
+      "level": "93",
+      "where": ""
+    },
+    {
+      "item": "Circlet, +2 class skills",
+      "group": "Gamble",
+      "picture": "Circlet",
+      "ilvl": "87",
+      "level": "92",
+      "where": ""
+    },
+    {
+      "item": "Coronet, +2 class skills",
+      "group": "Gamble",
+      "picture": "Coronet",
+      "ilvl": "82",
+      "level": "87",
+      "where": ""
+    },
+    {
+      "item": "20 FCR wand",
+      "group": "Skills and charges",
+      "picture": "Wand",
+      "ilvl": "23+",
+      "level": "",
+      "where": "Act 3 and later"
+    },
+    {
+      "item": "Leather Gloves, 25 MF",
+      "group": "Gloves and belts",
+      "picture": "Leather Gloves",
+      "ilvl": "17",
+      "level": "12",
+      "where": "Act 2"
+    },
+    {
+      "item": "Life Tap wand",
+      "group": "Skills and charges",
+      "picture": "Wand",
+      "ilvl": "18+",
+      "level": "13",
+      "where": "Act 3 and later"
+    },
+    {
+      "item": "Lower Resist wand",
+      "group": "Skills and charges",
+      "picture": "Bone Wand",
+      "ilvl": "30+",
+      "level": "25",
+      "where": "Act 4 and later"
+    },
+    {
+      "item": "Teleport staff",
+      "group": "Skills and charges",
+      "picture": "Long Staff",
+      "ilvl": "18+",
+      "level": "13",
+      "where": "Act 3 and later"
+    },
+    {
+      "item": "Plated Belt, 41-60 life",
+      "group": "Gloves and belts",
+      "picture": "Plated Belt",
+      "ilvl": "43",
+      "level": "38",
+      "where": ""
+    },
+    {
+      "item": "Plated Belt, 61-80 life",
+      "group": "Gloves and belts",
+      "picture": "Plated Belt",
+      "ilvl": "53",
+      "level": "48",
+      "where": ""
+    },
+    {
+      "item": "Plated Belt, 81-100 life",
+      "group": "Gloves and belts",
+      "picture": "Plated Belt",
+      "ilvl": "63",
+      "level": "58",
+      "where": ""
+    }
   ],
   "vendorLevels": [
     ["Act 1, Normal", "12"],
@@ -1235,32 +1419,48 @@
     }
   ],
   "mercGear": [
-    { "act": 1, "slot": "Bow", "start": ["w:Insight"], "best": ["w:Faith"] },
+    {
+      "act": 1,
+      "slot": "Bow",
+      "example": "Great Bow",
+      "start": ["w:Insight"],
+      "best": ["w:Faith"]
+    },
     {
       "act": 2,
       "slot": "Polearm",
+      "example": "Thresher",
       "start": ["w:Insight", "w:Obedience"],
       "best": ["w:Infinity", "u:The Reaper's Toll", "w:Pride"]
     },
     {
       "act": 2,
       "slot": "Helm",
+      "example": "Mask",
       "start": ["w:Bulwark", "s:Tal Rasha's Horadric Crest", "u:Crown of Thieves"],
       "best": ["u:Andariel's Visage", "u:Vampire Gaze", "s:Guillaume's Face"]
     },
     {
       "act": 2,
       "slot": "Armor",
+      "example": "Mage Plate",
       "start": ["w:Smoke", "w:Treachery"],
       "best": ["w:Fortitude", "w:Chains of Honor"]
     },
     {
       "act": 3,
       "slot": "Sword and shield",
+      "example": "Monarch",
       "start": ["w:Spirit"],
       "best": ["u:Hexfire", "w:Spirit"]
     },
-    { "act": 5, "slot": "Sword", "start": ["w:Lawbringer"], "best": ["w:Grief"] }
+    {
+      "act": 5,
+      "slot": "Sword",
+      "example": "Phase Blade",
+      "start": ["w:Lawbringer"],
+      "best": ["w:Grief"]
+    }
   ],
   "setClasses": { "Sander's Folly": "nec", "McAuley's Folly": "nec", "Warlord's Glory": null }
 }

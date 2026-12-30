@@ -360,3 +360,13 @@ def test_socket_recipes_have_their_own_group(data: Row) -> None:
     assert not [r for r in results["Repair"] if "Socket" in r]
     assert all(r.startswith("Portal to") for r in results["Portals"])
     assert len(results["Re-rolls: magic and rare items"]) == 3
+
+
+def test_no_recipe_is_left_without_a_group(data: Row) -> None:
+    assert "Other" not in {recipe["group"] for recipe in data["cube"]}
+
+
+def test_shopping_pictures_and_mercenary_examples_exist(data: Row) -> None:
+    known = {b["name"] for b in data["bases"]} | set(data["itemArt"])
+    assert {x["picture"] for x in data["shopping"]} <= known
+    assert {g["example"] for g in data["mercGear"]} <= known

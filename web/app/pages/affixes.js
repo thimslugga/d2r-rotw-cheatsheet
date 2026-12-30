@@ -11,7 +11,7 @@ import {
   selectField,
   wholeNumber,
 } from '../forms.js';
-import { bullets, colorDamage, numberCell, options, table } from '../html.js';
+import { bullets, colorDamage, numberCell, options, table, itemArt, withPicture } from '../html.js';
 import { matches } from '../lists.js';
 import { save, toggle } from '../state.js';
 
@@ -125,7 +125,7 @@ function drawResults(inputs) {
   const { prefixes, suffixes } = D2.affixes;
   $('#list').innerHTML =
     `<div class="cols two">${affixSection('Prefixes', prefixes, setup, filter)}${affixSection('Suffixes', suffixes, setup, filter)}</div>${automaticAffixes(setup)}`;
-  $('#odds').innerHTML = levelText(setup) + oddsText(setup);
+  $('#odds').innerHTML = withPicture(itemArt(setup.base.name), levelText(setup) + oddsText(setup));
   save();
 }
 

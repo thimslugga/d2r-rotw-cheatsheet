@@ -9,7 +9,7 @@ import { attackSpeedPage } from './pages/attack-speed.js';
 import { basesPage } from './pages/bases.js';
 import { blockPage } from './pages/block.js';
 import { breakpointsPage } from './pages/breakpoints.js';
-import { classesPage, levelingPage, mercsPage } from './pages/characters.js';
+import { classesPage, experiencePage, levelingPage, mercsPage } from './pages/characters.js';
 import { cubePage } from './pages/cube.js';
 import { defensePage } from './pages/defense.js';
 import { dropsPage } from './pages/drops.js';
@@ -28,6 +28,8 @@ import { mechanicsPage } from './pages/mechanics.js';
 import { questsPage } from './pages/quests.js';
 import { quickPage } from './pages/quick.js';
 import { ringPage } from './pages/ring.js';
+import { runeFarmingPage } from './pages/rune-farming.js';
+import { runewordBasesPage } from './pages/runeword-bases.js';
 import { runesPage } from './pages/runes.js';
 import { runewordsPage } from './pages/runewords.js';
 import { setsPage } from './pages/sets.js';
@@ -49,7 +51,8 @@ const NAV = [
     'Character Classes',
     [
       ['classes', 'Classes'],
-      ['leveling', 'Leveling', 'XP'],
+      ['leveling', 'Leveling'],
+      ['xp', 'Experience table', 'XP'],
       ['breakpoints', 'Breakpoints', 'FCR, FHR, FBR'],
       ['mechanics', 'Combat mechanics', 'CB, OW, DS'],
       ['mercs', 'Mercenaries'],
@@ -82,10 +85,12 @@ const NAV = [
       ['statues', 'Ancient statues'],
       ['shards', 'Worldstone Shards'],
       ['runewords', 'Runewords'],
+      ['runebases', 'Runeword bases'],
       ['cube', 'Cube recipes and crafting'],
       ['belts', 'Belts and potion slots'],
       ['drops', 'Magic Find and drops', 'MF'],
       ['farming', 'Item farming'],
+      ['runefarming', 'Rune farming'],
       ['vendors', 'Vendor shopping'],
       ['gambling', 'Gambling'],
     ],
@@ -120,6 +125,7 @@ const PAGES = {
   quick: quickPage,
   classes: classesPage,
   leveling: levelingPage,
+  xp: experiencePage,
   breakpoints: breakpointsPage,
   mechanics: mechanicsPage,
   mercs: mercsPage,
@@ -142,10 +148,12 @@ const PAGES = {
   statues: statuesPage,
   shards: shardsPage,
   runewords: runewordsPage,
+  runebases: runewordBasesPage,
   cube: cubePage,
   belts: beltsPage,
   drops: dropsPage,
   farming: farmingPage,
+  runefarming: runeFarmingPage,
   vendors: vendorsPage,
   gambling: gamblingPage,
   ias: attackSpeedPage,

@@ -42,6 +42,6 @@ export function dropsPage() {
     )}
     ${section(
       'Good to know',
-      '<ul><li>When a mercenary or summon kills, its Magic Find is added to yours.</li><li>Find Item rolls the drop of a corpse a second time, without empty rolls. The Magic Find of the Barbarian counts.</li><li>One monster drops 6 items at most, gold included.</li><li>The item level is the level of the monster. Champions are 2 levels above the area, uniques and their minions 3.</li><li>For farming spots, see <a href="#farming">Item farming</a>.</li></ul>',
+      '<ul><li>When a mercenary or summon kills, its Magic Find is added to yours.</li><li>Find Item rolls the drop of a corpse a second time, without empty rolls. The Magic Find of the Barbarian counts.</li><li>One monster drops 6 items at most, gold included.</li><li>The item level is the level of the monster. Champions are 2 levels above the area, uniques and their minions 3.</li><li>For farming spots, see <a href="#farming">Item farming</a> and <a href="#runefarming">Rune farming</a>.</li></ul>',
     )}</div>`;
 }

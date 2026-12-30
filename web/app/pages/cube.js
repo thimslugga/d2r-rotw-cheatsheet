@@ -1,14 +1,33 @@
 // Horadric Cube recipes.
 
 import { esc } from '../dom.js';
-import { options, row, table } from '../html.js';
-import { ingredientPictures } from '../ingredients.js';
+import { framed, options, row, table } from '../html.js';
+import { ingredientPictures, itemPicture } from '../ingredients.js';
 import { SEARCH_FIELD, filteredList, listShell, matches } from '../lists.js';
+
+/** One group of recipes. The last column is there only when a recipe adds something. */
+function recipeTable(recipes) {
+  const adds = recipes.some((r) => r.mods.length);
+  return table(
+    ['Put in', 'Get', ...(adds ? ['Adds'] : [])],
+    recipes.map((r) =>
+      row([
+        ingredientPictures(r.in) + esc(r.in),
+        framed(
+          itemPicture(r.out),
+          `<b>${esc(r.out)}</b>${r.note ? ` <span class="tag">${r.note}</span>` : ''}`,
+        ),
+        ...(adds ? [r.mods.map(esc).join('<br>')] : []),
+      ]),
+    ),
+    true,
+  );
+}
 
 export function cubePage(query) {
   listShell(
     'Cube recipes and crafting',
-    '<p>The recipes that are switched on in the current game data.</p>',
+    '<p>The recipes that are switched on in the current game data. Where a recipe takes any item of a kind, the picture shows an example.</p>',
   );
   const groups = [...new Set(D2.cube.map((c) => c.group))].toSorted();
   filteredList(
@@ -25,20 +44,7 @@ export function cubePage(query) {
       return [
         by
           .map(
-            (g) =>
-              `<h2>${esc(g)}</h2>${note(g)}${table(
-                ['Put in', 'Get', 'Adds'],
-                rows
-                  .filter((r) => r.group === g)
-                  .map((r) =>
-                    row([
-                      ingredientPictures(r.in) + esc(r.in),
-                      `<b>${esc(r.out)}</b>${r.note ? ` <span class="tag">${r.note}</span>` : ''}`,
-                      r.mods.map(esc).join('<br>'),
-                    ]),
-                  ),
-                true,
-              )}`,
+            (g) => `<h2>${esc(g)}</h2>${note(g)}${recipeTable(rows.filter((r) => r.group === g))}`,
           )
           .join(''),
         rows.length,

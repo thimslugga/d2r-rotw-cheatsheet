@@ -52,9 +52,11 @@ function pictureUrl(name) {
 export const picture = (name) =>
   name ? `<img class="art" src="${pictureUrl(name)}" alt="" loading="lazy" decoding="async">` : '';
 /** Text with a picture in front of it. */
-export const withPicture = (name, html) =>
-  name
-    ? `<div class="with-art"><span class="frame">${picture(name)}</span><div>${html}</div></div>`
+export const withPicture = (name, html) => framed(picture(name), html);
+/** Text with a finished picture or icon in front of it, or just the text when there is none. */
+export const framed = (image, html) =>
+  image
+    ? `<div class="with-art"><span class="frame">${image}</span><div>${html}</div></div>`
     : html;
 /** The picture of a base item, or of an item in the picture list. */
 export const itemArt = (name) => D2.itemArt[name] || D2.bases.find((b) => b.name === name)?.art;

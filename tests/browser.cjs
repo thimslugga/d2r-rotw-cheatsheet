@@ -19,7 +19,7 @@ const shots = process.argv[3];
   const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
   await page.goto(url);
   const ids = await page.$$eval('#nav a', (a) => a.map((x) => x.hash.slice(1)));
-  assert.equal(ids.length, 40);
+  assert.equal(ids.length, 43);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -106,15 +106,24 @@ const shots = process.argv[3];
 
   // Charms and event materials show their pictures.
   for (const [id, least] of [
-    ['charms', 21],
+    ['charms', 24],
     ['shrines', 19],
     ['belts', 15],
+    ['vendors', 24],
+    ['gambling', 3],
+    ['mercs', 20],
+    ['runefarming', 1],
+    ['runebases', 21],
+    ['defense', 2],
+    ['block', 1],
+    ['hit', 1],
+    ['affixes', 1],
     ['tokens', 5],
     ['keys', 6],
     ['statues', 5],
     ['shards', 5],
     ['pandemonium', 7],
-    ['ancients', 11],
+    ['ancients', 25],
     ['uniques', 415],
     ['sets', 140],
     ['items', 508],
@@ -162,8 +171,8 @@ const shots = process.argv[3];
   await page.goto(url + '#drops');
   await page.waitForSelector("h1:text('Magic Find and drops')");
   assert.match(await page.innerText('main'), /300%\s+\+136%\s+\+187%\s+\+200%\s+\+300%/);
-  await page.goto(url + '#farming');
-  await page.waitForSelector("h1:text('Item farming')");
+  await page.goto(url + '#runebases');
+  await page.waitForSelector("h1:text('Runeword bases')");
   assert.match(await page.innerText('main'), /Phase Blade\s+5\s+Grief\s+never\s+1 in 6/);
   await page.goto(url + '#keys');
   await page.waitForSelector("h1:text('Keys and organs')");
@@ -195,6 +204,20 @@ const shots = process.argv[3];
   for (const id of ['sets', 'uniques']) {
     await page.goto(`${url}#${id}`);
     assert.deepEqual(await page.locator('.legend dt').allInnerTexts(), ['qlvl', 'TC'], id);
+  }
+
+  // Recipes for any weapon, armor, helm or shield show an example of it.
+  for (const [group, recipes] of [
+    ['Item upgrades', 12],
+    ['Repair', 6],
+  ]) {
+    await page.goto(url + '#cube');
+    await page.selectOption('select[name="g"]', group);
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('#list tbody tr').length === n,
+      recipes,
+    );
+    assert.equal(await page.locator('#list td .with-art').count(), recipes, group);
   }
 
   // Gems and runes are not square, so their box must not stretch them.

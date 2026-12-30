@@ -3,6 +3,7 @@
 import { $, $$, esc, main } from '../dom.js';
 import { runningEvents } from '../events.js';
 import { icon, itemTable, link, row, rune, section, table, textTable } from '../html.js';
+import { itemPicture } from '../ingredients.js';
 import { save, state } from '../state.js';
 
 const RAIL_KINDS = ['fcr', 'fhr', 'fbr'];
@@ -55,20 +56,34 @@ const runeUpgrades = () =>
       .filter((r) => r.up)
       .map((r) =>
         row([
-          `${r.up.count} ${rune(r.name)}${r.up.gem ? ' + ' + esc(r.up.gem) : ''}`,
+          `${r.up.count} ${rune(r.name)}${r.up.gem ? ' + ' + itemPicture(r.up.gem) + ' ' + esc(r.up.gem) : ''}`,
           rune(r.up.to),
         ]),
       ),
   );
 
 const countessBest = () =>
-  textTable(
+  table(
+    ['Difficulty', 'Rune'],
     [
       ['Normal', 'Ral'],
       ['Nightmare', 'Io'],
       ['Hell', 'Ist'],
-    ],
-    ['Difficulty', 'Rune'],
+    ].map(([difficulty, name]) => row([difficulty, rune(name)])),
+  );
+
+const hellforgeRange = (rows) =>
+  table(
+    ['Difficulty', 'Range'],
+    rows.map(([difficulty, range]) =>
+      row([
+        difficulty,
+        range
+          .split(' to ')
+          .map((name) => rune(name))
+          .join(' to '),
+      ]),
+    ),
   );
 
 export function quickPage() {
@@ -81,7 +96,7 @@ export function quickPage() {
     <div class="cols">
     ${section('Rune upgrades', runeUpgrades())}
     ${section('Keys and organs', itemTable(pandemonium.keys, ['Kill', 'In', 'Get']) + itemTable(pandemonium.organs, ['Portal', 'Boss', 'Get']))}
-    ${section('Hellforge runes', textTable(hellforge, ['Difficulty', 'Range']))}
+    ${section('Hellforge runes', hellforgeRange(hellforge))}
     ${section('Countess, best rune', countessBest())}
     ${section('Tal Rasha tomb symbols', '<p>Left to right: circle, crescent, square, star, chevrons, triangle, two circles. The quest log shows yours.</p>')}
     ${section('Offline /players', '<p>1 for quests and the Countess, 3 for Magic Find, 8 for experience.</p>')}

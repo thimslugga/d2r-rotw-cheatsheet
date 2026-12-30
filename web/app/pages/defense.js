@@ -2,7 +2,7 @@
 
 import { $, esc, main, num } from '../dom.js';
 import { groupedOptions, numberField, onFormInput, savedInputs, selectField } from '../forms.js';
-import { numberCell, options, row, table, tag } from '../html.js';
+import { numberCell, options, row, table, tag, withPicture } from '../html.js';
 import { save } from '../state.js';
 
 const DEFAULTS = {
@@ -27,6 +27,7 @@ const uniques = D2.uniques
   .map((u) => ({
     id: 'u:' + u.name,
     label: u.name,
+    art: u.art,
     kind: 'Uniques',
     code: u.code,
     def: u.def,
@@ -38,6 +39,7 @@ const setItems = D2.sets
   .map((i) => ({
     id: 's:' + i.name,
     label: i.name,
+    art: i.art,
     kind: 'Set items',
     code: i.code,
     def: { ...i.def, eth: 'never' },
@@ -135,7 +137,7 @@ function defenseSetup(inputs) {
   };
 }
 
-function defenseTable({ bonuses, bases, raised, origin }, clvl) {
+function defenseTable({ item, bonuses, bases, raised, origin }, clvl) {
   const versions = VERSIONS[bonuses.eth];
   const defenseCell = (base, isFirst, ethereal) => {
     // Only the base the item was found on starts from the raised maximum.
@@ -152,7 +154,7 @@ function defenseTable({ bonuses, bases, raised, origin }, clvl) {
     bases.map((base, i) =>
       row([
         i ? 'Upgraded' : origin,
-        `<b>${esc(base.name)}</b>`,
+        withPicture((!i && item?.art) || base.art, `<b>${esc(base.name)}</b>`),
         numberCell(base.def.join('-')),
         ...versions.map((ethereal) => defenseCell(base, i === 0, ethereal)),
       ]),

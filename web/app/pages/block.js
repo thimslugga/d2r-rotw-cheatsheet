@@ -2,7 +2,7 @@
 
 import { $, main } from '../dom.js';
 import { numberField, onFormInput, savedInputs, selectField } from '../forms.js';
-import { options, sameLabels } from '../html.js';
+import { itemArt, options, sameLabels, withPicture } from '../html.js';
 import { save } from '../state.js';
 
 const DEFAULTS = { cls: 'pal', level: 90, shield: 'Monarch', bonus: 0, dex: 100 };
@@ -29,7 +29,7 @@ function drawResults(inputs) {
     (Number(inputs.bonus) || 0);
   const chance = COMBAT.shieldBlock(total, Number(inputs.dex) || 0, level);
   $('#list').innerHTML =
-    `<p class="answer">${chance}% chance to block now. You need ${COMBAT.dexterityForBlock(total, level)} Dexterity for 75%.</p><p>Shield block with class bonus: ${total}%.</p>`;
+    `${withPicture(itemArt(inputs.shield), `<p class="answer">${chance}% chance to block now. You need ${COMBAT.dexterityForBlock(total, level)} Dexterity for 75%.</p>`)}<p>Shield block with class bonus: ${total}%.</p>`;
   save();
 }
 

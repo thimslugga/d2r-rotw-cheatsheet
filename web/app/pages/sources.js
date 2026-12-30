@@ -1,4 +1,4 @@
-// Where items come from: farming, vendors and gambling.
+// Where items come from: level 85 areas, vendors and gambling.
 
 import { esc, main } from '../dom.js';
 import {
@@ -6,98 +6,53 @@ import {
   itemArt,
   numberCell,
   row,
-  rune,
   section,
   table,
   textTable,
   withPicture,
 } from '../html.js';
-import { hint } from '../tooltips.js';
 
-const RUNE_AREAS = 12;
-
-/** The areas that give the most high runes for one full clear. */
-function runeAreas() {
-  const best = D2.areas
-    .filter((a) => D2.population[a.id]?.clears)
-    .toSorted((a, b) => D2.population[a.id].clears - D2.population[b.id].clears)
-    .slice(0, RUNE_AREAS);
-  return `<h2>High runes</h2><p>The clears column says how often you must empty the area in Hell for one rune from Vex to Zod, on average. It is for one player, without a terror zone, and leaves out chests and how fast you are. Magic Find makes no difference. Travincal needs too many clears for this list, but its council is quick to kill and drops high runes about ten times as often as a common monster. Offline, the super chests in Lower Kurast are a good source too.</p>${table(
-    ['Act', 'Area', 'Clears per high rune', 'Monsters', 'Immune monsters in Hell'],
-    best.map((a) =>
-      row([
-        numberCell(a.act),
-        `<td class="nw name">${esc(a.name)}</td>`,
-        numberCell(D2.population[a.id].clears),
-        numberCell(D2.population[a.id].monsters),
-        immune(a.immune),
-      ]),
-    ),
+export function farmingPage() {
+  main.innerHTML = `<h1>Item farming</h1><p>In Hell these areas have level 85 or more and can drop every item. Packs are champions, uniques and super uniques, on average. Pick one whose immunities your build can handle, or <a href="#acts">filter all areas</a>. See also <a href="#runefarming">Rune farming</a> and <a href="#drops">Magic Find and drops</a>.</p>${table(
+    ['Act', 'Area', 'Monsters', 'Packs', 'Immune monsters in Hell'],
+    D2.areas
+      .filter((a) => a.levels?.[2] >= 85)
+      .map((a) =>
+        row([
+          numberCell(a.act),
+          `<td class="nw name">${esc(a.name)}</td>`,
+          numberCell(D2.population[a.id]?.monsters),
+          numberCell(D2.population[a.id]?.packs),
+          immune(a.immune),
+        ]),
+      ),
   )}`;
 }
 
-function baseRow({ base: name, sockets, words, note }) {
-  const base = D2.bases.find((b) => b.name === name);
-  const levels = ITEMS.larzukLevels(base, sockets);
-  const larzuk = levels && (levels[1] === 99 ? `${levels[0]} or higher` : levels.join(' to '));
-  // The cube rolls 1 to 6, and every roll above the maximum gives the maximum.
-  const rolls = levels ? 7 - sockets : 1;
-  return row([
-    withPicture(itemArt(name), esc(name)),
-    numberCell(sockets),
-    words.map((w) => hint('w:' + w, 'runeword', w)).join(', '),
-    larzuk || 'never',
-    `${rolls} in 6`,
-    esc(note),
+const shoppingRow = (x) =>
+  row([
+    withPicture(itemArt(x.picture), esc(x.item)),
+    numberCell(x.ilvl),
+    numberCell(x.level),
+    esc(x.where || '-'),
   ]);
-}
 
-const runewordBases = () =>
-  `<h2>Bases to keep for runewords</h2><p>White or gray ones, without magic properties. Larzuk gives a base without sockets the most its item level allows. The cube rolls a random number.</p>${table(
-    ['Base', 'Sockets', 'For', 'Larzuk: item level', 'Cube chance', 'Notes'],
-    D2.runewordBases.map(baseRow),
-    true,
-  )}<p>${esc(D2.leveling.swordBases)}</p>`;
+const SHOPPING_HEAD = ['Item', 'Item level', 'Your level', 'Where'];
+const GAMBLE = 'Gamble';
 
-export function farmingPage() {
-  const best = Object.entries(
-    Object.groupBy(
-      D2.runes.filter((x) => x.countess),
-      (x) => x.countess,
-    ),
+function shoppingTables() {
+  const groups = Object.groupBy(
+    D2.shopping.filter((x) => x.group !== GAMBLE),
+    (x) => x.group,
   );
-  main.innerHTML = `<h1>Item farming</h1><div class="cols">
-    ${section('Hellforge drops', '<p>One reward per character and difficulty. Every rune in the range is equally likely.</p>' + textTable(D2.farming.hellforge, ['Difficulty', 'Random rune']))}
-    ${section(
-      'Countess runes',
-      `<p>The Countess, in Act 1 under the Forgotten Tower, rolls extra runes up to these. Offline, use /players 1. In Hell she also drops the Key of Terror.</p>${table(
-        ['Difficulty', 'Adds these runes'],
-        best.map(([d, list]) => row([d, list.map((x) => rune(x.name)).join(' ')])),
-      )}`,
-    )}</div>
-    ${runeAreas()}
-    <h2>Level 85+ areas</h2><p>In Hell these can drop every item. Packs are champions, uniques and super uniques, on average. Pick one whose immunities your build can handle, or <a href="#acts">filter all areas</a>.</p>${table(
-      ['Act', 'Area', 'Monsters', 'Packs', 'Immune monsters in Hell'],
-      D2.areas
-        .filter((a) => a.levels?.[2] >= 85)
-        .map((a) =>
-          row([
-            numberCell(a.act),
-            `<td class="nw name">${esc(a.name)}</td>`,
-            numberCell(D2.population[a.id]?.monsters),
-            numberCell(D2.population[a.id]?.packs),
-            immune(a.immune),
-          ]),
-        ),
-    )}
-    ${runewordBases()}`;
+  return Object.entries(groups)
+    .map(([group, items]) => section(group, table(SHOPPING_HEAD, items.map(shoppingRow))))
+    .join('');
 }
 
 export function vendorsPage() {
-  main.innerHTML = `<h1>Vendor shopping</h1><h2>Vendor item level</h2><p>The level of the items a vendor sells limits their affixes and sockets.</p>${textTable(D2.vendorLevels, ['Vendor', 'Highest item level'])}<h2>Items worth shopping for</h2><p>Leave town and come back to refresh the stock.</p>${textTable(
-    D2.shopping.filter((x) => x[3] !== 'Gamble'),
-    ['Item', 'Item level', 'Your level', 'Where'],
-  )}`;
+  main.innerHTML = `<h1>Vendor shopping</h1><p>Items worth looking for. Leave town and come back to refresh the stock. The pictures show an example of the item.</p>${shoppingTables()}
+    ${section('Vendor item level', '<p>The level of the items a vendor sells limits their affixes and sockets.</p>' + textTable(D2.vendorLevels, ['Vendor', 'Highest item level']))}`;
 }
 
 export function gamblingPage() {
@@ -121,11 +76,17 @@ export function gamblingPage() {
       ),
   )}${section(
     'Worth gambling for',
-    textTable(
+    table(
+      SHOPPING_HEAD.slice(0, -1),
       D2.shopping
-        .filter((x) => x[3] === 'Gamble')
-        .map((x) => [x[0], x[1], x[2].replace(' (gamble)', '')]),
-      ['Item', 'Item level', 'Your level'],
+        .filter((x) => x.group === GAMBLE)
+        .map((x) =>
+          row([
+            withPicture(itemArt(x.picture), esc(x.item)),
+            numberCell(x.ilvl),
+            numberCell(x.level),
+          ]),
+        ),
     ) + '<p>See the <a href="#affixes">affix calculator</a> for what a base can roll.</p>',
   )}</div>`;
 }

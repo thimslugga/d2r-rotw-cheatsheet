@@ -35,13 +35,23 @@ RECIPE_GROUPS = (
     (r"Horadric Staff|Khalim|Token", "Quest items"),
 )
 
+# For the rest, the name of the result decides.
+RESULT_GROUPS = (
+    (r"Potion$", "Potions"),
+    (r"(Ring|Amulet)$", "Rings and amulets"),
+    (r"^(Arrows|Bolts|Javelins)$|Throwing Axe|Shield|Sword|Polearm", "Weapons, shields and arrows"),
+)
+
 
 def recipe_group(description: str, result: str) -> str:
     """Return the heading a recipe belongs under."""
     crafted = CRAFTED.match(result)
     if crafted:
         return f"Crafting: {crafted[1]}"
-    matches = (name for pattern, name in RECIPE_GROUPS if re.search(pattern, description))
+    checks = [(description, RECIPE_GROUPS), (result, RESULT_GROUPS)]
+    matches = (
+        name for text, groups in checks for pattern, name in groups if re.search(pattern, text)
+    )
     return next(matches, "Other")
 
 

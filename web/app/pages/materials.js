@@ -47,11 +47,22 @@ function valuableCharmRow(charm) {
   ]);
 }
 
-const valuableCharms = () =>
-  `<h2>Valuable charms</h2><p>Magic charms that players keep or trade, named after their best rolls. 3/20/20 means 3 maximum damage, 20 attack rating and 20 life. The other single resistances roll the same as lightning. On one charm, both poison affixes add up in strength and in time, so 175 and 50 over 6 seconds become 451 over 12 seconds.</p>${table(
+function charmsOfSize(code) {
+  const { name } = D2.trinkets.find((t) => t.code === code);
+  return `${withPicture(itemArt(name), `<h3>${name}s</h3>`)}${table(
     ['Known as', 'Name in the game', 'Stats', 'Level', 'Item level'],
-    D2.valuableCharms.map(valuableCharmRow),
+    D2.valuableCharms.filter((c) => c.base === code).map(valuableCharmRow),
   )}`;
+}
+
+const valuableCharms = () =>
+  `<h2>Valuable charms</h2><p>Magic charms that players keep or trade, named after their best rolls. 3/20/20 means 3 maximum damage, 20 attack rating and 20 life. The other single resistances roll the same as lightning. On one charm, both poison affixes add up in strength and in time, so 175 and 50 over 6 seconds become 451 over 12 seconds.</p>${[
+    'cm1',
+    'cm2',
+    'cm3',
+  ]
+    .map(charmsOfSize)
+    .join('')}`;
 
 const ORIGINAL_SUNDER = new Set(
   D2.uniques.filter((u) => u.name.startsWith('Latent ')).map((u) => u.name.slice('Latent '.length)),

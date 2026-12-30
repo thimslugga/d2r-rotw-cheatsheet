@@ -14,6 +14,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Show how often act bosses drop statues and essences
 - Add a staff mod calculator
 - Accept a lowest value in the affix calculator
+- Move the organs to their own page
+- Lay out the event pages like the Diablo Clone page
+- Add a page for holiday events
+- Put what to gamble for in its own column
+- Give every glossary term its own row
 
 ### Changed
 

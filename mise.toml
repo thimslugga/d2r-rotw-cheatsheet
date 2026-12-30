@@ -1,12 +1,15 @@
-# mise: tool versions for the checks in justfile. https://mise.jdx.dev
+# mise: tool versions for the checks in justfile and prek.toml. https://mise.jdx.dev
 # Run `mise install` once.
 min_version = "2026.2.4"
 
 [tools]
+git-cliff = "latest"
+gitleaks = "latest"
 just = "latest"
 node = "24"
 oxfmt = "latest"
 oxlint = "latest"
+prek = "latest"
 python = "3.12"
 rumdl = "latest"
 "pipx:ryl" = "latest"

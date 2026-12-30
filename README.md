@@ -26,11 +26,12 @@ Your counts and ticks are stored in the browser. A copy of the file on another d
 The tools and their versions are in `mise.toml`.
 
 ```bash
-mise install # just, uv, node and the linters
-just setup   # Python environment
-just fetch   # download the pinned sources
-just build   # write dist/index.html
-just check   # formatting, lints, build and tests
+mise install       # just, uv, node and the linters
+just setup         # Python environment
+just install-hooks # git hooks: file checks, secrets, commit messages
+just fetch         # download the pinned sources
+just build         # write dist/index.html
+just check         # formatting, lints, build and tests
 ```
 
 Run `just` for the other recipes, such as `fmt`, `cov`, `oracle` and `browser`.

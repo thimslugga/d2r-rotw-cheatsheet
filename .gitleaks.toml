@@ -1,0 +1,17 @@
+# gitleaks: secret scanning. https://github.com/gitleaks/gitleaks
+# Used by the `gitleaks` hook in prek.toml and by `just lint-secrets`.
+
+[extend]
+useDefault = true
+
+# Build output and local state: large, generated, not source.
+[[allowlists]]
+description = "Generated files and local state"
+paths = [
+    # Downloaded reference material, ignored by git.
+    '''(^|/)sources/''',
+    '''(^|/)node_modules/''',
+    '''(^|/)\.venv/''',
+    '''(^|/)\.(rumdl|ryl|ruff)_cache/''',
+    '''(^|/)(Cargo\.lock|uv\.lock|package-lock\.json|go\.sum)$''',
+]

@@ -1,0 +1,156 @@
+# prek: git hook framework written in Rust. https://prek.j178.dev
+# Install the hooks with: just install-hooks
+#:schema https://www.schemastore.org/prek.json
+#
+# From projects-boilerplate, without the languages this project does not use.
+
+# Fast, built-in file hygiene hooks (no downloads, no extra tools). The ones that rewrite files
+# leave licence texts as their authors published them.
+[[repos]]
+repo = "builtin"
+hooks = [
+    {
+        id = "check-added-large-files",
+        args = ["--maxkb=750"],
+        exclude = "(^|/)(uv\\.lock|Cargo\\.lock|package-lock\\.json|go\\.sum)$"
+    },
+    { id = "check-case-conflict" },
+    { id = "check-executables-have-shebangs" },
+    { id = "check-merge-conflict" },
+    { id = "check-shebang-scripts-are-executable" },
+    { id = "check-toml" },
+    { id = "check-yaml", args = ["--unsafe"] },
+    { id = "detect-private-key" },
+    {
+        id = "end-of-file-fixer",
+        exclude = "^(LICENSE|web/assets/OFL-.*\\.txt)$"
+    },
+    {
+        id = "mixed-line-ending",
+        args = ["--fix=lf"],
+        exclude = "^(LICENSE|web/assets/OFL-.*\\.txt)$"
+    },
+    {
+        id = "trailing-whitespace",
+        args = ["--markdown-linebreak-ext=md"],
+        exclude = "^(LICENSE|web/assets/OFL-.*\\.txt)$"
+    },
+]
+
+# Secret scanning.
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "v8.30.1"
+hooks = [{ id = "gitleaks" }]
+
+# Project tools. They run from your PATH, so they match `just check` exactly.
+[[repos]]
+repo = "local"
+
+# ---- docs, YAML, TOML, shell ----
+
+[[repos.hooks]]
+id = "rumdl"
+name = "rumdl check"
+language = "system"
+entry = "rumdl check"
+types = ["markdown"]
+
+[[repos.hooks]]
+id = "ryl"
+name = "ryl check"
+language = "system"
+entry = "ryl check"
+types = ["yaml"]
+
+[[repos.hooks]]
+id = "shellcheck"
+name = "shellcheck"
+language = "system"
+entry = "shellcheck"
+types = ["shell"]
+
+[[repos.hooks]]
+id = "shfmt"
+name = "shfmt"
+language = "system"
+entry = "shfmt -d"
+types = ["shell"]
+
+[[repos.hooks]]
+id = "tombi"
+name = "tombi"
+language = "system"
+entry = "tombi lint"
+types = ["toml"]
+
+[[repos.hooks]]
+id = "vale"
+name = "vale"
+language = "system"
+entry = "just lint-prose"
+files = "(\\.md$|^web/app/|^data/curated\\.json$)"
+pass_filenames = false
+
+# Commit messages: Conventional Commits, no filler, no attribution trailers.
+[[repos.hooks]]
+id = "vale-commit-msg"
+name = "vale (commit message)"
+language = "system"
+entry = "just lint-commit"
+stages = ["commit-msg"]
+
+# ---- Python ----
+
+[[repos.hooks]]
+id = "ruff-check"
+name = "ruff check"
+language = "system"
+entry = "uv run ruff check --force-exclude --fix --exit-non-zero-on-fix"
+types = ["python"]
+require_serial = true
+
+[[repos.hooks]]
+id = "ruff-format"
+name = "ruff format"
+language = "system"
+entry = "uv run ruff format --force-exclude --exit-non-zero-on-format"
+types = ["python"]
+require_serial = true
+
+[[repos.hooks]]
+id = "ty"
+name = "ty check"
+language = "system"
+entry = "uv run ty check"
+types = ["python"]
+pass_filenames = false
+require_serial = true
+
+# ---- JavaScript and TypeScript ----
+
+[[repos.hooks]]
+id = "oxfmt"
+name = "oxfmt"
+language = "system"
+entry = "oxfmt --check --no-error-on-unmatched-pattern"
+types_or = ["javascript", "css", "html", "json"]
+
+[[repos.hooks]]
+id = "oxlint"
+name = "oxlint"
+language = "system"
+entry = "oxlint --no-error-on-unmatched-pattern"
+types = ["javascript"]
+
+# ---- the full gate runs on push, not on every commit ----
+
+[[repos.hooks]]
+id = "just-check"
+name = "just check"
+language = "system"
+entry = "just check"
+pass_filenames = false
+always_run = true
+require_serial = true
+stages = ["pre-push"]

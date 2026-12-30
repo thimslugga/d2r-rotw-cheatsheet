@@ -133,3 +133,5 @@ Gheed's
 Zod
 Lutris
 ipconfig
+(?i)gitleaks
+(?i)prek

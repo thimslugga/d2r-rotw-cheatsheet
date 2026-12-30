@@ -73,7 +73,7 @@ fmt-check:
 
 # Run every linter.
 [group('lint')]
-lint: lint-py lint-types lint-js lint-toml lint-md lint-sh lint-yaml lint-prose
+lint: lint-py lint-types lint-js lint-toml lint-md lint-sh lint-yaml lint-prose lint-secrets
 
 # Ruff lint.
 [group('lint')]
@@ -113,7 +113,7 @@ lint-yaml:
 # Check the prose of the docs and the page. Installs the Vale styles on the first run.
 [group('lint')]
 lint-prose:
-    [[ -d .github/styles/ai-tells ]] || vale --no-global sync
+    [[ -d .github/styles/Commits ]] || vale --no-global sync
     uv run tools/prose.py .prose
     vale --no-global .
 
@@ -122,9 +122,46 @@ lint-prose:
 vale-sync:
     vale --no-global sync
 
+# Check a commit message in a file. The commit-msg hook runs this. Git writes the skipped ones.
+[group('lint')]
+lint-commit file:
+    [[ -d .github/styles/Commits ]] || vale --no-global sync
+    grep -Eq '^(Merge |Revert "|Reapply "|fixup! |squash! |amend! )' <(head -n 1 "$1") || vale --no-global --config=.vale-commit.ini --path=COMMIT_EDITMSG < "$1"
+
+# Scan the working tree for secrets.
+[group('lint')]
+lint-secrets:
+    gitleaks dir . --redact --no-banner
+
+# Scan the whole git history for secrets.
+[group('lint')]
+lint-secrets-history:
+    gitleaks git . --redact --no-banner
+
 # Everything: formatting, lints, tests.
 [group('ci')]
 check: fmt-check lint test
+
+# Write CHANGELOG.md from the Conventional Commits.
+[group('release')]
+changelog:
+    git cliff --output CHANGELOG.md
+    rumdl fmt --no-exclude CHANGELOG.md
+
+# Show the changes that are not released yet.
+[group('release')]
+changelog-preview:
+    git cliff --unreleased
+
+# Install the git hooks: pre-commit, commit-msg and pre-push.
+[group('hooks')]
+install-hooks:
+    prek install --prepare-hooks --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
+
+# Run the pre-commit hooks on all files, not only staged ones. For after you add or change a hook.
+[group('hooks')]
+pre-commit-all-files:
+    prek run --all-files
 
 # Remove caches. dist/ is committed, so it stays.
 [group('housekeeping')]

@@ -16,6 +16,14 @@ export const itemRow = (i, color, extra = '') =>
     stats(i.stats) + extra,
   ]);
 export const itemCard = (i, color) => `<article class="tip">${itemTip(i, color)}</article>`;
+/** What the small print on item cards means, in the words of the glossary. */
+export const cardLegend = () =>
+  `<dl class="legend">${['qlvl', 'TC']
+    .map((term) => {
+      const [, meaning] = D2.glossary.find(([t]) => t === term);
+      return `<div><dt>${term}</dt><dd>${esc(meaning)}</dd></div>`;
+    })
+    .join('')}</dl>`;
 export const ITEM_HEAD = ['Item', 'Level', 'qlvl', 'TC', 'Stats'];
 
 export const uniqueCards = (test) =>

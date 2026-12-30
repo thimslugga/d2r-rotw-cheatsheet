@@ -182,6 +182,21 @@ const shots = process.argv[3];
     await page.fill('#search', '');
   }
 
+  // Each set shows a column per number of items worn, and the pages explain their small print.
+  await page.goto(url + '#sets/immortal king');
+  await page.waitForFunction(() => document.querySelectorAll('h2.set').length === 1);
+  assert.deepEqual(await page.locator('.set-bonus h3').allInnerTexts(), [
+    '2 items',
+    '3 items',
+    '4 items',
+    '5 items',
+    'Full set (6)',
+  ]);
+  for (const id of ['sets', 'uniques']) {
+    await page.goto(`${url}#${id}`);
+    assert.deepEqual(await page.locator('.legend dt').allInnerTexts(), ['qlvl', 'TC'], id);
+  }
+
   // Gems and runes are not square, so their box must not stretch them.
   await page.goto(url + '#cube/Crafting');
   await page.waitForSelector('.parts .icon');

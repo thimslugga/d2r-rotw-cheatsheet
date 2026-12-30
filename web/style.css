@@ -780,9 +780,49 @@ span[data-tip]:hover {
 .tip footer label {
   color: var(--text);
 }
-.setplate {
-  margin: 0.2rem 0 1rem;
-  line-height: 1.45;
+/* Set bonuses: one column per number of items worn, the full set last and brightest. */
+.set-bonus {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  margin: 0.4rem 0 1rem;
+  gap: 1px;
+  background: #060505f2;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.set-bonus section {
+  padding: 0.6rem 0.9rem 0.7rem;
+  /* A line on every side; neighbors share theirs, also when the columns wrap. */
+  box-shadow: 0 0 0 1px var(--line);
+}
+.set-bonus section:last-child {
+  background: #3fdc3f12;
+}
+.set-bonus h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+.set-bonus .stats {
+  color: var(--set);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+  margin: 0 0 1rem;
+  color: var(--dim);
+}
+.legend div {
+  display: flex;
+  gap: 0.5rem;
+}
+.legend dt {
+  font-weight: 700;
+  color: var(--text);
+}
+.legend dd {
+  margin: 0;
 }
 #tip {
   background: #060505;

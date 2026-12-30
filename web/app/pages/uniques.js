@@ -1,7 +1,7 @@
 // Unique items.
 
 import { TIER, options, table } from '../html.js';
-import { ITEM_HEAD, itemCard, itemRow } from '../item-lists.js';
+import { ITEM_HEAD, cardLegend, itemCard, itemRow } from '../item-lists.js';
 import {
   SEARCH_FIELD,
   filteredList,
@@ -16,7 +16,7 @@ import {
 export function uniquesPage(query) {
   listShell(
     'Unique items',
-    '<p>An item drops only from monsters whose level is at least its qlvl. <b>3.4 ladder/offline</b> marks stats that online non-ladder does not have yet.</p>',
+    `<p>An item drops only from monsters whose level is at least its qlvl. <b>3.4 ladder/offline</b> marks stats that online non-ladder does not have yet.</p>${cardLegend()}`,
   );
   const kinds = [...new Set(D2.uniques.map((u) => u.kind))].toSorted();
   const update = filteredList(

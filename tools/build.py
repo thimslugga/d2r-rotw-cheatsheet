@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from art import attach, load
 from crafting import CraftingLists
 from drops import Drops
+import experience
 from gamedata import CLASS_NAMES, GAME_TABLES, GameData, read_json, ROOT
 from items import ItemLists
 import odds
@@ -62,6 +63,8 @@ def collect() -> Row:
         "classes": world.classes(),
         "manaRecovery": world.mana_recovery(),
         "xp": world.experience(),
+        "xpScale": experience.scale(game),
+        "xpAreas": experience.areas(game),
         "mercs": world.mercenaries(),
         "mercWear": world.mercenary_wear(),
         "skills": Skills(game).skills(),

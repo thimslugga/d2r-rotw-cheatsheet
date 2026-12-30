@@ -15,6 +15,7 @@ import { craftingPage } from './pages/crafting.js';
 import { cubePage } from './pages/cube.js';
 import { defensePage } from './pages/defense.js';
 import { dropsPage } from './pages/drops.js';
+import { experienceCalculatorPage } from './pages/experience.js';
 import { hitPage } from './pages/hit.js';
 import {
   beltsPage,
@@ -113,6 +114,7 @@ const NAV = [
     [
       ['mf', 'Magic Find calculator', 'MF'],
       ['odds', 'Drop odds'],
+      ['xpcalc', 'Experience calculator', 'XP'],
       ['mana', 'Mana regeneration calculator', 'MPS'],
       ['ias', 'Attack speed calculator', 'IAS, EIAS'],
       ['hit', 'Chance to hit calculator', 'AR'],
@@ -186,6 +188,7 @@ const PAGES = {
   gambling: gamblingPage,
   mf: magicFindPage,
   odds: oddsPage,
+  xpcalc: experienceCalculatorPage,
   mana: manaPage,
   ias: attackSpeedPage,
   hit: hitPage,

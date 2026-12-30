@@ -52,20 +52,45 @@ export function levelingPage() {
     <h2>Sample builds</h2><ul>${run.builds.map(([n, t]) => `<li><b>${esc(n)}:</b> ${esc(t)}</li>`).join('')}</ul>`;
 }
 
+// Levels between you and a monster at which the penalty changes.
+const FIRST_PENALTY = 6;
+const LAST_PENALTY = 10;
+
+/** The share of experience left for monsters this many levels away, at any level where it applies. */
+function differenceTable() {
+  const YOUNG = 24;
+  const percent = (you, monster) => {
+    const [factor, divisor] = XP.levelShare(you, monster);
+    return numberCell(`${Math.round((100 * factor) / divisor)}%`);
+  };
+  const rows = [row(['Up to 5', numberCell('100%'), numberCell('100%')])];
+  for (let gap = FIRST_PENALTY; gap <= LAST_PENALTY; gap++)
+    rows.push(
+      row([
+        `${gap}${gap === LAST_PENALTY ? ' or more' : ''}`,
+        percent(YOUNG, YOUNG - gap),
+        percent(YOUNG, YOUNG + gap),
+      ]),
+    );
+  return table(['Levels apart', 'Monster below you', 'Monster above you, until level 24'], rows);
+}
+
 export function experiencePage() {
   const total = D2.xp[D2.xp.length - 1][1];
-  main.innerHTML = `<h1>Experience table</h1><p>The rate is the share of monster experience you keep at that level, before the level difference penalty.</p>${table(
-    ['Level', 'To next level', 'Total for next level', 'Share of level 99', 'Rate'],
-    D2.xp.map(([l, t, rate], i) =>
-      row([
-        numberCell(l),
-        numberCell(num(t - (i ? D2.xp[i - 1][1] : 0))),
-        numberCell(num(t)),
-        numberCell(((100 * t) / total).toFixed(l < 60 ? 4 : 1) + '%'),
-        numberCell(((100 * rate) / 1024).toFixed(rate < 100 ? 2 : 0) + '%'),
-      ]),
-    ),
-  )}`;
+  main.innerHTML = `<h1>Experience table</h1><p>What an area gives at your level is in the <a href="#xpcalc">Experience calculator</a>.</p>
+    <h2>Level difference</h2><p>You keep this share of the experience. From level 25 on, a higher monster gives your level divided by its level: at level 80 a level 85 monster gives 94%.</p>${differenceTable()}
+    <h2>Levels</h2><p>The rate is a second penalty, which starts at level 70. It applies on top of the level difference.</p>${table(
+      ['Level', 'To next level', 'Total for next level', 'Share of level 99', 'Rate'],
+      D2.xp.map(([l, t, rate], i) =>
+        row([
+          numberCell(l),
+          numberCell(num(t - (i ? D2.xp[i - 1][1] : 0))),
+          numberCell(num(t)),
+          numberCell(((100 * t) / total).toFixed(l < 60 ? 4 : 1) + '%'),
+          numberCell(((100 * rate) / 1024).toFixed(rate < 100 ? 2 : 0) + '%'),
+        ]),
+      ),
+    )}`;
 }
 
 const COLORS = { w: 'runeword', u: 'unique', s: 'set' };

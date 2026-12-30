@@ -15,6 +15,7 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 - Shrines, and a notice while a Blizzard event runs
 - Magic Find: a calculator, the gear that has it, and the odds of any unique or set item from 13 kinds of Hell monster
 - Mana regeneration: a calculator, and the gear that brings mana back
+- Experience: a calculator for a full clear of every area, terror zones included, and the level penalties
 - Crafting guide, and magic and rare items players keep, with the levels they need
 - Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
 - Rare ring value by the original 6-point table, with two other rules to choose from

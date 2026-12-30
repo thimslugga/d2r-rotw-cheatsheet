@@ -28,6 +28,7 @@
         "ITEMS": "readonly",
         "LOOT": "readonly",
         "MANA": "readonly",
+        "XP": "readonly",
         "COMBAT": "readonly",
         "module": "writable",
         "require": "readonly"

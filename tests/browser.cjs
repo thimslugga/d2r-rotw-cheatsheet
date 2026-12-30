@@ -12,7 +12,7 @@ const CHECKS = [];
 const check = (name, run) => CHECKS.push({ name, run });
 
 check('every page fits every window and shows no raw values', async ({ page, url, ids }) => {
-  assert.equal(ids.length, 53);
+  assert.equal(ids.length, 54);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -505,6 +505,26 @@ check('mana regeneration calculator', async ({ page, url }) => {
   await page.fill('[name=cost]', '');
   assert.match(await page.innerText('#list .answer'), /^0\.0 mana per second/);
   assert.doesNotMatch(await page.innerText('main'), /NaN|undefined|Infinity/);
+});
+
+check('experience calculator', async ({ page, url }) => {
+  await page.goto(url + '#xpcalc');
+  await page.fill('[name=level]', '98');
+  assert.match(await page.innerText('#list .answer'), /per clear$/);
+  assert.equal(await page.locator('#list tbody tr').count(), 25);
+  const best = async () =>
+    Number((await page.innerText('#list .answer')).match(/: ([\d,]+) per/)[1].replaceAll(',', ''));
+  const plain = await best();
+  await page.check('[name=terror]');
+  assert.ok((await best()) > 2 * plain);
+  for (const difficulty of ['normal', 'nightmare', 'hell'])
+    for (const level of ['1', '', '50']) {
+      await page.selectOption('[name=difficulty]', difficulty);
+      await page.fill('[name=level]', level);
+      assert.doesNotMatch(await page.innerText('main'), /NaN|undefined|Infinity/);
+    }
+  await page.goto(url + '#xp');
+  assert.match(await page.innerText('main'), /8\s+43%\s+36%/);
 });
 
 check('drop odds', async ({ page, url }) => {

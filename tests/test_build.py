@@ -14,7 +14,7 @@ import pytest
 
 from build import collect, main
 from crafting import CraftingLists
-from drops import Drops
+from drops import Drops, monster_groups
 from gamedata import GAME_TABLES, GameData, ROOT
 from items import ItemLists
 from odds import ItemOdds
@@ -258,7 +258,7 @@ def test_ranges() -> None:
 def test_page_is_self_contained(data: Row) -> None:
     text = render(data)
     assert not re.search(r"<(script|link|img)[^>]+(src|href)=[\"']https?:", text)
-    assert text.count("</script>") == 7
+    assert text.count("</script>") == 8
     assert text.isascii()
 
 
@@ -333,7 +333,7 @@ def test_empty_picks_follow_the_drop_specification(data: Row) -> None:
 def test_counted_monsters_add_up_to_the_total_of_each_area() -> None:
     drops = Drops(GameData())
     for area in filter(None, drops.levels.values()):
-        packs = sum(count for *_, count in drops._groups(area))
+        packs = sum(count for *_, count in monster_groups(area))
         bosses = sum(boss["total"] for boss in area.get("superuniques", {}).values())
         assert packs + bosses == pytest.approx(area.get("total", 0), abs=0.01)
 
@@ -408,3 +408,16 @@ def test_a_kill_never_drops_more_than_six_items() -> None:
     for players in (1, 4):
         counts = ItemOdds(game, drops, players).counts("Baal (H)")
         assert 5 < sum(counts.values()) <= 6
+
+
+def test_experience_covers_every_monster_of_an_area(data: Row) -> None:
+    for area_id, monsters in data["xpAreas"]["hell"].items():
+        counted = sum(count for *_, count in monsters)
+        assert counted == pytest.approx(data["population"][area_id]["monsters"], abs=1), area_id
+
+
+def test_the_cow_king_counts_as_a_unique(data: Row) -> None:
+    """Hell Bovines are level 81 in Hell and worth 80. The king and his 8 guards count 5 times."""
+    kinds = {kind: count for _, _, kind, count in data["xpAreas"]["hell"][39]}
+    assert {(worth, base) for worth, base, *_ in data["xpAreas"]["hell"][39]} == {(80, 81)}
+    assert kinds[2] > 9

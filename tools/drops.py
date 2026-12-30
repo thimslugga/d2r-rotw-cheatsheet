@@ -41,6 +41,29 @@ def scaled_nodrop(weight: int, total: int, players: int) -> int:
     return int(empty * total / (1 - empty))
 
 
+def monster_groups(area: Row) -> Iterator[tuple[str, str, int, float]]:
+    """List the monsters of an area as (monster, quality, level, how many per game).
+
+    The super uniques themselves are left out, but not their minions.
+    """
+    packs = [(m, p["types"]) for m, p in area["packs"].items()]
+    for monster, qualities in packs:
+        for quality, levels in qualities.items():
+            for level, bucket in levels.items():
+                yield monster, quality, int(level), bucket["packs"]
+                yield from _members(bucket)
+    for boss in area["superuniques"].values():
+        for bucket in boss["mlvl"].values():
+            yield from _members(bucket)
+
+
+def _members(bucket: Row) -> Iterator[tuple[str, str, int, float]]:
+    for monster, qualities in bucket["members"].items():
+        for quality, levels in qualities.items():
+            for level, count in levels.items():
+                yield monster, quality, int(level), count
+
+
 class Drops:
     """Answers how often something drops."""
 
@@ -130,25 +153,6 @@ class Drops:
         areas = {level_id: self.area(level_id) for level_id in self.levels}
         return {level_id: area for level_id, area in areas.items() if area}
 
-    def _groups(self, area: Row) -> Iterator[tuple[str, str, int, float]]:
-        """List the monsters of an area as (monster, quality, level, how many per game)."""
-        packs = [(m, p["types"]) for m, p in area["packs"].items()]
-        for monster, qualities in packs:
-            for quality, levels in qualities.items():
-                for level, bucket in levels.items():
-                    yield monster, quality, int(level), bucket["packs"]
-                    yield from self._members(bucket)
-        for boss in area["superuniques"].values():
-            for bucket in boss["mlvl"].values():
-                yield from self._members(bucket)
-
-    @staticmethod
-    def _members(bucket: Row) -> Iterator[tuple[str, str, int, float]]:
-        for monster, qualities in bucket["members"].items():
-            for quality, levels in qualities.items():
-                for level, count in levels.items():
-                    yield monster, quality, int(level), count
-
     def _super_runes(self, area: Row) -> float:
         out = 0.0
         for boss in area["superuniques"].values():
@@ -169,7 +173,7 @@ class Drops:
         if not area or not area.get("total"):
             return None
         runes, elites = self._super_runes(area), 0.0
-        for monster, quality, level, count in self._groups(area):
+        for monster, quality, level, count in monster_groups(area):
             drops = self._class_of(monster, quality, level)
             if drops:
                 runes += count * self.expected(drops, HIGH_RUNES, 1)

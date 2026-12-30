@@ -2,16 +2,7 @@
 
 import { esc, main } from '../dom.js';
 import { runningEvents } from '../events.js';
-import {
-  immune,
-  itemTable,
-  numberCell,
-  row,
-  section,
-  table,
-  picture,
-  withPicture,
-} from '../html.js';
+import { immune, itemTable, numberCell, row, table, picture, withPicture } from '../html.js';
 import { uniqueCards } from '../item-lists.js';
 
 const eventAreaRow = (id) => {
@@ -102,11 +93,20 @@ export function clonePage() {
     <h2>Reward</h2>${uniqueCards((u) => u.name === 'Annihilus')}`;
 }
 
+/** The bosses of an event, side by side. */
+const bossPictures = (names) =>
+  `<div class="bosses">${names.map((name) => picture(D2.itemArt[name])).join('')}</div>`;
+
+/** A key with its act on one line. */
+const unbroken = ([boss, act, key]) => [boss, act.replace(' ', '\u00a0'), key];
+
 export function pandemoniumPage() {
-  const f = D2.farming.pandemonium;
-  main.innerHTML = `<h1>Pandemonium Event</h1><p>Hell only. Collect keys, then organs, then fight Uber Mephisto, Uber Diablo and Uber Baal in Uber Tristram.</p>
-    <div class="cols">${section('1. Keys', itemTable(f.keys, ['Kill', 'In', 'Get']) + '<p>Cube three different keys in Harrogath to open one random portal.</p>')}${section('2. Organs', itemTable(f.organs, ['Portal', 'Boss', 'Get']) + '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>')}</div>
-    <h2>3. Reward</h2>${uniqueCards((u) => u.name === 'Hellfire Torch')}`;
+  const { keys, organs } = D2.farming.pandemonium;
+  main.innerHTML = `<h1>Pandemonium Event</h1>${bossPictures(['Uber Mephisto', 'Uber Diablo', 'Uber Baal'])}<p>Uber Mephisto, Uber Diablo and Uber Baal, all three in Uber Tristram. They drop the Hellfire Torch. Hell only.</p>
+    <h2>How to open it</h2>${withPicture(D2.itemArt['Key of Terror'], '<ul><li><b>Three keys:</b> cube one of each in Harrogath to open one random portal. How often they drop is under <a href="#keys">Keys</a>.</li><li><b>Three organs:</b> cube one of each in Harrogath to open Uber Tristram. The bosses behind the portals drop them. See <a href="#organs">Organs</a>.</li></ul>')}
+    <h2>Steps, in order</h2><ol><li>Collect the keys: three of each kind open all three portals.</li><li>Cube one of each key. Kill the boss behind the portal and take its organ.</li><li>Do this for every portal, until you have three different organs.</li><li>Cube the organs and enter Uber Tristram.</li><li>Kill Uber Mephisto, Uber Diablo and Uber Baal.</li></ol>
+    <h2>Who drops what</h2><div class="cols two"><section><h3>Keys</h3>${itemTable(keys.map(unbroken), ['Kill', 'In', 'Get'])}</section><section><h3>Organs</h3>${itemTable(organs, ['Portal', 'Boss', 'Get'])}</section></div>
+    <h2>Reward</h2>${uniqueCards((u) => u.name === 'Hellfire Torch')}`;
 }
 
 const jewelTable = (rows) =>
@@ -124,8 +124,10 @@ const jewelTable = (rows) =>
   );
 
 export function ancientsPage() {
-  const f = D2.farming;
-  main.innerHTML = `<h1>Colossal Ancients Event</h1><p>Hell only, Reign of the Warlock. Cube all five statues to open the Colossal Summit. The last Ancient you kill decides the jewel.</p>
-    <div class="cols">${section('Statues', itemTable(f.statues, ['Boss', 'Statue']) + `<p>${D2.notes.statues}</p>`)}${section('Who drops what', jewelTable(f.colossalJewels) + '<p>You can wear only one of these jewels at a time.</p>')}</div>
-    <h2>Jewels</h2>${uniqueCards((u) => u.code === 'cjw')}`;
+  const { statues, colossalJewels } = D2.farming;
+  main.innerHTML = `<h1>Colossal Ancients Event</h1>${bossPictures(colossalJewels.map(([boss]) => boss))}<p>Talic, Korlic and Madawc in the Colossal Summit. They drop Colossal Jewels. Hell only, Reign of the Warlock.</p>
+    <h2>How to open it</h2>${withPicture(D2.itemArt[statues[0][1]], `<ul><li><b>Five statues:</b> cube one of each to open the Colossal Summit.</li><li><b>Where they come from:</b> the act bosses in Hell. ${D2.notes.statues} How often is under <a href="#statues">Ancient statues</a>.</li></ul>`)}
+    <h2>Steps, in order</h2><ol><li>Collect the five statues.</li><li>Decide which jewel you want. The last Ancient you kill decides it.</li><li>Cube the statues and enter the Colossal Summit.</li><li>Kill the other two first, then the one with your jewel.</li></ol>
+    <h2>Who drops what</h2><div class="cols two"><section><h3>Statues</h3>${itemTable(statues, ['Boss', 'Statue'])}</section><section><h3>Jewels</h3>${jewelTable(colossalJewels)}</section></div>
+    <h2>Reward</h2><p>You can wear only one of these jewels at a time.</p>${uniqueCards((u) => u.code === 'cjw')}`;
 }

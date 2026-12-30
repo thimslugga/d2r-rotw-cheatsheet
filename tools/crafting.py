@@ -23,12 +23,14 @@ HELL_ONLY = 2
 # The first pattern that matches a recipe's description names its group.
 RECIPE_GROUPS = (
     (r"Rune$", "Rune upgrades"),
+    # Before the portals, because clearing sockets takes a Scroll of Town Portal.
+    (r"Clear Sockets|Add 1 Socket", "Sockets"),
+    (r"-> Socketed (Torso|Weapon|Helm|Shield|Magic Weapon)", "Sockets"),
     (r"Portal", "Portals"),
     (STALE, "Sunder charms"),
     (r"(Exceptional|Elite) (Unique|Set|Rare)", "Item upgrades"),
-    (r"Repaired|Clear Sockets|Low Quality (Weapon|Armor)", "Repair and sockets"),
-    (r"-> Socketed (Torso|Weapon|Helm|Shield)", "Repair and sockets"),
-    (r"Re-rolled|Rare Item", "Rerolls and rare items"),
+    (r"Repaired|Low Quality (Weapon|Armor)", "Repair"),
+    (r"Re-rolled|Rare Item", "Re-rolls: magic and rare items"),
     (r"^3 \w+ \w+ -> (Flawed|Standard|Flawless|Perfect)", "Gem upgrades"),
     (r"Horadric Staff|Khalim|Token", "Quest items"),
 )

@@ -349,3 +349,14 @@ def test_set_classes_correct_the_game_table(data: Row) -> None:
 def test_only_warlords_glory_does_not_drop(data: Row) -> None:
     limited = [s["name"] for s in data["sets"] if any(i["source"] for i in s["items"])]
     assert limited == ["Warlord's Glory"]
+
+
+def test_socket_recipes_have_their_own_group(data: Row) -> None:
+    results: dict[str, list[str]] = {}
+    for recipe in data["cube"]:
+        results.setdefault(recipe["group"], []).append(recipe["out"])
+    assert {"Clear Sockets on Item", "Add 1 Socket to Rare Item"} <= set(results["Sockets"])
+    assert len(results["Sockets"]) == 9
+    assert not [r for r in results["Repair"] if "Socket" in r]
+    assert all(r.startswith("Portal to") for r in results["Portals"])
+    assert len(results["Re-rolls: magic and rare items"]) == 3

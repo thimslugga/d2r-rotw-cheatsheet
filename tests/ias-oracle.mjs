@@ -13,6 +13,7 @@ const { JSDOM } = createRequire(join(modules, 'x.js'))('jsdom');
 const IAS = createRequire(import.meta.url)('../web/ias.js');
 
 const work = mkdtempSync(join(tmpdir(), 'ias-oracle-'));
+process.on('exit', () => rmSync(work, { recursive: true, force: true }));
 for (const f of ['calculator.js', 'constants.js']) cpSync(join(source, f), join(work, f));
 writeFileSync(join(work, 'package.json'), '{"type":"module"}');
 const dom = new JSDOM(readFileSync(join(source, 'index.html'), 'utf8'), {
@@ -88,10 +89,8 @@ function pattern(h, skill) {
   const last = h.at(-1);
   if (skill === 'Zeal' || h.length === 3)
     return (h[0] === h[1] ? [h[0], last] : [h[0], h[1], last]).join('+');
-  if (h.length === 5)
-    return (h[1] === h[2] ? [h[0], h[1], last] : h[1] === h[3] ? h : [h[0], h[1], h[2], last]).join(
-      '+',
-    );
+  if (h.length === 5 && h[1] === h[2]) return [h[0], h[1], last].join('+');
+  if (h.length === 5) return (h[1] === h[3] ? h : [h[0], h[1], h[2], last]).join('+');
   return (h[1] === h[3] && h[2] === h[3] ? [h[0], h[1], last] : [h[0], h[1], h[2], last]).join('+');
 }
 const theirs = (text) => text.replace(/[()]/g, '');
@@ -200,62 +199,77 @@ function compare(cfg, variable) {
   }
 }
 
+const isVisible = (id) => $(id).style.display !== 'none';
+// Gear, main weapon and off-hand attack speed.
+const FIXED_IAS = [
+  [0, 0, 0],
+  [20, 0, 40],
+  [35, 40, 15],
+  [60, 7, 0],
+  [110, 45, 60],
+];
+
+/** Compare one pair of weapons. The Act 5 Frenzy mercenary shares the stats of both. */
+function compareTwoWeapons(setup) {
+  const { cls, skill } = setup;
+  if (cls !== 'a5f' && (skill === 'Attack' || skill === 'Whirlwind')) {
+    for (const buffs of BUFFS.slice(0, 5))
+      for (const offhandIAS of [0, 40]) compare({ ...setup, buffs, offhandIAS }, 'gearIAS');
+    return;
+  }
+  const before = $('tableVariableSelect').value;
+  set('tableVariableSelect', 2);
+  for (const buffs of BUFFS.filter((b) => !b.fanaticism && !b.maul))
+    for (const [gearIAS, weaponIAS, offhandIAS] of FIXED_IAS)
+      compareForward({ ...setup, buffs, gearIAS, weaponIAS, offhandIAS });
+  set('tableVariableSelect', before);
+}
+
+function compareOffhands(setup) {
+  const { cls, skill } = setup;
+  for (const second of pool.values()) {
+    const usable = cls === 'a5f' || IAS.canUse(cls, skill, ours(second), true);
+    if (second.name === 'None' || !usable) continue;
+    if (set('secondaryWeaponSelect', second.name))
+      compareTwoWeapons({ ...setup, offhand: ours(second) });
+  }
+}
+
+function compareWeapon(w, { cls, form, skill, dodge }) {
+  const weapon = ours(w);
+  if (!IAS.isPlayer(cls) && weapon.wc === 'hth') return;
+  if (!dodge && !set('primaryWeaponSelect', w.name)) return;
+  // The oracle lists bows for Zeal and Sacrifice.
+  if (!IAS.canUse(cls, skill, { ...weapon, cls: null }) && weapon.wc !== 'hth') return;
+  const pairable = isVisible('secondaryWeaponContainer');
+  if (pairable) set('secondaryWeaponSelect', 'None');
+  const setup = { cls, form, skill, weapon };
+  // The oracle hides Maul for other classes.
+  const buffsToTry = BUFFS.filter((buffs) => !buffs.maul || cls === 'dru');
+  if (!IAS.needsOffhand(skill))
+    for (const buffs of buffsToTry) compare({ ...setup, buffs }, dodge ? 'fanaticism' : 'gearIAS');
+  if (pairable && form === 'human') compareOffhands(setup);
+}
+
+function compareSkill({ cls, form, skill }) {
+  if (!set('skillSelect', SKILL[skill] || skill)) {
+    diffs.set(`${cls}/${form}/${skill}: not offered by oracle`, {});
+    return;
+  }
+  const dodge = skill === 'Dodge/Avoid/Evade';
+  const gearOption = $('tableVariableSelect').options[1];
+  if (!dodge) set('tableVariableSelect', gearOption.style.display === 'none' ? 3 : 1);
+  for (const w of dodge ? [constants.weapons.NONE] : pool.values())
+    compareWeapon(w, { cls, form, skill, dodge });
+}
+
 for (const [cls, id] of Object.entries(CLASS)) {
   set('characterSelect', id);
   for (const form of IAS.formsFor(cls)) {
     if (IAS.isPlayer(cls)) set('wereformSelect', FORM[form]);
-    for (const skill of IAS.skillsFor(cls, form)) {
-      if (!set('skillSelect', SKILL[skill] || skill)) {
-        diffs.set(`${cls}/${form}/${skill}: not offered by oracle`, {});
-        continue;
-      }
-      const dodge = skill === 'Dodge/Avoid/Evade';
-      const gearOption = $('tableVariableSelect').options[1];
-      if (!dodge) set('tableVariableSelect', gearOption.style.display === 'none' ? 3 : 1);
-      for (const w of dodge ? [constants.weapons.NONE] : pool.values()) {
-        const weapon = ours(w);
-        if (!IAS.isPlayer(cls) && weapon.wc === 'hth') continue;
-        if (!dodge && !set('primaryWeaponSelect', w.name)) continue;
-        if (!IAS.canUse(cls, skill, { ...weapon, cls: null }) && weapon.wc !== 'hth') continue; // the oracle lists bows for Zeal and Sacrifice
-        const pairable = $('secondaryWeaponContainer').style.display !== 'none';
-        if (pairable) set('secondaryWeaponSelect', 'None');
-        if (!IAS.needsOffhand(skill))
-          for (const buffs of BUFFS) {
-            if (buffs.maul && cls !== 'dru') continue; // the oracle hides Maul for other classes
-            compare({ cls, form, skill, weapon, buffs }, dodge ? 'fanaticism' : 'gearIAS');
-          }
-        if (!pairable || form !== 'human') continue;
-        for (const second of pool.values()) {
-          if (
-            second.name === 'None' ||
-            (!IAS.canUse(cls, skill, ours(second), true) && cls !== 'a5f')
-          )
-            continue;
-          if (!set('secondaryWeaponSelect', second.name)) continue;
-          const setup = { cls, form, skill, weapon, offhand: ours(second) };
-          if (cls !== 'a5f' && (skill === 'Attack' || skill === 'Whirlwind')) {
-            for (const buffs of BUFFS.slice(0, 5))
-              for (const offhandIAS of [0, 40]) compare({ ...setup, buffs, offhandIAS }, 'gearIAS');
-            continue;
-          }
-          const before = $('tableVariableSelect').value;
-          set('tableVariableSelect', 2);
-          for (const buffs of BUFFS.filter((b) => !b.fanaticism && !b.maul))
-            for (const [gearIAS, weaponIAS, offhandIAS] of [
-              [0, 0, 0],
-              [20, 0, 40],
-              [35, 40, 15],
-              [60, 7, 0],
-              [110, 45, 60],
-            ])
-              compareForward({ ...setup, buffs, gearIAS, weaponIAS, offhandIAS });
-          set('tableVariableSelect', before);
-        }
-      }
-    }
+    for (const skill of IAS.skillsFor(cls, form)) compareSkill({ cls, form, skill });
   }
 }
-rmSync(work, { recursive: true });
 log(
   `${cases} setups, ${rowsChecked} oracle rows, ${known} known wereform start-frame differences, ${diffs.size} class/form/skill groups differ`,
 );

@@ -192,24 +192,35 @@ function simulate({ base: b, quality, ilvl, chosen }, rounds) {
   const groups = [
     ...new Set([...prefixes, ...suffixes].filter((a) => chosen.has(a.id)).map((a) => a.group)),
   ];
-  let hits = 0;
-  for (let n = 0; n < rounds; n++) {
+  const magicItem = () => {
     const item = [];
-    if (quality === 'magic') {
-      if (rand() < 0.5) item.push(pick(0, item));
-      if (!item.length || rand() < 0.5) item.push(pick(1, item));
-    } else {
-      const counts = [0, 0];
-      const total = quality === 'crafted' ? 4 : [3, 4, 4, 5, 5, 5, 6, 6][Math.floor(rand() * 8)];
-      for (let i = 0; i < total; i++) {
-        const side = counts[0] === 3 ? 1 : counts[1] === 3 ? 0 : rand() < 0.5 ? 1 : 0;
-        const a = pick(side, item);
-        if (a) {
-          item.push(a);
-          counts[side]++;
-        }
+    if (rand() < 0.5) item.push(pick(0, item));
+    if (!item.length || rand() < 0.5) item.push(pick(1, item));
+    return item;
+  };
+  /** A coin picks the side, until one side has three affixes. */
+  const nextSide = (counts) => {
+    if (counts[0] === 3) return 1;
+    if (counts[1] === 3) return 0;
+    return rand() < 0.5 ? 1 : 0;
+  };
+  const longItem = () => {
+    const item = [];
+    const counts = [0, 0];
+    const total = quality === 'crafted' ? 4 : [3, 4, 4, 5, 5, 5, 6, 6][Math.floor(rand() * 8)];
+    for (let i = 0; i < total; i++) {
+      const side = nextSide(counts);
+      const affix = pick(side, item);
+      if (affix) {
+        item.push(affix);
+        counts[side]++;
       }
     }
+    return item;
+  };
+  let hits = 0;
+  for (let n = 0; n < rounds; n++) {
+    const item = quality === 'magic' ? magicItem() : longItem();
     if (groups.every((g) => item.some((a) => a.group === g && chosen.has(a.id)))) hits++;
   }
   return hits / rounds;

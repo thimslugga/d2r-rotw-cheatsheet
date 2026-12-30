@@ -122,7 +122,7 @@ check('pages show their pictures', async ({ page, url }) => {
     ['block', 1],
     ['hit', 1],
     ['affixes', 1],
-    ['tokens', 5],
+    ['tokens', 10],
     ['keys', 6],
     ['statues', 5],
     ['shards', 5],
@@ -152,6 +152,19 @@ check('pages show their pictures', async ({ page, url }) => {
     );
     assert.ok(widths.length >= least && widths.every(Boolean), `${id}: ${widths.length} pictures`);
   }
+});
+
+check('every monster on the odds page has a picture', async ({ page, url }) => {
+  // The Harlequin Crest drops from every monster in the list.
+  await page.goto(url + '#odds/Harlequin Crest');
+  const rows = page.locator('#list table').first().locator('tbody tr');
+  const names = await rows.allInnerTexts();
+  for (const name of ['The Cow King', 'Pindleskin', 'Council member', 'Champion', 'Unique monster'])
+    assert.ok(
+      names.some((text) => text.trim().startsWith(name)),
+      name,
+    );
+  assert.equal(await rows.locator('.art').count(), names.length);
 });
 
 check('valuable charms', async ({ page, url }) => {

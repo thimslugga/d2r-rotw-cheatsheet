@@ -90,9 +90,20 @@ export function charmsPage() {
     ${sunderCharms()}`;
 }
 
+const bossPictures = (bosses) =>
+  bosses
+    .split(' or ')
+    .map((boss, i) => withPicture(itemArt(boss), (i ? 'or ' : '') + esc(boss)))
+    .join('');
+
 export function tokensPage() {
   main.innerHTML = `<h1>Token of Absolution</h1>${picture(D2.itemArt['Token of Absolution'])}<p>Resets your skill and stat points. Cube all four essences to make one. Essences drop in Hell.</p>
-    <h2>Essences</h2>${itemTable(D2.farming.essences, ['Boss', 'Essence'])}`;
+    <h2>Essences</h2>${table(
+      ['Boss', 'Essence'],
+      D2.farming.essences.map(([bosses, essence]) =>
+        row([bossPictures(bosses), withPicture(itemArt(essence), esc(essence))]),
+      ),
+    )}`;
 }
 
 const keyTable = (keys) =>

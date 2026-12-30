@@ -5,7 +5,8 @@ import { savedInputs } from '../forms.js';
 import { blobUrl, itemArt, options, picture } from '../html.js';
 import { save, state } from '../state.js';
 
-// The columns of the picture are the armors, the first without one. Heights are in pixels.
+// The columns of the picture are the armors, the first without one. Heights are in 2000ths of the
+// picture, so they hold at any resolution.
 const COLUMNS = 16;
 const PICTURE_HEIGHT = 2000;
 const FIGURE_HEIGHT = 210;

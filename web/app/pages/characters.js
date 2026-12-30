@@ -5,6 +5,7 @@ import {
   bullets,
   itemArt,
   numberCell,
+  picture,
   row,
   section,
   table,
@@ -76,12 +77,17 @@ const gearList = (ids, example) =>
     )
     .join('')}</div>`;
 
+function mercenaryOf(act) {
+  const { name } = D2.mercs.find((m) => m.act === act);
+  return withPicture(itemArt(name), `<span class="nw">Act ${act}</span>`);
+}
+
 const mercGear = () =>
   `<h2>Gear</h2><p>Most builds hire the Act 2 mercenary: Might for damage, Holy Freeze to slow monsters. Life steal on the weapon or helm keeps a mercenary alive. Ethereal items suit them best, because their gear does not wear out. A Ral rune in Andariel's Visage makes up for its fire penalty. Runewords show an example base.</p>${table(
-    ['Act', 'Slot', 'To start with', 'Endgame'],
+    ['Mercenary', 'Slot', 'To start with', 'Endgame'],
     D2.mercGear.map((g) =>
       row([
-        numberCell(g.act),
+        mercenaryOf(g.act),
         esc(g.slot),
         gearList(g.start, g.example),
         gearList(g.best, g.example),
@@ -90,19 +96,21 @@ const mercGear = () =>
     true,
   )}`;
 
+const hireLevels = ({ difficulties }) =>
+  Object.entries(difficulties)
+    .map(([difficulty, level]) => `${difficulty} (${level})`)
+    .join(', ');
+
+/** One kind of mercenary: what it looks like, and the versions you can hire. */
+const mercSection = (kinds) =>
+  `<h2>Act ${kinds[0].act}: ${esc(kinds[0].name)}</h2><div class="merc">${picture(kinds[0].art)}${table(
+    ['Skills', 'Hire in (from level)'],
+    kinds.map((m) => row([esc(m.skills.join(', ')), hireLevels(m)])),
+  )}</div>`;
+
 export function mercsPage() {
-  main.innerHTML = `<h1>Mercenaries</h1><p>RotW rules. In Reign of the Warlock Act 2 offers all six auras from Nightmare on. In LoD, Thorns, Holy Freeze and Might are Nightmare only, and Nightmare has only those three.</p>${table(
-    ['Act', 'Mercenary', 'Skills', 'Hire in (from level)'],
-    D2.mercs.map((m) =>
-      row([
-        numberCell(m.act),
-        m.name,
-        esc(m.skills.join(', ')),
-        Object.entries(m.difficulties)
-          .map(([d, l]) => `${d} (${l})`)
-          .join(', '),
-      ]),
-    ),
-  )}
+  const acts = Object.values(Object.groupBy(D2.mercs, (m) => m.act));
+  main.innerHTML = `<h1>Mercenaries</h1><p>RotW rules. In Reign of the Warlock Act 2 offers all six auras from Nightmare on. In LoD, Thorns, Holy Freeze and Might are Nightmare only, and Nightmare has only those three.</p>
+    ${acts.map(mercSection).join('')}
     ${mercGear()}`;
 }

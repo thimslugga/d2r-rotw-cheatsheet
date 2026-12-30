@@ -654,6 +654,21 @@ tr.off td {
   height: 48px;
   object-fit: contain;
 }
+/* A mercenary next to the versions you can hire. */
+.merc {
+  display: flex;
+  gap: 1.4rem;
+  align-items: center;
+}
+.merc > .art {
+  flex: none;
+  width: 8.5rem;
+  height: 170px;
+  object-fit: contain;
+}
+.merc > .scroll {
+  min-width: 0;
+}
 /* Belts with the same number of slots. */
 .gallery {
   display: grid;
@@ -988,6 +1003,13 @@ span[data-tip]:hover {
 }
 
 @media (max-width: 52rem) {
+  .merc {
+    gap: 0.6rem;
+  }
+  .merc > .art {
+    width: 4.6rem;
+    height: 7rem;
+  }
   .looks {
     grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
     gap: 0.5rem;

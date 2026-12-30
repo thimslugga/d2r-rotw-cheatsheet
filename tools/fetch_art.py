@@ -9,6 +9,8 @@ its picture to data/art.json first. The start of a picture's name says where it 
   diablo2.io picture that "colors" in data/art.json names. The site has colored pictures too, but
   they paint handles, straps and gems as well, which the game does not.
 - "hd-tint-dpur-armor-helmet-cap_hat" is such a colored picture, for an item that is all one color.
+- "portrait-rogueicon" is /images/hireables/rogueicon.png on d2r.org.
+- "model-roguehire" is the first frame of /monsters/loops/roguehire.webp on d2runewizard.com.
 - "quest-a1q1" is /images/quests/a1q1.png on d2r.org.
 - "shrine-..." was added by hand, from d2r.org (the symbols) and maxroll.gg (health, mana, plain).
 - Everything else, bosses above all, is on diablo2.io.
@@ -27,11 +29,14 @@ from art import load, PICTURES
 from recolor import recolor
 
 GAME_ART = "https://d2r.org/images"
+MODELS = "https://d2runewizard.com/monsters/loops"
 OTHER_ART = "https://diablo2.io/styles/zulu/theme/images/items"
 # Monsters come much larger than items.
 TALLEST = 170
 # Runes and gems stand in lines of text.
 TALLEST_ICON = 72
+# Mercenaries stand next to their table.
+TALLEST_MODEL = 360
 # Small enough for a page that carries every picture, and no visible loss at this size.
 QUALITY = {"quality": 75, "alpha_quality": 60, "method": 6}
 
@@ -40,6 +45,10 @@ def address(name: str) -> str:
     """Return where a picture comes from."""
     if name.startswith("hd-"):
         return f"{GAME_ART}/items/{name.replace('-', '/')}.png"
+    if name.startswith("portrait-"):
+        return f"{GAME_ART}/hireables/{name.removeprefix('portrait-')}.png"
+    if name.startswith("model-"):
+        return f"{MODELS}/{name.removeprefix('model-')}.webp"
     if name.startswith("quest-"):
         return f"{GAME_ART}/quests/{name.removeprefix('quest-')}.png"
     return f"{OTHER_ART}/{name}_graphic.png"
@@ -68,6 +77,13 @@ def fetch(name: str, tallest: int, colors: str | None) -> str | None:
     return None
 
 
+def tallest(name: str, icons: set[str]) -> int:
+    """Return the longest side a picture may have, in pixels."""
+    if name in icons:
+        return TALLEST_ICON
+    return TALLEST_MODEL if name.startswith("model-") else TALLEST
+
+
 def main() -> int:
     """Fetch what is missing and return the exit status."""
     art = load()
@@ -75,7 +91,7 @@ def main() -> int:
     icons = set(art["icons"].values())
     wanted = {name for names in art.values() for name in names.values()}
     missing = sorted(name for name in wanted if not (PICTURES / f"{name}.webp").exists())
-    sizes = [TALLEST_ICON if name in icons else TALLEST for name in missing]
+    sizes = [tallest(name, icons) for name in missing]
     sources = [colors.get(name) for name in missing]
     with ThreadPoolExecutor(6) as pool:
         problems = [problem for problem in pool.map(fetch, missing, sizes, sources) if problem]

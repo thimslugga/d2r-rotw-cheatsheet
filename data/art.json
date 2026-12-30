@@ -88,7 +88,11 @@
     "Khalim's Will": "hd-weapon-mace-super_khalim_flail",
     "Staff of Kings": "hd-weapon-staff-staff_of_the_kings",
     "Amulet of the Viper": "hd-misc-amulet-viper_amulet",
-    "Stone of Jordan": "hd-misc-ring-ring1"
+    "Stone of Jordan": "hd-misc-ring-ring1",
+    "Rogue Scout": "portrait-rogueicon",
+    "Desert Mercenary": "portrait-act2hireableicon",
+    "Eastern Sorcerer": "portrait-act3hireableicon",
+    "Barbarian": "portrait-barbhirable_icon"
   },
   "uniques": {
     "Alma Negra": "hd-armor-shield-rondache",
@@ -1491,5 +1495,11 @@
     "colored-whit-weapon-bow-reflex_bow": "mavinascaster",
     "colored-whit-weapon-spear-brandistock": "bloodthief",
     "colored-whit-weapon-sword-war_sword": "warsword"
+  },
+  "mercs": {
+    "Rogue Scout": "model-roguehire",
+    "Desert Mercenary": "model-act2hire",
+    "Eastern Sorcerer": "model-act3hire",
+    "Barbarian": "model-act5hire2"
   }
 }

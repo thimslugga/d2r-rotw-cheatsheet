@@ -111,7 +111,7 @@ const shots = process.argv[3];
     ['belts', 15],
     ['vendors', 24],
     ['gambling', 3],
-    ['mercs', 20],
+    ['mercs', 30],
     ['runefarming', 1],
     ['runebases', 21],
     ['defense', 2],
@@ -178,6 +178,10 @@ const shots = process.argv[3];
   await page.waitForSelector("h1:text('Keys and organs')");
   assert.match(await page.innerText('main'), /Key of Terror\s+1 in 14\s+1 in 10/);
   await page.goto(url + '#mercs');
+  assert.equal(await page.locator('.merc > .art').count(), 4);
+  // Scrolling closes a tooltip, so scroll to the item first and let that finish.
+  await page.locator('[data-tip="w:Infinity"]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
   await page.hover('[data-tip="w:Infinity"]');
   await page.waitForSelector('#tip:not([hidden])');
 

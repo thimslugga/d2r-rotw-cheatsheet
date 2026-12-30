@@ -121,10 +121,11 @@ const keyTable = (keys) =>
   );
 
 export function keysPage() {
-  const { keys, organs } = D2.farming.pandemonium;
-  main.innerHTML = `<h1>Keys and organs</h1><p>They lead to the end of the <a href="#pandemonium">Pandemonium Event</a>, which drops the Hellfire Torch. All of them drop in Hell.</p><div class="cols two">
-    ${section('Keys', '<p>Cube three different keys in Harrogath to open one random portal.</p>' + keyTable(keys))}
-    ${section('Organs', '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>' + itemTable(organs, ['Portal', 'Boss', 'Get']))}</div>`;
+  main.innerHTML = `<h1>Keys</h1><p>Cube three different keys in Harrogath to open one random portal of the <a href="#pandemonium">Pandemonium Event</a>. The boss behind it drops one of the <a href="#organs">organs</a>. Keys drop in Hell.</p>${keyTable(D2.farming.pandemonium.keys)}`;
+}
+
+export function organsPage() {
+  main.innerHTML = `<h1>Organs</h1><p>Cube three different organs in Harrogath to open Uber Tristram, the last part of the <a href="#pandemonium">Pandemonium Event</a>. Each comes from the boss behind one of the portals that <a href="#keys">keys</a> open.</p>${itemTable(D2.farming.pandemonium.organs, ['Portal', 'Boss', 'Get'])}`;
 }
 
 export function statuesPage() {

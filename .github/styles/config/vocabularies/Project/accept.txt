@@ -143,3 +143,7 @@ DClone
 (?i)gitleaks
 (?i)prek
 [Bb]erserkers?
+Harrogath
+Talic
+Korlic
+Madawc

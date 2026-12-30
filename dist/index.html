@@ -5041,10 +5041,11 @@ const keyTable = (keys) =>
   );
 
 function keysPage() {
-  const { keys, organs } = D2.farming.pandemonium;
-  main.innerHTML = `<h1>Keys and organs</h1><p>They lead to the end of the <a href="#pandemonium">Pandemonium Event</a>, which drops the Hellfire Torch. All of them drop in Hell.</p><div class="cols two">
-    ${section('Keys', '<p>Cube three different keys in Harrogath to open one random portal.</p>' + keyTable(keys))}
-    ${section('Organs', '<p>Cube three different organs in Harrogath to open Uber Tristram.</p>' + itemTable(organs, ['Portal', 'Boss', 'Get']))}</div>`;
+  main.innerHTML = `<h1>Keys</h1><p>Cube three different keys in Harrogath to open one random portal of the <a href="#pandemonium">Pandemonium Event</a>. The boss behind it drops one of the <a href="#organs">organs</a>. Keys drop in Hell.</p>${keyTable(D2.farming.pandemonium.keys)}`;
+}
+
+function organsPage() {
+  main.innerHTML = `<h1>Organs</h1><p>Cube three different organs in Harrogath to open Uber Tristram, the last part of the <a href="#pandemonium">Pandemonium Event</a>. Each comes from the boss behind one of the portals that <a href="#keys">keys</a> open.</p>${itemTable(D2.farming.pandemonium.organs, ['Portal', 'Boss', 'Get'])}`;
 }
 
 function statuesPage() {
@@ -5106,7 +5107,7 @@ function gemsPage() {
     )
     .join('')}`;
 }
-return { charmsPage, tokensPage, keysPage, statuesPage, shardsPage, beltsPage, gemsPage };
+return { charmsPage, tokensPage, keysPage, organsPage, statuesPage, shardsPage, beltsPage, gemsPage };
 })();
 const module27 = (() => {
 const { affixGoal } = module17;
@@ -7509,7 +7510,7 @@ const { defensePage } = module21;
 const { dropsPage } = module22;
 const { experienceCalculatorPage } = module23;
 const { hitPage } = module24;
-const { beltsPage, charmsPage, gemsPage, keysPage, shardsPage, statuesPage, tokensPage } = module26;
+const { beltsPage, charmsPage, gemsPage, keysPage, organsPage, shardsPage, statuesPage, tokensPage } = module26;
 const { keepersPage } = module27;
 const { manaPage } = module30;
 const { looksPage } = module31;
@@ -7573,7 +7574,8 @@ const NAV = [
       ['gems', 'Gems'],
       ['runes', 'Runes'],
       ['tokens', 'Token of Absolution'],
-      ['keys', 'Keys and organs'],
+      ['keys', 'Keys'],
+      ['organs', 'Organs'],
       ['statues', 'Ancient statues'],
       ['shards', 'Worldstone Shards'],
       ['runewords', 'Runewords'],
@@ -7654,6 +7656,7 @@ const PAGES = {
   runes: runesPage,
   tokens: tokensPage,
   keys: keysPage,
+  organs: organsPage,
   statues: statuesPage,
   shards: shardsPage,
   runewords: runewordsPage,

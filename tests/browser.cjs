@@ -12,7 +12,7 @@ const CHECKS = [];
 const check = (name, run) => CHECKS.push({ name, run });
 
 check('every page fits every window and shows no raw values', async ({ page, url, ids }) => {
-  assert.equal(ids.length, 55);
+  assert.equal(ids.length, 56);
   for (const [name, width] of [
     ['wide', 1440],
     ['edge', 1281],
@@ -124,6 +124,7 @@ check('pages show their pictures', async ({ page, url }) => {
     ['affixes', 1],
     ['tokens', 10],
     ['keys', 6],
+    ['organs', 6],
     ['statues', 10],
     ['shards', 5],
     ['pandemonium', 7],
@@ -222,7 +223,7 @@ check('drops, runeword bases, keys and mercenaries', async ({ page, url }) => {
   await page.waitForSelector("h1:text('Runeword bases')");
   assert.match(await page.innerText('main'), /Phase Blade\s+5\s+Grief\s+never\s+1 in 6/);
   await page.goto(url + '#keys');
-  await page.waitForSelector("h1:text('Keys and organs')");
+  await page.waitForSelector("h1:text-is('Keys')");
   assert.match(await page.innerText('main'), /Key of Terror\s+1 in 14\s+1 in 10/);
   await page.goto(url + '#mercs');
   assert.equal(await page.locator('.merc > .art').count(), 4);

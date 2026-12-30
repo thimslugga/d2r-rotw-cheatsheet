@@ -131,7 +131,7 @@ const shots = process.argv[3];
     ['mechanics', 12],
     ['mfgear', 63],
     ['odds', 28],
-    ['crafting', 8],
+    ['crafting', 24],
     ['keep', 16],
   ]) {
     await page.goto(`${url}#${id}`);
@@ -352,6 +352,12 @@ const shots = process.argv[3];
   await page.fill('[name=merc]', '100');
   assert.match(await page.innerText('#list .answer'), /^400% Magic Find/);
   await page.fill('[name=merc]', '0');
+  assert.match(await page.innerText('.readout'), /^300% Magic Find[\s\S]*\+136% Unique/);
+  assert.match(await page.innerText('.readout'), /^300% Magic Find\s+\+300% Magic/);
+  assert.equal(await page.locator('.chart polyline').count(), 4);
+  await page.focus('.chart svg');
+  await page.keyboard.press('ArrowRight');
+  assert.match(await page.innerText('.readout'), /^310% Magic Find/);
   await page.selectOption('[name=mode]', 'gear');
   for (const [slot, name] of [
     ['helm', "s:Tal Rasha's Horadric Crest"],
@@ -396,7 +402,16 @@ const shots = process.argv[3];
     await page.selectOption('[name=code]', c);
     assert.doesNotMatch(await page.innerText('main'), /NaN|undefined|Infinity/, c);
   }
+  // A rule saved by an older version gives way to the original table.
   await page.goto(url + '#ring');
+  await page.evaluate(() =>
+    localStorage.setItem('d2r-rotw-cheatsheet', '{"inputs":{"ring":{"rule":"guide","life":26}}}'),
+  );
+  await page.reload();
+  assert.equal(await page.inputValue('[name=rule]'), 'original');
+  assert.match(await page.innerText('#list .answer'), /^1 point:/);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
   assert.match(await page.innerText('#list .answer'), /^5 points: Great ring/);
   await page.fill('[name=life]', '38');
   assert.match(await page.innerText('#list'), /5\.5 points: Elite[\s\S]*1 in [\d,]+ rare rings/);
@@ -413,6 +428,9 @@ const shots = process.argv[3];
   assert.ok(await page.isDisabled('[name=str]'));
   await page.click('#clear');
   await page.fill('[name=str]', '13');
+  // 13 Strength is a point in the original table and half a point under the 66% rule.
+  assert.match(await page.innerText('#list .answer'), /^1 point:/);
+  await page.selectOption('[name=rule]', 'thirds');
   assert.match(await page.innerText('#list .answer'), /^0\.5 points/);
   await page.selectOption('[name=rule]', 'traderie');
   assert.match(await page.innerText('#list .answer'), /^1 point:/);

@@ -89,13 +89,13 @@ test('+2 class skills need affix level 90, which circlets reach early', () => {
 
 // Worked examples from the ring guides on diablo2.io (same text on the Blizzard forum), europebattle.net and Traderie.
 for (const [label, rule, ring, points] of [
-  ['diablo2.io', 'guide', { fcr: 10, ar: 120, str: 15, life: 20, cold: 18, light: 27 }, 5],
-  ['europebattle', 'guide', { fcr: 10, ar: 115, str: 5, dex: 14, light: 16, fire: 12 }, 4],
+  ['diablo2.io', 'thirds', { fcr: 10, ar: 120, str: 15, life: 20, cold: 18, light: 27 }, 5],
+  ['europebattle', 'thirds', { fcr: 10, ar: 115, str: 5, dex: 14, light: 16, fire: 12 }, 4],
   ['Traderie cover', 'traderie', { ar: 99, str: 5, life: 13, rep: 5, mana: 64, cold: 30 }, 3.5],
   ['Traderie ring 1', 'traderie', { mana: 3, ar: 101, fire: 27, str: 19, ll: 8, ml: 5 }, 3.5],
   [
     'Traderie ring 1 without leech',
-    'guide',
+    'thirds',
     { mana: 3, ar: 101, fire: 27, str: 19, ll: 8, ml: 5 },
     3,
   ],
@@ -103,17 +103,36 @@ for (const [label, rule, ring, points] of [
   ['Traderie ring 3', 'traderie', { life: 38, ar: 117, fire: 36, str: 7, all: 8, fcr: 10 }, 5.5],
   [
     'ring 3 as the game shows it',
-    'guide',
+    'thirds',
     { life: 38, ar: 117, fire: 36, cold: 8, light: 8, poison: 8, str: 7, fcr: 10 },
     5.5,
   ],
-  ['perfect', 'guide', { fcr: 10, str: 20, life: 40, mana: 90, all: 11, light: 30 }, 6],
+  ['perfect', 'thirds', { fcr: 10, str: 20, life: 40, mana: 90, all: 11, light: 30 }, 6],
 ])
   test(`ring points: ${label}`, () =>
     assert.equal(ITEMS.ringScore(ring, D2.ring.stats, { rule }).total, points));
 
+test('the original table has a point and half a point from these rolls on', () => {
+  // Read from the picture of the table that the user supplied.
+  for (const [key, one, half] of [
+    ['str', 13, 7],
+    ['dex', 10, 5],
+    ['life', 26, 13],
+    ['mana', 59, 30],
+    ['ar', 100, 80],
+    ['rep', 6, 3],
+    ['all', 7, 4],
+    ['min', 6, 3],
+    ['light', 20, 10],
+  ]) {
+    const points = (value) => ITEMS.ringScore({ [key]: value }, D2.ring.stats).total;
+    assert.deepEqual([half - 1, half, one - 1, one].map(points), [0, 0.5, 0.5, 1], key);
+  }
+  assert.equal(ITEMS.ringScore({ fcr: 10, ll: 8, ml: 6 }, D2.ring.stats).total, 1);
+});
+
 test('7 to 13 Strength is half a point under the 66% rule (diablo2.io guide)', () => {
-  const points = (str) => ITEMS.ringScore({ str }, D2.ring.stats).total;
+  const points = (str) => ITEMS.ringScore({ str }, D2.ring.stats, { rule: 'thirds' }).total;
   assert.deepEqual([6, 7, 13, 14].map(points), [0, 0.5, 0.5, 1]);
 });
 

@@ -16,7 +16,8 @@ const EXAMPLE = {
   skipPoison: false,
 };
 const RULES = [
-  ['guide', 'PvP guide: 66% and 33%, no leech'],
+  ['original', 'Original point table'],
+  ['thirds', '66% and 33% of the best roll'],
   ['traderie', 'Traderie: with leech'],
 ];
 const MOST_PER_SIDE = 3;
@@ -158,12 +159,13 @@ function drawResults(inputs) {
 export function ringPage() {
   // Only a first visit gets the example: a cleared ring stays empty.
   const inputs = (state.inputs.ring ||= { ...EXAMPLE });
-  inputs.rule ??= 'guide';
+  if (!RULES.some(([id]) => id === inputs.rule)) inputs.rule = RULES[0][0];
   main.innerHTML = `<h1>Rare ring calculator</h1><p>Scores a rare ring by the community point system: each wanted stat gives 1 point for a high roll and half a point for a middle roll, up to 6. A rare ring has at most three suffixes and three prefixes. Enter the numbers as the ring shows them.</p>
     <h2>Suffixes</h2><p id="suffixes" class="dim"></p><div class="form pairs">${statFields('suffix', inputs)}</div><h2>Prefixes</h2><p id="prefixes" class="dim"></p><div class="form pairs">${statFields('prefix', inputs)}</div>
     <div class="bar"><label>Rule <select name="rule">${options(RULES, inputs.rule)}</select></label><label><input name="skipPoison" type="checkbox"${inputs.skipPoison ? ' checked' : ''}> Do not count Poison Resist (common in PvP)</label><button id="clear">Clear ring</button></div><div id="list" aria-live="polite"></div>
     <h2>Points table</h2><div id="points"></div><p>Everything else, such as leech alone, Maximum Damage, Magic Find or gold, scores nothing but still uses up a prefix or suffix. Good suffixes are the hard part: aim for three, such as Faster Cast Rate, Strength and Life.</p>
-    <p class="dim">Points say how well a ring rolled, not whether its stats fit together. A 3-point ring that one build needs can sell for more than a mixed 5-point ring. Sources: ${link('https://us.forums.blizzard.com/en/d2r/t/general-guide-to-ring-valuation/162050', 'Blizzard forum guide')}, ${link('https://diablo2.io/forums/rare-ring-guide-ladder-t883855.html', 'diablo2.io guide')}, ${link('https://traderie.com/diablo2resurrected/guides/5-point-rings', 'Traderie guide')}.</p>`;
+    <p>The points grade rings for PvP, and that is why leech, Magic Find and Gold Find are missing. Most players fight monsters, where those stats do not lower what a ring is worth. The Traderie rule counts leech.</p>
+    <p class="dim">Points are where pricing starts. They grade the rolls and ignore whether the stats fit together. A 3-point ring that one build needs can sell for more than a mixed 5-point ring. Sources: ${link('https://us.forums.blizzard.com/en/d2r/t/general-guide-to-ring-valuation/162050', 'Blizzard forum guide')}, ${link('https://diablo2.io/forums/rare-ring-guide-ladder-t883855.html', 'diablo2.io guide')}, ${link('https://traderie.com/diablo2resurrected/guides/5-point-rings', 'Traderie guide')}.</p>`;
   const draw = () => drawResults(inputs);
   $$('.form, .bar', main).forEach((part) =>
     part.addEventListener('input', (e) => {

@@ -15,7 +15,7 @@ Use it at <https://thimslugga.adamkaminski.com/d2r-rotw-cheatsheet/>, or open `d
 - Magic Find: a calculator, the gear that has it, and the odds of any unique or set item from 13 kinds of Hell monster
 - Crafting guide, and magic and rare items players keep, with the levels they need
 - Affix calculator: what a magic, rare or crafted item can roll, and the odds of the affixes you want
-- Rare ring value by the community 6-point system
+- Rare ring value by the original 6-point table, with two other rules to choose from
 - Area levels, map directions, Hell immunities, terror zone groups, Heralds, Colossal Ancients, ubers, and a speedrun route
 
 Your counts and ticks are stored in the browser. A copy of the file on another device starts empty.

@@ -501,6 +501,100 @@ td > .stats {
 td:has(> .stats) {
   width: 56%;
 }
+/* Magic Find chart. Darker steps of the quality colors, which stay apart for color-blind readers. */
+.chart {
+  --line-magic: #6f78f5;
+  --line-rare: #b39d1a;
+  --line-set: #0c7a3c;
+  --line-unique: #d08a3e;
+  max-width: 60rem;
+  padding: 0.6rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+.chart text {
+  fill: var(--dim);
+  font-size: 14px;
+}
+.chart polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart .grid {
+  stroke: var(--line);
+}
+.chart .limit {
+  stroke: var(--dim);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.chart .cross {
+  stroke: var(--text);
+}
+.chart circle {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  color: var(--dim);
+}
+.readout b {
+  color: var(--text);
+}
+.readout i {
+  display: inline-block;
+  width: 1rem;
+  height: 0;
+  margin-right: 0.4rem;
+  border-top: 3px solid;
+  vertical-align: middle;
+}
+.line-magic {
+  stroke: var(--line-magic);
+}
+.dot-magic {
+  fill: var(--line-magic);
+}
+.key-magic {
+  color: var(--line-magic);
+}
+.line-rare {
+  stroke: var(--line-rare);
+}
+.dot-rare {
+  fill: var(--line-rare);
+}
+.key-rare {
+  color: var(--line-rare);
+}
+.line-set {
+  stroke: var(--line-set);
+}
+.dot-set {
+  fill: var(--line-set);
+}
+.key-set {
+  color: var(--line-set);
+}
+.line-unique {
+  stroke: var(--line-unique);
+}
+.dot-unique {
+  fill: var(--line-unique);
+}
+.key-unique {
+  color: var(--line-unique);
+}
 /* Two columns of stats side by side, unlike the other tables. */
 .crafts td:has(> .stats) {
   width: 27%;

@@ -196,15 +196,17 @@
   /**
    * Community point score of a rare ring. values: { key: number } as the item shows them.
    * The game adds All Resistances into each single resist, so split them again before scoring.
-   * rule "guide": 66% of the best roll is 1 point, 33% is half, leech does not count (diablo2.io guide).
+   * rule "original": the point table that players have shared since Diablo 2, leech does not count.
+   * rule "thirds": 66% of the best roll is 1 point, 33% is half, leech does not count (diablo2.io guide).
    * rule "traderie": the thresholds in the data, and life plus mana leech together count.
    */
   function ringThresholds(stat, rule) {
     if (stat.one === undefined || rule === 'traderie') return stat;
+    if (rule === 'original') return { one: stat.original[0], half: stat.original[1] };
     return { one: Math.ceil(0.66 * stat.max - 1e-9), half: Math.ceil(0.33 * stat.max - 1e-9) };
   }
 
-  function ringScore(values, stats, { rule = 'guide', skipPoison = false } = {}) {
+  function ringScore(values, stats, { rule = 'original', skipPoison = false } = {}) {
     const v = {};
     for (const s of stats) v[s.key] = Math.max(0, Number(values[s.key]) || 0);
     const singles = stats.filter((s) => s.single);

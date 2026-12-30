@@ -10,6 +10,7 @@ import {
   wholeNumber,
 } from '../forms.js';
 import { numberCell, options, row, table } from '../html.js';
+import { drawMagicFindChart } from '../magic-find-chart.js';
 import { SLOTS, gearFor } from '../magic-find-gear.js';
 import { save } from '../state.js';
 
@@ -151,19 +152,22 @@ const effectTable = (total) =>
     }),
   );
 
-function drawTotal(inputs) {
-  const parts = inputs.mode === 'gear' ? gearParts(inputs) : [];
+/** Your total, or the total you need. Null when no amount is enough. */
+function totalOf(inputs) {
+  if (inputs.mode === 'target')
+    return LOOT.neededFor(wholeNumber(inputs.wanted, 0, MOST), inputs.quality);
   const own =
     inputs.mode === 'gear'
-      ? parts.reduce((sum, [, amount]) => sum + amount, 0)
+      ? gearParts(inputs).reduce((sum, [, amount]) => sum + amount, 0)
       : wholeNumber(inputs.mf, 0, MOST);
-  const total = own + wholeNumber(inputs.merc, 0, MOST);
-  return `<p class="answer">${total}% Magic Find: uniques drop ${times(LOOT.effective(total, 'unique'))} as often as without any</p>${effectTable(total)}${inputs.mode === 'gear' ? partsTable(parts) : ''}`;
+  return own + wholeNumber(inputs.merc, 0, MOST);
 }
 
-function drawTarget(inputs) {
+const totalResult = (inputs, total) =>
+  `<p class="answer">${total}% Magic Find: uniques drop ${times(LOOT.effective(total, 'unique'))} as often as without any</p>${effectTable(total)}${inputs.mode === 'gear' ? partsTable(gearParts(inputs)) : ''}`;
+
+function targetResult(inputs, needed) {
   const wanted = wholeNumber(inputs.wanted, 0, MOST);
-  const needed = LOOT.neededFor(wanted, inputs.quality);
   const [, name] = QUALITIES.find(([id]) => id === inputs.quality);
   if (needed === null)
     return `<p class="answer">No amount is enough</p><p>For ${name.toLowerCase()} items the effect stays below +${LOOT.LIMITS[inputs.quality]}%.</p>`;
@@ -187,11 +191,14 @@ const quickTable = () =>
 export function magicFindPage() {
   const inputs = savedInputs('mf', DEFAULTS);
   main.innerHTML = `<h1>Magic Find calculator</h1><p>How much of your Magic Find counts for each quality. For items and their Magic Find see <a href="#mfgear">Magic Find gear</a>, and for single items see <a href="#odds">Drop odds</a>.</p><div class="form"></div><div id="list"></div>
+    <h2>What your Magic Find is worth</h2><p>The marker is at your total. Point at the chart, or use the arrow keys, to read other amounts.</p><div class="chart"></div>
     <h2>Quick table</h2>${quickTable()}
     <h2>How it works</h2><p>Up to 10% counts in full. Above that, the effect is Magic Find x limit / (Magic Find + limit), rounded down. The limit is 250 for unique, 500 for set and 600 for rare items. Magic items have none. More always helps, a little less each time, and there are no breakpoints.</p><p>The effect multiplies the chance to pass the test. At 50% Magic Find uniques drop 1.41 times as often, which is far from a 41% chance of a unique. Bosses that already drop many uniques gain less, because the chance has an upper limit.</p><p>When your mercenary or a summon kills, its Magic Find and yours are added. When you kill, only yours counts. Only one Colossal Jewel counts at a time. For the myths about Magic Find and for Gold Find see <a href="#drops">Magic Find and drops</a>.</p>`;
   const form = $('.form');
   const draw = () => {
-    $('#list').innerHTML = inputs.mode === 'target' ? drawTarget(inputs) : drawTotal(inputs);
+    const total = totalOf(inputs);
+    $('#list').innerHTML = (inputs.mode === 'target' ? targetResult : totalResult)(inputs, total);
+    drawMagicFindChart($('.chart'), total ?? 0);
     save();
   };
   const drawForm = () => {

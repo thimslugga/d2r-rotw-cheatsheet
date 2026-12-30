@@ -294,6 +294,7 @@
         "max": 10,
         "one": 10,
         "half": 10,
+        "original": [10, 10],
         "side": "suffix",
         "affix": "Faster Cast Rate$"
       },
@@ -303,6 +304,7 @@
         "max": 20,
         "one": 13,
         "half": 7,
+        "original": [13, 7],
         "side": "suffix",
         "affix": "to Strength$"
       },
@@ -312,6 +314,7 @@
         "max": 15,
         "one": 11,
         "half": 6,
+        "original": [10, 5],
         "side": "suffix",
         "affix": "to Dexterity$"
       },
@@ -321,6 +324,7 @@
         "max": 40,
         "one": 27,
         "half": 13,
+        "original": [26, 13],
         "side": "suffix",
         "affix": "to Life$"
       },
@@ -330,6 +334,7 @@
         "max": 9,
         "one": 7,
         "half": 4,
+        "original": [6, 3],
         "side": "suffix",
         "affix": "^Replenish Life"
       },
@@ -339,6 +344,7 @@
         "max": 9,
         "one": 7,
         "half": 4,
+        "original": [6, 3],
         "side": "suffix",
         "affix": "to Minimum Damage$"
       },
@@ -362,6 +368,7 @@
         "max": 90,
         "one": 61,
         "half": 31,
+        "original": [59, 30],
         "side": "prefix",
         "affix": "to Mana$"
       },
@@ -372,6 +379,7 @@
         "extra": 30,
         "one": 101,
         "half": 81,
+        "original": [100, 80],
         "side": "prefix",
         "affix": "to Attack Rating$"
       },
@@ -381,6 +389,7 @@
         "max": 11,
         "one": 8,
         "half": 4,
+        "original": [7, 4],
         "side": "prefix",
         "affix": "^All Resistances"
       },
@@ -390,6 +399,7 @@
         "max": 30,
         "one": 21,
         "half": 11,
+        "original": [20, 10],
         "side": "prefix",
         "affix": "^Fire Resist",
         "single": true
@@ -400,6 +410,7 @@
         "max": 30,
         "one": 21,
         "half": 11,
+        "original": [20, 10],
         "side": "prefix",
         "affix": "^Cold Resist",
         "single": true
@@ -410,6 +421,7 @@
         "max": 30,
         "one": 21,
         "half": 11,
+        "original": [20, 10],
         "side": "prefix",
         "affix": "^Lightning Resist",
         "single": true
@@ -420,6 +432,7 @@
         "max": 30,
         "one": 21,
         "half": 11,
+        "original": [20, 10],
         "side": "prefix",
         "affix": "^Poison Resist",
         "single": true
@@ -1566,6 +1579,30 @@
       "base": "Chain Gloves",
       "affixes": ["Spearmaiden's", "of Alacrity"],
       "why": "Monsters fly back when hit, and attack speed for bow and javelin builds."
+    },
+    {
+      "recipe": "Blood Amulet",
+      "base": "Amulet",
+      "affixes": ["Priest's", "of the Apprentice"],
+      "why": "The only amulet craft with run speed. The other classes have the same prefix under another name."
+    },
+    {
+      "recipe": "Blood Helm",
+      "base": "Helm",
+      "affixes": ["Mechanic's", "Visionary"],
+      "why": "2 sockets with Attack Rating for physical builds, mostly in PvP."
+    },
+    {
+      "recipe": "Safety Gloves",
+      "base": "Gauntlets",
+      "affixes": ["Sensei's", "of Alacrity"],
+      "why": "Skills and attack speed with damage reduction. Javelin, bow and passive skills roll the same way."
+    },
+    {
+      "recipe": "Safety Boots",
+      "base": "Greaves",
+      "affixes": ["Sapphire", "Amber", "Emerald", "of Speed"],
+      "why": "Fire Resist comes from the recipe, which leaves the prefixes for the other three resistances."
     }
   ],
   "keepers": [

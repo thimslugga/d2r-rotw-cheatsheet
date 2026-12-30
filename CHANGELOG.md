@@ -8,10 +8,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - **skills:** Add a page with all 240 class skills
 - Add an expansion page, Warlock rules and player slang
+- Add pictures of the missing monsters
+- Call the Diablo Clone, Pandemonium and Ancients pages events
 
 ### Changed
 
 - Split the long functions in the rule files
+
+### Fixed
+
+- Show runewords in gold and crafted items in orange
 
 ### Documentation
 

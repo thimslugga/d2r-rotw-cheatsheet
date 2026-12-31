@@ -73,6 +73,7 @@ check-formatting:
     tombi format --check
     rumdl fmt --check .
     shfmt -d scripts
+    ryl format --check .
     "{{ just_executable() }}" --fmt --check
 
 # Run every linter below, except those for commits and the history.

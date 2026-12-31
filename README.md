@@ -32,12 +32,12 @@ The tools and their versions are in `mise.toml`.
 mise install       # just, uv, node and the linters
 just setup         # Python environment
 just install-hooks # git hooks: file checks, secrets, commit messages
-just fetch         # download the pinned sources
+just fetch-sources # download the pinned sources
 just build         # write dist/index.html
 just check         # formatting, lints, build and tests
 ```
 
-Run `just` for the other recipes, such as `fmt`, `cov`, `oracle` and `browser`.
+Run `just` for the other recipes, such as `fmt`, `test-coverage`, `test-attack-speed` and `test-browser`.
 
 The page is published from `dist/` when a push to `main` changes it. Run `just build` and commit `dist/index.html` with your change.
 
@@ -47,10 +47,10 @@ Item, area and recipe data comes from the extracted game tables in [d2data](http
 
 ## Update for a new patch
 
-1. Put the new d2data commit in `scripts/fetch-sources.sh`, move the old `sources/d2data` away, and run `just fetch`.
+1. Put the new d2data commit in `scripts/fetch-sources.sh`, move the old `sources/d2data` away, and run `just fetch-sources`.
 2. Update `season` and `whatsNew` in `data/curated.json` from Blizzard's patch notes.
 3. Run `just check`. A property the formatter does not know stops the build.
-4. If attack speed changed, update Warren's commit too and run `just oracle`.
+4. If attack speed changed, update Warren's commit too and run `just test-attack-speed`.
 
 ## Known limits
 

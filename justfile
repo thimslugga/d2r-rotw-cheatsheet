@@ -15,9 +15,9 @@ default:
 setup:
     uv sync --locked
 
-# Download the pinned sources.
+# Download the pinned game tables and other sources into sources/. Keeps what is there.
 [group('build')]
-fetch:
+fetch-sources:
     scripts/fetch-sources.sh
 
 # Download the item pictures that data/art.json names and web/assets/items/ lacks.
@@ -25,12 +25,12 @@ fetch:
 fetch-art:
     uv run --with pillow --with numpy --with scipy tools/fetch_art.py
 
-# Build dist/index.html.
+# Write dist/index.html from the sources, data/ and web/.
 [group('build')]
 build:
     uv run tools/build.py
 
-# Run the Python and JavaScript tests against a fresh build.
+# Rebuild dist/index.html and run the Python and JavaScript tests.
 [group('test')]
 test: build
     uv run pytest
@@ -38,20 +38,22 @@ test: build
 
 # Run the Python tests with a coverage report.
 [group('test')]
-cov:
+test-coverage:
     uv run pytest --cov --cov-report=term-missing
 
-# Compare the attack speed engine with Warren's calculator. deps: a folder with node_modules/jsdom.
+# Compare our attack speed rules with Warren's calculator.
+[arg('jsdom_folder', help='Folder that holds node_modules/jsdom')]
 [group('test')]
-oracle deps:
+test-attack-speed jsdom_folder:
     node tests/ias-oracle.mjs sources/ias-warren "$1"
 
-# Open every page in Chromium. deps: a folder with node_modules/playwright.
+# Rebuild dist/index.html and test every page of it in Chromium.
+[arg('playwright_folder', help='Folder that holds node_modules/playwright')]
 [group('test')]
-browser deps: build
+test-browser playwright_folder: build
     node tests/browser.cjs "$1"
 
-# Format Python, JavaScript, CSS, HTML, JSON, TOML, Markdown, shell, YAML and this justfile.
+# Format every source file and this justfile in place. Use check-formatting to only look.
 [group('format')]
 fmt:
     uv run ruff check --select I --fix
@@ -61,116 +63,120 @@ fmt:
     rumdl fmt .
     shfmt -w scripts
     ryl format .
-    just --fmt
+    "{{ just_executable() }}" --fmt
 
-# Check formatting without changing files.
+# Check the formatting of every source file. Changes nothing.
 [group('format')]
-fmt-check:
+check-formatting:
     uv run ruff format --check
     oxfmt --check
     tombi format --check
     rumdl fmt --check .
     shfmt -d scripts
-    just --fmt --check
+    "{{ just_executable() }}" --fmt --check
 
-# Run every linter.
+# Run every linter below, except those for commits and the history.
 [group('lint')]
 lint: lint-py lint-types lint-js lint-toml lint-md lint-sh lint-yaml lint-prose lint-secrets
 
-# Ruff lint.
+# Lint Python with ruff.
 [group('lint')]
 lint-py:
     uv run ruff check
 
-# Type-check with ty.
+# Check the Python types with ty.
 [group('lint')]
 lint-types:
     uv run ty check
 
-# Lint JavaScript.
+# Lint JavaScript with oxlint.
 [group('lint')]
 lint-js:
     oxlint
 
-# Lint TOML.
+# Lint TOML with tombi.
 [group('lint')]
 lint-toml:
     tombi lint
 
-# Lint Markdown.
+# Lint Markdown with rumdl.
 [group('lint')]
 lint-md:
     rumdl check .
 
-# Lint shell scripts.
+# Lint the shell scripts with shellcheck.
 [group('lint')]
 lint-sh:
     shellcheck scripts/*.sh
 
-# Lint YAML.
+# Lint YAML with ryl.
 [group('lint')]
 lint-yaml:
     ryl check .
 
-# Check the prose of the docs and the page. Installs the Vale styles on the first run.
+# Lint the prose of the docs and the page with Vale.
 [group('lint')]
-lint-prose:
-    [[ -d .github/styles/Commits ]] || vale --no-global sync
+lint-prose: _ensure-vale-styles
     uv run tools/prose.py .prose
     vale --no-global .
 
-# Install the Vale styles again, after a change to the packages in .vale.ini.
+# Download the Vale styles again. Needed after a change to the packages in .vale.ini.
 [group('lint')]
-vale-sync:
+sync-vale-styles:
     vale --no-global sync
 
-# Check a commit message in a file. The commit-msg hook runs this. Git writes the skipped ones.
-[group('lint')]
-lint-commit file:
+# Download the Vale styles if they are missing.
+_ensure-vale-styles:
     [[ -d .github/styles/Commits ]] || vale --no-global sync
+
+# Lint one commit message with Vale, except those Git writes. The commit-msg hook runs this.
+[arg('message_file', help='File that holds the message')]
+[group('lint')]
+lint-commit message_file: _ensure-vale-styles
     grep -Eq '^(Merge |Revert "|Reapply "|fixup! |squash! |amend! )' <(head -n 1 "$1") || vale --no-global --config=.vale-commit.ini --path=COMMIT_EDITMSG < "$1"
 
-# Check every commit message after a base. CI runs this for pull requests and for main.
+# Lint the message of every commit after a base with lint-commit. CI runs this.
+[arg('base', help='Commit or branch to start after')]
 [group('lint')]
 lint-commits base='origin/main':
     scripts/lint-commits.sh "$1"
 
-# Scan the working tree for secrets.
+# Scan the working tree for secrets with gitleaks.
 [group('lint')]
 lint-secrets:
     gitleaks dir . --redact --no-banner
 
-# Scan the whole git history for secrets.
+# Scan the whole git history for secrets with gitleaks.
 [group('lint')]
 lint-secrets-history:
     gitleaks git . --redact --no-banner
 
-# Everything: formatting, lints, tests.
-[group('ci')]
-check: fmt-check lint test
+# Check formatting, lint, rebuild dist/index.html and test. The pre-push hook runs this.
+[group('verify')]
+check: check-formatting lint test
 
-# Write CHANGELOG.md from the Conventional Commits.
+# Rewrite CHANGELOG.md from the commits with git-cliff.
 [group('release')]
-changelog:
+update-changelog:
     git cliff --output CHANGELOG.md
     rumdl fmt --no-exclude CHANGELOG.md
 
-# Show the changes that are not released yet.
+# Show the unreleased part of the changelog. Changes nothing.
 [group('release')]
-changelog-preview:
+preview-changelog:
     git cliff --unreleased
 
-# Install the git hooks: pre-commit, commit-msg and pre-push.
+# Install the pre-commit, commit-msg and pre-push hooks in this clone.
 [group('hooks')]
 install-hooks:
     prek install --prepare-hooks --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
 
-# Run the pre-commit hooks on all files, not only staged ones. For after you add or change a hook.
+# Run the pre-commit hooks on all files, not only staged ones. Use it after changing a hook.
 [group('hooks')]
 pre-commit-all-files:
     prek run --all-files
 
-# Remove caches. dist/ is committed, so it stays.
+# Delete the caches of the linters and tests. Keeps dist/, which is committed.
 [group('housekeeping')]
 clean:
     rm -rf .ruff_cache .rumdl_cache .ryl_cache .pytest_cache htmlcov

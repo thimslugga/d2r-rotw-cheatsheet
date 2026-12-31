@@ -1,7 +1,7 @@
 # git-cliff: changelog from Conventional Commits. https://git-cliff.org
 #
-#   just changelog             write CHANGELOG.md
-#   git cliff --unreleased     preview what is not released yet
+#   just update-changelog      write CHANGELOG.md
+#   just preview-changelog     show what is not released yet
 #   git cliff --bumped-version show the next version the commits imply
 #
 # Commit messages look like `feat(tui): add /fork` or `fix: stop the approval
@@ -17,7 +17,7 @@ All notable changes to this project are documented here. The format follows \
 [Semantic Versioning](https://semver.org/).
 """
 # One section per version, one list per group. git-cliff leaves a stray blank
-# line or two (after the header, at the end of the file); `just changelog` runs
+# line or two (after the header, at the end of the file); `just update-changelog` runs
 # `rumdl fmt` on the result to tidy them, so the file passes the Markdown lint.
 body = """
 

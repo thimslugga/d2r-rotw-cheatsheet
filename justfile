@@ -51,7 +51,7 @@ oracle deps:
 browser deps: build
     node tests/browser.cjs "$1"
 
-# Format Python, JavaScript, CSS, HTML, JSON, TOML, Markdown, shell and YAML.
+# Format Python, JavaScript, CSS, HTML, JSON, TOML, Markdown, shell, YAML and this justfile.
 [group('format')]
 fmt:
     uv run ruff check --select I --fix
@@ -61,6 +61,7 @@ fmt:
     rumdl fmt .
     shfmt -w scripts
     ryl format .
+    just --fmt
 
 # Check formatting without changing files.
 [group('format')]
@@ -70,6 +71,7 @@ fmt-check:
     tombi format --check
     rumdl fmt --check .
     shfmt -d scripts
+    just --fmt --check
 
 # Run every linter.
 [group('lint')]

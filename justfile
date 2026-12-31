@@ -128,6 +128,11 @@ lint-commit file:
     [[ -d .github/styles/Commits ]] || vale --no-global sync
     grep -Eq '^(Merge |Revert "|Reapply "|fixup! |squash! |amend! )' <(head -n 1 "$1") || vale --no-global --config=.vale-commit.ini --path=COMMIT_EDITMSG < "$1"
 
+# Check every commit message after a base. CI runs this for pull requests and for main.
+[group('lint')]
+lint-commits base='origin/main':
+    scripts/lint-commits.sh "$1"
+
 # Scan the working tree for secrets.
 [group('lint')]
 lint-secrets:

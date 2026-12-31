@@ -17,5 +17,6 @@ shellcheck = "latest"
 shfmt = "latest"
 tombi = "latest"
 uv = "latest"
-# Pinned, because a new release can report new errors.
+# Pinned, because a new release can report new errors. The checksum of this version is in
+# .github/workflows/commits.yml, so change both.
 vale = "3.33.2"

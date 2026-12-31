@@ -17,4 +17,5 @@ shellcheck = "latest"
 shfmt = "latest"
 tombi = "latest"
 uv = "latest"
-vale = "latest"
+# Pinned, because a new release can report new errors.
+vale = "3.33.2"
